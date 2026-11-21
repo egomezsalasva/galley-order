@@ -1,0 +1,136 @@
+[
+  {
+    "id": "ord_mwqnsz3q_kfg4td",
+    "clientId": "68ae78ebb84c6c41f809d3b0",
+    "createdAt": "2026-11-21T17:05:48.470Z",
+    "rawMessage": "2x Fever Tree Tonic Water\r\n3 × Hendricks Gin\r\n1 Aperol Campari\r\nCoca Cola Zero 33cl Lt x 24u (2)\r\nCerveza Corona Bt 35,5cl x 24u x2\r\nFever Tree\r\ncoca cola\r\nPeroni\r\n\r\nFT tonic\r\nAgua Solan\r\nGin\r\n2x Red Bull Energy\r\npatatas fritas caseras",
+    "status": "pending",
+    "lines": [
+      {
+        "raw": "2x Fever Tree Tonic Water",
+        "quantity": 2,
+        "query": "Fever Tree Tonic Water",
+        "productId": "662f813bff05944f6f0db29b",
+        "productName": "Fever Tree Tonic Water",
+        "matched": true,
+        "providerId": "662f811930f7ec7f790939ae",
+        "providerName": "TUNEL",
+        "purchasePrice": "24,52"
+      },
+      {
+        "raw": "3 × Hendricks Gin",
+        "quantity": 3,
+        "query": "Hendricks Gin",
+        "productId": "662f834dfa4bb77824025ed5",
+        "productName": "Hendricks Gin",
+        "matched": true,
+        "providerId": "662f7aa7070484e70f042ede",
+        "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+        "purchasePrice": "24,95"
+      },
+      {
+        "raw": "1 Aperol Campari",
+        "quantity": 1,
+        "query": "Aperol Campari",
+        "productId": "665d7cbeb58423aaa5072883",
+        "productName": "Aperol Campari",
+        "matched": true,
+        "providerId": "662f811930f7ec7f790939ae",
+        "providerName": "TUNEL",
+        "purchasePrice": "11,17"
+      },
+      {
+        "raw": "Coca Cola Zero 33cl Lt x 24u (2)",
+        "quantity": 2,
+        "query": "Coca Cola Zero 33cl Lt x 24u",
+        "productId": "682605fb6eddd603f8018e82",
+        "productName": "Coca Cola Zero 33cl Lt x 24u",
+        "matched": true,
+        "providerId": "662f7aa7070484e70f042ede",
+        "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+        "purchasePrice": "14,85"
+      },
+      {
+        "raw": "Cerveza Corona Bt 35,5cl x 24u x2",
+        "quantity": 2,
+        "query": "Cerveza Corona Bt 35,5cl x 24u",
+        "productId": "68260678575cc8dbeb05d0fd",
+        "productName": "Cerveza Corona Bt 35,5cl x 24u",
+        "matched": true
+      },
+      {
+        "raw": "Fever Tree",
+        "quantity": null,
+        "query": "Fever Tree",
+        "productId": "662f813bff05944f6f0db29b",
+        "productName": "Fever Tree Tonic Water",
+        "matched": true,
+        "providerId": "662f811930f7ec7f790939ae",
+        "providerName": "TUNEL",
+        "purchasePrice": "24,52"
+      },
+      {
+        "raw": "coca cola",
+        "quantity": null,
+        "query": "coca cola",
+        "productId": "682605fb6eddd603f8018e82",
+        "productName": "Coca Cola Zero 33cl Lt x 24u",
+        "matched": true,
+        "providerId": "662f7aa7070484e70f042ede",
+        "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+        "purchasePrice": "14,85"
+      },
+      {
+        "raw": "Peroni",
+        "quantity": null,
+        "query": "Peroni",
+        "productId": "68260677575cc8dbeb05d0e8",
+        "productName": "Cerveza Peroni Nastro Azzurro 33 cl x 24 u",
+        "matched": true
+      },
+      {
+        "raw": "FT tonic",
+        "quantity": null,
+        "query": "FT tonic",
+        "productId": null,
+        "productName": null,
+        "matched": false,
+        "providerId": null,
+        "providerName": null,
+        "purchasePrice": null
+      },
+      {
+        "raw": "Agua Solan",
+        "quantity": null,
+        "query": "Agua Solan",
+        "productId": null,
+        "productName": null,
+        "matched": false
+      },
+      {
+        "raw": "Gin",
+        "quantity": null,
+        "query": "Gin",
+        "productId": null,
+        "productName": null,
+        "matched": false
+      },
+      {
+        "raw": "2x Red Bull Energy",
+        "quantity": 2,
+        "query": "Red Bull Energy",
+        "productId": null,
+        "productName": null,
+        "matched": false
+      },
+      {
+        "raw": "patatas fritas caseras",
+        "quantity": null,
+        "query": "patatas fritas caseras",
+        "productId": null,
+        "productName": null,
+        "matched": false
+      }
+    ]
+  }
+]

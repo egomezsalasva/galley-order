@@ -45,6 +45,7 @@ export type ProductProviderPriceHistory = {
 
 export type OrderStatus = "draft" | "confirmed" | "fulfilled" | "cancelled";
 
+/** Legacy mock order shape (overview demo). */
 export type Order = {
   id: string;
   reference: string;
@@ -60,4 +61,30 @@ export type OrderItem = {
   productId: string;
   quantity: number;
   unitPriceCents: number;
+};
+
+/** pending = still has unmatched lines; review = every line matched. */
+export type IncomingOrderStatus = "pending" | "review";
+
+export type IncomingOrderLine = {
+  raw: string;
+  quantity: number | null;
+  query: string;
+  productId: string | null;
+  productName: string | null;
+  matched: boolean;
+  /** Selected purchase provider (null until chosen when multiple). */
+  providerId: string | null;
+  providerName: string | null;
+  /** Purchase price snapshot at selection time. */
+  purchasePrice: string | null;
+};
+
+export type IncomingOrder = {
+  id: string;
+  clientId: string;
+  createdAt: string;
+  rawMessage: string;
+  status: IncomingOrderStatus;
+  lines: IncomingOrderLine[];
 };

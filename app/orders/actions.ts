@@ -1,0 +1,163 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { clientById } from "@/lib/clients-store";
+import { applyDefaultProviders } from "@/lib/order-line-providers";
+import { statusFromLines } from "@/lib/order-status";
+import {
+  addOrder,
+  getOrderById,
+  newOrderId,
+  updateOrder,
+} from "@/lib/orders-store";
+import { parseOrderMessage } from "@/lib/parse-order-message";
+import { getProductProviders } from "@/lib/product-providers-store";
+import {
+  addProduct,
+  getProducts,
+  newLocalProductId,
+} from "@/lib/products-store";
+import type { IncomingOrder, Product } from "@/lib/types";
+
+export async function createOrderFromMessage(
+  formData: FormData,
+): Promise<void> {
+  const clientId = String(formData.get("clientId") ?? "").trim();
+  const rawMessage = String(formData.get("message") ?? "").trim();
+
+  if (!clientId) throw new Error("Client is required");
+  if (!rawMessage) throw new Error("Message is required");
+
+  const client = await clientById(clientId);
+  if (!client) throw new Error("Client not found");
+
+  const [products, providers] = await Promise.all([
+    getProducts(),
+    getProductProviders(),
+  ]);
+  const lines = applyDefaultProviders(
+    parseOrderMessage(rawMessage, products),
+    providers,
+  );
+
+  const order: IncomingOrder = {
+    id: newOrderId(),
+    clientId,
+    createdAt: new Date().toISOString(),
+    rawMessage,
+    status: statusFromLines(lines),
+    lines,
+  };
+
+  await addOrder(order);
+  revalidatePath("/orders");
+  revalidatePath(`/orders/${order.id}`);
+  revalidatePath("/");
+  redirect(`/orders/${order.id}`);
+}
+
+export async function setOrderLineProvider(
+  formData: FormData,
+): Promise<void> {
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const lineIndex = Number(formData.get("lineIndex"));
+  const providerId = String(formData.get("providerId") ?? "").trim();
+
+  if (!orderId) throw new Error("Order is required");
+  if (!Number.isInteger(lineIndex) || lineIndex < 0) {
+    throw new Error("Invalid line");
+  }
+  if (!providerId) throw new Error("Provider is required");
+
+  const order = await getOrderById(orderId);
+  if (!order) throw new Error("Order not found");
+
+  const line = order.lines[lineIndex];
+  if (!line?.matched || !line.productId) {
+    throw new Error("Line is not a matched product");
+  }
+
+  const providers = await getProductProviders();
+  const option = providers.find(
+    (row) =>
+      row.productId === line.productId && row.providerId === providerId,
+  );
+  if (!option) throw new Error("Provider not found for this product");
+
+  const nextLines = order.lines.map((row, index) =>
+    index === lineIndex
+      ? {
+          ...row,
+          providerId: option.providerId,
+          providerName: option.providerName,
+          purchasePrice: option.purchasePrice,
+        }
+      : row,
+  );
+
+  await updateOrder({
+    ...order,
+    lines: nextLines,
+    status: statusFromLines(nextLines),
+  });
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
+  revalidatePath("/");
+}
+
+export async function addProductFromOrderLine(
+  formData: FormData,
+): Promise<void> {
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const lineIndex = Number(formData.get("lineIndex"));
+
+  if (!orderId) throw new Error("Order is required");
+  if (!Number.isInteger(lineIndex) || lineIndex < 0) {
+    throw new Error("Invalid line");
+  }
+
+  const order = await getOrderById(orderId);
+  if (!order) throw new Error("Order not found");
+
+  const line = order.lines[lineIndex];
+  if (!line || line.matched) {
+    throw new Error("Line is already matched or missing");
+  }
+
+  const name = line.query.trim() || line.raw.trim();
+  if (!name) throw new Error("Nothing to add as a product");
+
+  const product: Product = {
+    id: newLocalProductId(),
+    name,
+    description: null,
+    cost: null,
+    holdedId: null,
+  };
+  await addProduct(product);
+
+  const nextLines = order.lines.map((row, index) =>
+    index === lineIndex
+      ? {
+          ...row,
+          productId: product.id,
+          productName: product.name,
+          matched: true,
+          providerId: null,
+          providerName: null,
+          purchasePrice: null,
+        }
+      : row,
+  );
+
+  await updateOrder({
+    ...order,
+    lines: nextLines,
+    status: statusFromLines(nextLines),
+  });
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
+  revalidatePath("/products");
+  revalidatePath("/");
+}

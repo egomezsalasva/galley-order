@@ -28,3 +28,14 @@ export async function removeProductById(id: string): Promise<void> {
   const products = await getProducts();
   await saveProducts(products.filter((p) => p.id !== id));
 }
+
+export function newLocalProductId(): string {
+  return `prod_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export async function addProduct(product: Product): Promise<Product> {
+  const products = await getProducts();
+  products.unshift(product);
+  await saveProducts(products);
+  return product;
+}

@@ -1,16 +1,16 @@
-import type { OrderStatus } from "./types";
+import type { IncomingOrderLine, IncomingOrderStatus } from "./types";
+
+export function statusFromLines(
+  lines: IncomingOrderLine[],
+): IncomingOrderStatus {
+  const hasUnmatched = lines.some((line) => !line.matched);
+  return hasUnmatched ? "pending" : "review";
+}
 
 export function statusTone(
-  status: OrderStatus,
+  status: IncomingOrderStatus,
 ): "ok" | "warn" | "danger" | "neutral" {
-  switch (status) {
-    case "fulfilled":
-      return "ok";
-    case "confirmed":
-      return "warn";
-    case "cancelled":
-      return "danger";
-    default:
-      return "neutral";
-  }
+  if (status === "review") return "ok";
+  if (status === "pending") return "warn";
+  return "neutral";
 }
