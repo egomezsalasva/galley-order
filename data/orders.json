@@ -1,5 +1,25 @@
 [
   {
+    "id": "ord_mwquhpmn_zivdtk",
+    "clientId": "665d6e56eb18235449085920",
+    "createdAt": "2026-11-21T20:13:00.287Z",
+    "rawMessage": "cebolla x5",
+    "status": "review",
+    "lines": [
+      {
+        "raw": "cebolla x5",
+        "quantity": 5,
+        "query": "cebolla",
+        "productId": "680269d3ba358a8af805c75f",
+        "productName": "Cebolla Roja",
+        "matched": true,
+        "providerId": null,
+        "providerName": null,
+        "purchasePrice": null
+      }
+    ]
+  },
+  {
     "id": "ord_mwqnsz3q_kfg4td",
     "clientId": "68ae78ebb84c6c41f809d3b0",
     "createdAt": "2026-11-21T17:05:48.470Z",

@@ -1,19 +1,11 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import {
-  Badge,
-  Button,
-  DataTable,
-  EmptyState,
-  Mono,
-  Muted,
-  PageHeader,
-} from "@/components/ui";
+import { Badge, EmptyState, PageHeader } from "@/components/ui";
+import { formatEuroPrice } from "@/lib/format";
+import { parsePurchasePrice } from "@/lib/order-line-providers";
 import { getProductProviders } from "@/lib/product-providers-store";
 import { getProducts } from "@/lib/products-store";
-import { dumpProductsFromHolded, removeProduct } from "./actions";
-import styles from "./products.module.css";
+import { ProductsTable, type ProductTableRow } from "./ProductsTable";
 
 async function ProductsContent() {
   await connection();
@@ -22,13 +14,42 @@ async function ProductsContent() {
     getProductProviders(),
   ]);
 
-  const providerCountByProduct = new Map<string, number>();
+  const providersByProduct = new Map<
+    string,
+    { providerId: string; label: string }[]
+  >();
+  const cheapestPriceByProduct = new Map<string, string>();
   for (const row of productProviders) {
-    providerCountByProduct.set(
-      row.productId,
-      (providerCountByProduct.get(row.productId) ?? 0) + 1,
-    );
+    const list = providersByProduct.get(row.productId) ?? [];
+    list.push({
+      providerId: row.providerId,
+      label: row.providerName?.trim() || row.providerId,
+    });
+    providersByProduct.set(row.productId, list);
+    const current = cheapestPriceByProduct.get(row.productId);
+    if (
+      !current ||
+      parsePurchasePrice(row.purchasePrice) < parsePurchasePrice(current)
+    ) {
+      cheapestPriceByProduct.set(row.productId, row.purchasePrice);
+    }
   }
+  for (const [, list] of providersByProduct) {
+    list.sort((a, b) => a.label.localeCompare(b.label, "es"));
+  }
+
+  const rows: ProductTableRow[] = products.map((product) => {
+    const purchase = cheapestPriceByProduct.get(product.id);
+    return {
+      id: product.id,
+      name: product.name,
+      description: product.description,
+      cost: product.cost,
+      purchasePrice: purchase ? formatEuroPrice(purchase) : null,
+      holdedId: product.holdedId,
+      providers: providersByProduct.get(product.id) ?? [],
+    };
+  });
 
   const countLabel =
     products.length === 1 ? "1 product" : `${products.length} products`;
@@ -38,77 +59,13 @@ async function ProductsContent() {
       <PageHeader
         title="Products"
         description={`Local product catalog · ${countLabel}. Click a product for providers and price history.`}
-        actions={
-          <>
-            <Badge tone="neutral">{countLabel}</Badge>
-            <form action={dumpProductsFromHolded}>
-              <Button>Dump from Holded</Button>
-            </form>
-          </>
-        }
+        actions={<Badge tone="neutral">{countLabel}</Badge>}
       />
 
-      {products.length === 0 ? (
-        <EmptyState>
-          No local products yet. Use “Dump from Holded” to import the catalog.
-        </EmptyState>
+      {rows.length === 0 ? (
+        <EmptyState>No local products yet.</EmptyState>
       ) : (
-        <DataTable>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Description</th>
-              <th>Cost</th>
-              <th>Providers</th>
-              <th>Holded ID</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((product) => {
-              const providerCount = providerCountByProduct.get(product.id) ?? 0;
-              return (
-                <tr key={product.id}>
-                  <td>
-                    <Link
-                      href={`/products/${product.id}`}
-                      className={styles.productLink}
-                    >
-                      {product.name}
-                    </Link>
-                  </td>
-                  <td>
-                    {product.description ? (
-                      product.description
-                    ) : (
-                      <Muted>—</Muted>
-                    )}
-                  </td>
-                  <td>
-                    {product.cost ? (
-                      <Mono>{product.cost}</Mono>
-                    ) : (
-                      <Muted>—</Muted>
-                    )}
-                  </td>
-                  <td>{providerCount}</td>
-                  <td>
-                    {product.holdedId ? (
-                      <Mono>{product.holdedId}</Mono>
-                    ) : (
-                      <Muted>—</Muted>
-                    )}
-                  </td>
-                  <td>
-                    <form action={removeProduct.bind(null, product.id)}>
-                      <Button variant="danger">Remove</Button>
-                    </form>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </DataTable>
+        <ProductsTable rows={rows} />
       )}
     </>
   );
