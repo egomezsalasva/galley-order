@@ -1,0 +1,72 @@
+import styles from "./ui.module.css";
+
+export function PageHeader({
+  title,
+  description,
+}: {
+  title: string;
+  description?: string;
+}) {
+  return (
+    <header className={styles.pageHeader}>
+      <h1>{title}</h1>
+      {description ? <p>{description}</p> : null}
+    </header>
+  );
+}
+
+export function StatCard({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className={styles.stat}>
+      <div className={styles.statLabel}>{label}</div>
+      <div className={styles.statValue}>{value}</div>
+    </div>
+  );
+}
+
+export function StatGrid({ children }: { children: React.ReactNode }) {
+  return <div className={styles.cardGrid}>{children}</div>;
+}
+
+export function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h2 className={styles.sectionTitle}>{children}</h2>;
+}
+
+export function DataTable({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>{children}</table>
+    </div>
+  );
+}
+
+export function Badge({
+  children,
+  tone = "neutral",
+}: {
+  children: React.ReactNode;
+  tone?: "ok" | "warn" | "danger" | "neutral";
+}) {
+  const toneClass =
+    tone === "ok"
+      ? styles.badgeOk
+      : tone === "warn"
+        ? styles.badgeWarn
+        : tone === "danger"
+          ? styles.badgeDanger
+          : styles.badgeNeutral;
+
+  return <span className={`${styles.badge} ${toneClass}`}>{children}</span>;
+}
+
+export function Mono({ children }: { children: React.ReactNode }) {
+  return <span className={styles.mono}>{children}</span>;
+}
+
+export function Muted({ children }: { children: React.ReactNode }) {
+  return <span className={styles.muted}>{children}</span>;
+}
+
+export function EmptyState({ children }: { children: React.ReactNode }) {
+  return <div className={styles.empty}>{children}</div>;
+}

@@ -1,0 +1,42 @@
+export type Client = {
+  id: string;
+  name: string;
+  email: string | null;
+  city: string | null;
+  holdedContactId: string | null;
+};
+
+export type Provider = {
+  id: string;
+  name: string;
+  email: string | null;
+  category: string | null;
+  holdedContactId: string | null;
+};
+
+export type Product = {
+  id: string;
+  sku: string;
+  name: string;
+  unit: string;
+  holdedProductId: string | null;
+};
+
+export type OrderStatus = "draft" | "confirmed" | "fulfilled" | "cancelled";
+
+export type Order = {
+  id: string;
+  reference: string;
+  clientId: string;
+  status: OrderStatus;
+  orderedAt: string;
+  totalCents: number;
+};
+
+export type OrderItem = {
+  id: string;
+  orderId: string;
+  productId: string;
+  quantity: number;
+  unitPriceCents: number;
+};
