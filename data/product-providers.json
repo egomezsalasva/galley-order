@@ -1,0 +1,1248 @@
+[
+  {
+    "productId": "662f813bff05944f6f0db29b",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "24,52",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "662f822c58ac14368c06ea07",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "27,04",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "662f834dfa4bb77824025ed5",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "24,95",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "662f840d4b83264fbc0bf4d9",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "31,66",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "662f848638efa14555001036",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "262,86",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "662f86e203a938334303757d",
+    "providerId": "662f86dd45a15bde750daf52",
+    "providerName": "corte ingles",
+    "purchasePrice": "79,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6640951e6899b3dcd2023819",
+    "providerId": "664094e088676b02670a2514",
+    "providerName": "Petrossian",
+    "purchasePrice": "194,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "664f7f8238a31c13010cd259",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "259,16",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "664f816fa98088a74e0e9f1a",
+    "providerId": "664f8161d5c104a634061cc6",
+    "providerName": "islavinos",
+    "purchasePrice": "215,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "664f81c64de85b076b09cb6d",
+    "providerId": "664f8161d5c104a634061cc6",
+    "providerName": "islavinos",
+    "purchasePrice": "155,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "664f82055cc6792a5a01a40e",
+    "providerId": "664f8161d5c104a634061cc6",
+    "providerName": "islavinos",
+    "purchasePrice": "145,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "664f82bf3751e1a04508934f",
+    "providerId": "664f8161d5c104a634061cc6",
+    "providerName": "islavinos",
+    "purchasePrice": "383,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "664f83f4cb5ea4e39d0ca08c",
+    "providerId": "664f8161d5c104a634061cc6",
+    "providerName": "islavinos",
+    "purchasePrice": "1190,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "664f84327378916758091d6d",
+    "providerId": "664f8161d5c104a634061cc6",
+    "providerName": "islavinos",
+    "purchasePrice": "899,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "665d7cbeb58423aaa5072883",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "11,17",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "665f39abb29583131b0f165f",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "27,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "67fb77f2d627868cab0070c2",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "44,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "67fcbf6a8a4ecc064106969d",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "2,71",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "680274940fcf40703c028fef",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "3,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "682605fb6eddd603f8018e82",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "14,85",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68260678575cc8dbeb05d12e",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "0,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827938790bdf08f840d93b5",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "12,16",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "682794a3427f1afed308418e",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "12,64",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68279562bb0a6ef0ba0d4e34",
+    "providerId": "662f811930f7ec7f790939ae",
+    "providerName": "TUNEL",
+    "purchasePrice": "9,36",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "682796af91abb6086a0b6937",
+    "providerId": "6818d39d72a892f4bb071009",
+    "providerName": "IMPORT INTERBALEAR SL",
+    "purchasePrice": "17,04",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "682798840065da6b070e7f99",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "21,59",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b281a91454b85d03a302",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "29,95",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a309",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "51,48",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a310",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "2,39",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a317",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "1,65",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a31e",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "22,41",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a325",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "1,61",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a32c",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "14,79",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a33a",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "4,90",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a341",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "3,12",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a348",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "2,28",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a34f",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "11,51",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a356",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "14,69",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a35d",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "11,44",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a364",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "15,86",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a36b",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "12,14",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a372",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "24,70",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a380",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "25,34",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a387",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "3,76",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b282a91454b85d03a38e",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "2,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6827b283a91454b85d03a395",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "4,90",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6840d3ed15ff26ccbd023cbd",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "1,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6840d48e24d39ad2370215d3",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "3,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6840d4fff4f7a15f3c0e52d0",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "1,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6840d59f9e3c3c702e0b529f",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "3,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684153ae9aefd41bb4087dee",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "2,68",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841541573f715711d09276b",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "3,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841546bf448a501d9058485",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "4,85",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684154b3480cedd609011452",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "1,90",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684154f26a6d7e933e0e7df7",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "2,95",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68415535f66acbfadb083e32",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "4,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684155727dd621dfa603c439",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "3,95",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684155de1646f6bab40fbdbf",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "14,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841563142ad5261d0060f9a",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "7,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841567c04a70b4aea0f70a2",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "1,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684156ccbd3de60653076437",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "1,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841570766e334773509975d",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "10,85",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841574f89536fa3e603f5f3",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "17,85",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416147d84b519e8d059251",
+    "providerId": "65dca4a30e7ffb854c0867fa",
+    "providerName": "FRUTAS Y PERECEDEROS NAVARRO SL.",
+    "purchasePrice": "15,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684162ffb62a168c2e007ef8",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "2,60",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416359394be5efe906f172",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "1,61",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684163cb3a37986fe1034bd3",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "2,05",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416424c19db1e65f0e7a4d",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "8,80",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841645c68225882c9057c93",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "3,38",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684164ba522e678de2069439",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "10,71",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684165ca671fa696790a33c1",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "1,90",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416615856099d7d3069960",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "2,57",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841667e394873274a01e8af",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "5,28",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416984b04e8964460a6357",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "3,45",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416a09a382d5b0dc0386d6",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "6,45",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416a49d39d6709be0c07f0",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "5,49",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416a8bfb39513fae02ee8d",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "4,69",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416bcf093fb2d423032087",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "2,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416ca981d6edb2590d5213",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "2,05",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416cf88b387108ae05deec",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "3,19",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416d35078e5fca7303aceb",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "7,15",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416d78ce62acfd8d0ab770",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "2,95",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68416f3da8ff8840d500d335",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "1,65",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841749696590babc1071510",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "0,99",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684174e3f60429357805efa5",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "4,09",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68417520fbc535e450008145",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "4,05",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68417573a0d6d8371407fb2a",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "5,59",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684176e5b865d28c6d04a14f",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "4,85",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684177177a618c91e807bee3",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "3,79",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684177ac8c0c1538a70d1237",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "3,80",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68417814a7dfbb116a0ae24c",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "4,09",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6841785275d41a57cd019b60",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "2,72",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68417893e26d90ba0e083328",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "2,23",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "684179218b87c21249042eda",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "20,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6850282d1257ecf40e06ade8",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "21,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6850287e6636e1aeb30c166f",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "27,15",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "685028e7feeed9574c0b2e77",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "9,55",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6850a2aea1f4452b8e05ed55",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "18,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6851bf632dc069a9520db83f",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "0,74",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6853f651cfdae87a68097d4e",
+    "providerId": "6818d39d72a892f4bb071009",
+    "providerName": "IMPORT INTERBALEAR SL",
+    "purchasePrice": "6,90",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6853f6bb8502b253fe0faf68",
+    "providerId": "6818d39d72a892f4bb071009",
+    "providerName": "IMPORT INTERBALEAR SL",
+    "purchasePrice": "11,64",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6853fcc692ed890a6e00b884",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "11,99",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6853fd1d375533fbec051ce7",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "1,59",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6853fd65ce7130c9ed087775",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "9,65",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6853fdb21f141ae9860fa34f",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "3,59",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "685ace9ed96df2bad004bcab",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "16,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "685aceea974ffc27ea0efbe7",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "17,55",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "685ad1e3125ffd3c8b0c494d",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "120,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "685ad6934d0f39730e02f3e0",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "62,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "685ad6d28b7484765e0c2cff",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "21,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6862f552797604636d0f07a5",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "3,45",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6862f5ac7b8b9cc94b0f8f98",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "2,59",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6862f78434bb8962c90d5f54",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "17,85",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6862f866825008d77605ff9e",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "7,45",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6862f8c7badd290cbb0fd857",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "16,09",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68668896f4629c973d019b2a",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "5,19",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866893c180f02551300e9f8",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "1,59",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "686689a49396f1620b04bee1",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "37,09",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68668b2994ba15020400b45e",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "2,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68668c9d3919a2c63801fd39",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "3,63",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68668ed229116f31c3078587",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "16,56",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68668f58e5738aff7403734c",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "7,76",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68668fa8621e82150c0474af",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "32,36",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669009c5490c241e032df9",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "13,12",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866908cb1ead7dded05fe35",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "2,84",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669129f6595582eb005a86",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "33,68",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669198cfcb26351f062bf8",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "21,62",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866988dde4d3f9def099638",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "2,86",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669b91507b1412990524f8",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "4,37",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669c04a668abbbbc026d32",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "2,57",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669c9bea49c256400a01f4",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "1,91",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669cf93341534532087c9c",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "2,57",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669dfdd8b292b7a301c72d",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "4,04",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68669f745acebb3ad7010442",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "3,68",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866a7197c93859e1f04076c",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "4,45",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866a7bb2fd354d8e6031920",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "3,19",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866a847aa1964dfa306d60f",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "5,65",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866a8acd0c8a447f10763dd",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "8,49",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866a9951c14f4d63f00e67b",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "3,05",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866a9f9ffa6f8bde1018a9f",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "1,16",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866aa4b8d3bb34d64081412",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "1,58",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866aaeaad9602a3fe047a2f",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "1,61",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866dca287bbb5281d0c7725",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "3,89",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866dd497b105e8bf907bf04",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "3,36",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866deec36e4fdcf3e05362c",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "2,45",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866dfac348456b2de0daa5b",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "27,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866e0799564e7f48e06ebea",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "11,70",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866e0cb5ecc82b9fc0d5482",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "1,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866e8a5add6203e7605b423",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "15,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866e908e97652ab000edd4f",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "6,95",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866e979c8430028400ff9cb",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "2,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866eb1f4e9bed5f9903a360",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "2,99",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866ebb6aba25226a30459fd",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "6,10",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866ebf995fa14c78e0b2b1a",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "9,75",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866ec6a6986b7f24108e724",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "4,29",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6866ecd82d2209d42005aa68",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "12,40",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "687606c793717bec8f0308cb",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "12,64",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6876075d63f38dc9dc0e2cf0",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "13,12",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "687607e3d950cf390904481d",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "21,64",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "687608d266d02a603806e54c",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "1,59",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "687609181e0ee6b7aa06f534",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "37,09",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "687609d42310a38e720a7bd5",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "13,49",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68760a2471c3296e6e00464f",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "21,59",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68760a7fb638b189800b0192",
+    "providerId": "65dca56a07d367c5e7072c42",
+    "providerName": "1898 COMPANYIA DE BEGUDES SL.",
+    "purchasePrice": "33,68",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68760b037738ec08c70c870e",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "27,25",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68760bc9044c86c1b309768b",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "2,79",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68764dd3090495344004074f",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "24,23",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68764dd40904953440040756",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "6,37",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68764dd40904953440040764",
+    "providerId": "65dca3d0cc663f904a0d6899",
+    "providerName": "INDUSTRIAS CARNICAS CASTILLA LA MANCHA SA",
+    "purchasePrice": "22,65",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68764fd1c57f0b8c490cf217",
+    "providerId": "664094e088676b02670a2514",
+    "providerName": "Petrossian",
+    "purchasePrice": "78,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68765122d834a1c82608125c",
+    "providerId": "6756058dfa0ae8e7290aee0c",
+    "providerName": "CARSEGAL S.L.",
+    "purchasePrice": "28,80",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "687651efc24ca86826071160",
+    "providerId": "6756058dfa0ae8e7290aee0c",
+    "providerName": "CARSEGAL S.L.",
+    "purchasePrice": "28,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "687653df868c3ad04c0c56cc",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "17,00",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6876545c878b6bb16305725f",
+    "providerId": "65db61b02ca5fb89730ad19c",
+    "providerName": "Pescado Castell",
+    "purchasePrice": "20,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68765516a3242def740a9f67",
+    "providerId": "6756058dfa0ae8e7290aee0c",
+    "providerName": "CARSEGAL S.L.",
+    "purchasePrice": "32,40",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "68765589aaa61345820a59eb",
+    "providerId": "6756058dfa0ae8e7290aee0c",
+    "providerName": "CARSEGAL S.L.",
+    "purchasePrice": "35,50",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "6a70d1954969967f640a6cd3",
+    "providerId": "668cf57f5b060ed43c0ea541",
+    "providerName": "CENTROS COMERC.CARREFOUR S.A.",
+    "purchasePrice": "1,86",
+    "lastUpdatedAt": "2026-11-21T16:31:55.567Z"
+  },
+  {
+    "productId": "662f813bff05944f6f0db29b",
+    "providerId": "662f7aa7070484e70f042ede",
+    "providerName": "MAKRO DISTRIBUCION MAYORISTA, S.A.",
+    "purchasePrice": "26,90",
+    "lastUpdatedAt": "2026-09-08T10:00:00.000Z"
+  }
+]

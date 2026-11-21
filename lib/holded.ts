@@ -203,33 +203,38 @@ function asNullableString(value: unknown): string | null {
   return text.length > 0 ? text : null;
 }
 
-export function holdedProductToProduct(
-  product: HoldedProduct,
-  supplierNamesById?: Map<string, string>,
-): Product {
-  const supplierId = asNullableString(product.supplier_id);
+export function holdedProductToProduct(product: HoldedProduct): Product {
   return {
     id: product.id,
     name: product.name?.trim() || "Untitled",
     description: asNullableString(product.description),
-    purchasePrice: asNullableString(product.purchase_price),
     cost: asNullableString(product.cost),
-    supplierId,
-    supplierName:
-      supplierId && supplierNamesById
-        ? supplierNamesById.get(supplierId) ?? null
-        : null,
     holdedId: product.id,
   };
 }
 
 export function holdedProductsToProducts(
   products: HoldedProduct[],
-  supplierNamesById?: Map<string, string>,
 ): Product[] {
-  return products.map((product) =>
-    holdedProductToProduct(product, supplierNamesById),
-  );
+  return products.map(holdedProductToProduct);
+}
+
+export function holdedProductSupplier(
+  product: HoldedProduct,
+  supplierNamesById?: Map<string, string>,
+): {
+  providerId: string;
+  providerName: string | null;
+  purchasePrice: string;
+} | null {
+  const providerId = asNullableString(product.supplier_id);
+  const purchasePrice = asNullableString(product.purchase_price);
+  if (!providerId || !purchasePrice) return null;
+  return {
+    providerId,
+    providerName: supplierNamesById?.get(providerId) ?? null,
+    purchasePrice,
+  };
 }
 
 export function contactNamesById(

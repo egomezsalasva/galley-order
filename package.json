@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "contacts:other": "node --env-file=.env scripts/list-other-contacts.mjs"
+    "contacts:other": "node --env-file=.env scripts/list-other-contacts.mjs",
+    "migrate:product-providers": "node scripts/migrate-product-providers.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

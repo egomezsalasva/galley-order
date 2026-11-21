@@ -19,6 +19,11 @@ export async function saveProducts(products: Product[]): Promise<void> {
   );
 }
 
+export async function getProductById(id: string): Promise<Product | undefined> {
+  const products = await getProducts();
+  return products.find((p) => p.id === id);
+}
+
 export async function removeProductById(id: string): Promise<void> {
   const products = await getProducts();
   await saveProducts(products.filter((p) => p.id !== id));

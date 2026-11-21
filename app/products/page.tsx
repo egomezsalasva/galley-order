@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
@@ -9,21 +10,26 @@ import {
   Muted,
   PageHeader,
 } from "@/components/ui";
-import { getProviders } from "@/lib/providers-store";
+import { getProductProviders } from "@/lib/product-providers-store";
 import { getProducts } from "@/lib/products-store";
 import { dumpProductsFromHolded, removeProduct } from "./actions";
+import styles from "./products.module.css";
 
 async function ProductsContent() {
   await connection();
-  const [products, providers] = await Promise.all([
+  const [products, productProviders] = await Promise.all([
     getProducts(),
-    getProviders(),
+    getProductProviders(),
   ]);
-  const providersByHoldedId = new Map(
-    providers
-      .filter((p) => p.holdedId)
-      .map((p) => [p.holdedId as string, p.name]),
-  );
+
+  const providerCountByProduct = new Map<string, number>();
+  for (const row of productProviders) {
+    providerCountByProduct.set(
+      row.productId,
+      (providerCountByProduct.get(row.productId) ?? 0) + 1,
+    );
+  }
+
   const countLabel =
     products.length === 1 ? "1 product" : `${products.length} products`;
 
@@ -31,7 +37,7 @@ async function ProductsContent() {
     <>
       <PageHeader
         title="Products"
-        description={`Local dump of Holded products · ${countLabel}. Supplier names resolved from Holded contacts.`}
+        description={`Local product catalog · ${countLabel}. Click a product for providers and price history.`}
         actions={
           <>
             <Badge tone="neutral">{countLabel}</Badge>
@@ -52,35 +58,28 @@ async function ProductsContent() {
             <tr>
               <th>Name</th>
               <th>Description</th>
-              <th>Purchase price</th>
               <th>Cost</th>
-              <th>Supplier</th>
+              <th>Providers</th>
               <th>Holded ID</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {products.map((product) => {
-              const supplierName =
-                product.supplierName ||
-                (product.supplierId
-                  ? providersByHoldedId.get(product.supplierId)
-                  : undefined) ||
-                null;
-
+              const providerCount = providerCountByProduct.get(product.id) ?? 0;
               return (
                 <tr key={product.id}>
-                  <td>{product.name}</td>
+                  <td>
+                    <Link
+                      href={`/products/${product.id}`}
+                      className={styles.productLink}
+                    >
+                      {product.name}
+                    </Link>
+                  </td>
                   <td>
                     {product.description ? (
                       product.description
-                    ) : (
-                      <Muted>—</Muted>
-                    )}
-                  </td>
-                  <td>
-                    {product.purchasePrice ? (
-                      <Mono>{product.purchasePrice}</Mono>
                     ) : (
                       <Muted>—</Muted>
                     )}
@@ -92,15 +91,7 @@ async function ProductsContent() {
                       <Muted>—</Muted>
                     )}
                   </td>
-                  <td>
-                    {supplierName ? (
-                      supplierName
-                    ) : product.supplierId ? (
-                      <Mono>{product.supplierId}</Mono>
-                    ) : (
-                      <Muted>—</Muted>
-                    )}
-                  </td>
+                  <td>{providerCount}</td>
                   <td>
                     {product.holdedId ? (
                       <Mono>{product.holdedId}</Mono>
