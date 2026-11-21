@@ -1,42 +1,4 @@
-import type { Order, OrderItem, Product } from "./types";
-
-export const products: Product[] = [
-  {
-    id: "prd_1",
-    sku: "OIL-EVO-5L",
-    name: "Extra virgin olive oil 5L",
-    unit: "bottle",
-    holdedProductId: "h_pr_3001",
-  },
-  {
-    id: "prd_2",
-    sku: "TOM-CHER-KG",
-    name: "Cherry tomatoes",
-    unit: "kg",
-    holdedProductId: "h_pr_3002",
-  },
-  {
-    id: "prd_3",
-    sku: "FISH-SEA-KG",
-    name: "Sea bass",
-    unit: "kg",
-    holdedProductId: null,
-  },
-  {
-    id: "prd_4",
-    sku: "ALM-RAW-KG",
-    name: "Raw almonds",
-    unit: "kg",
-    holdedProductId: "h_pr_3004",
-  },
-  {
-    id: "prd_5",
-    sku: "WINE-NEG-BT",
-    name: "Negre binissalem bottle",
-    unit: "bottle",
-    holdedProductId: "h_pr_3005",
-  },
-];
+import type { Order, OrderItem } from "./types";
 
 export const orders: Order[] = [
   {
@@ -118,10 +80,6 @@ export const orderItems: OrderItem[] = [
     unitPriceCents: 1960,
   },
 ];
-
-export function productById(id: string): Product | undefined {
-  return products.find((p) => p.id === id);
-}
 
 export function formatMoney(cents: number): string {
   return new Intl.NumberFormat("es-ES", {

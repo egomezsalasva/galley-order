@@ -9,16 +9,18 @@ import {
   StatCard,
   StatGrid,
 } from "@/components/ui";
-import { formatMoney, orders, products } from "@/lib/mock-data";
+import { formatMoney, orders } from "@/lib/mock-data";
 import { getClients } from "@/lib/clients-store";
 import { getProviders } from "@/lib/providers-store";
+import { getProducts } from "@/lib/products-store";
 import { statusTone } from "@/lib/order-status";
 
 async function OverviewStats() {
   await connection();
-  const [clients, providers] = await Promise.all([
+  const [clients, providers, products] = await Promise.all([
     getClients(),
     getProviders(),
+    getProducts(),
   ]);
 
   return (
@@ -85,7 +87,7 @@ export default function OverviewPage() {
           <StatGrid>
             <StatCard label="Clients" value="…" />
             <StatCard label="Providers" value="…" />
-            <StatCard label="Products" value={products.length} />
+            <StatCard label="Products" value="…" />
             <StatCard label="Orders" value={orders.length} />
           </StatGrid>
         }

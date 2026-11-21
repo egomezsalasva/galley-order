@@ -17,10 +17,13 @@ export type Provider = {
 
 export type Product = {
   id: string;
-  sku: string;
   name: string;
-  unit: string;
-  holdedProductId: string | null;
+  description: string | null;
+  purchasePrice: string | null;
+  cost: string | null;
+  supplierId: string | null;
+  supplierName: string | null;
+  holdedId: string | null;
 };
 
 export type OrderStatus = "draft" | "confirmed" | "fulfilled" | "cancelled";

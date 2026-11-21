@@ -1,7 +1,8 @@
-import type { Client, Provider } from "./types";
+import type { Client, Product, Provider } from "./types";
 
 const BASE_URL = "https://api.holded.com/api/v2";
-const PAGE_SIZE = 100;
+const CONTACTS_PAGE_SIZE = 100;
+const PRODUCTS_PAGE_SIZE = 200;
 
 export type HoldedContact = {
   id: string;
@@ -15,8 +16,24 @@ export type HoldedContact = {
   [key: string]: unknown;
 };
 
-type ContactsPage = {
-  items: HoldedContact[];
+export type HoldedProduct = {
+  id: string;
+  name?: string;
+  description?: string | null;
+  sku?: string | null;
+  stock?: string | number | null;
+  has_stock?: boolean;
+  kind?: string;
+  price?: string | null;
+  cost?: string | null;
+  purchase_price?: string | null;
+  supplier_id?: string | null;
+  archived?: boolean;
+  [key: string]: unknown;
+};
+
+type CursorPage<T> = {
+  items: T[];
   cursor: string | null;
   hasMore: boolean;
 };
@@ -29,9 +46,9 @@ function getApiKey(): string {
   return key;
 }
 
-function parseContactsPage(payload: unknown): ContactsPage {
+function parseCursorPage<T>(payload: unknown, label: string): CursorPage<T> {
   if (Array.isArray(payload)) {
-    return { items: payload as HoldedContact[], cursor: null, hasMore: false };
+    return { items: payload as T[], cursor: null, hasMore: false };
   }
 
   if (payload && typeof payload === "object") {
@@ -43,7 +60,7 @@ function parseContactsPage(payload: unknown): ContactsPage {
       has_more?: unknown;
     };
     const list = obj.items ?? obj.data;
-    const items = Array.isArray(list) ? (list as HoldedContact[]) : [];
+    const items = Array.isArray(list) ? (list as T[]) : [];
     const cursor =
       typeof obj.cursor === "string"
         ? obj.cursor
@@ -56,15 +73,12 @@ function parseContactsPage(payload: unknown): ContactsPage {
     return { items, cursor, hasMore };
   }
 
-  console.log("[holded] unexpected contacts shape", payload);
+  console.log(`[holded] unexpected ${label} shape`, payload);
   return { items: [], cursor: null, hasMore: false };
 }
 
-async function fetchContactsPage(
-  limit: number,
-  cursor: string | null,
-): Promise<ContactsPage> {
-  const url = new URL(`${BASE_URL}/contacts`);
+async function holdedGet(path: string, limit: number, cursor: string | null) {
+  const url = new URL(`${BASE_URL}${path}`);
   url.searchParams.set("limit", String(limit));
   if (cursor) url.searchParams.set("cursor", cursor);
 
@@ -77,26 +91,28 @@ async function fetchContactsPage(
   });
 
   if (!response.ok) {
-    throw new Error(`Holded contacts failed (${response.status})`);
+    throw new Error(`Holded ${path} failed (${response.status})`);
   }
 
-  return parseContactsPage(await response.json());
+  return response.json();
 }
 
-/** Fetches every contact page until Holded reports no more. */
-export async function listContacts(
-  limit = PAGE_SIZE,
-): Promise<HoldedContact[]> {
-  const all: HoldedContact[] = [];
+async function listAllPages<T>(
+  path: string,
+  label: string,
+  limit: number,
+): Promise<T[]> {
+  const all: T[] = [];
   let cursor: string | null = null;
   let page = 0;
 
   do {
-    const result = await fetchContactsPage(limit, cursor);
+    const payload = await holdedGet(path, limit, cursor);
+    const result = parseCursorPage<T>(payload, label);
     all.push(...result.items);
     page += 1;
     console.log(
-      `[holded] contacts page ${page}: ${result.items.length} (total ${all.length})`,
+      `[holded] ${label} page ${page}: ${result.items.length} (total ${all.length})`,
     );
 
     if (!result.hasMore || !result.cursor || result.items.length === 0) {
@@ -106,6 +122,20 @@ export async function listContacts(
   } while (true);
 
   return all;
+}
+
+/** Fetches every contact page until Holded reports no more. */
+export async function listContacts(
+  limit = CONTACTS_PAGE_SIZE,
+): Promise<HoldedContact[]> {
+  return listAllPages<HoldedContact>("/contacts", "contacts", limit);
+}
+
+/** Fetches every product page (includes stock fields when inventory is enabled). */
+export async function listProducts(
+  limit = PRODUCTS_PAGE_SIZE,
+): Promise<HoldedProduct[]> {
+  return listAllPages<HoldedProduct>("/products", "products", limit);
 }
 
 function contactHasType(contact: HoldedContact, wanted: string): boolean {
@@ -165,4 +195,50 @@ export function contactsToClients(contacts: HoldedContact[]): Client[] {
   return contacts
     .filter((c) => contactHasType(c, "client"))
     .map(contactToClient);
+}
+
+function asNullableString(value: unknown): string | null {
+  if (value == null) return null;
+  const text = String(value).trim();
+  return text.length > 0 ? text : null;
+}
+
+export function holdedProductToProduct(
+  product: HoldedProduct,
+  supplierNamesById?: Map<string, string>,
+): Product {
+  const supplierId = asNullableString(product.supplier_id);
+  return {
+    id: product.id,
+    name: product.name?.trim() || "Untitled",
+    description: asNullableString(product.description),
+    purchasePrice: asNullableString(product.purchase_price),
+    cost: asNullableString(product.cost),
+    supplierId,
+    supplierName:
+      supplierId && supplierNamesById
+        ? supplierNamesById.get(supplierId) ?? null
+        : null,
+    holdedId: product.id,
+  };
+}
+
+export function holdedProductsToProducts(
+  products: HoldedProduct[],
+  supplierNamesById?: Map<string, string>,
+): Product[] {
+  return products.map((product) =>
+    holdedProductToProduct(product, supplierNamesById),
+  );
+}
+
+export function contactNamesById(
+  contacts: HoldedContact[],
+): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const contact of contacts) {
+    if (!contact.id) continue;
+    map.set(contact.id, contactDisplayName(contact));
+  }
+  return map;
 }
