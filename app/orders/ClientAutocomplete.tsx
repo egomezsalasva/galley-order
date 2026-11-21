@@ -5,11 +5,7 @@ import type { Client } from "@/lib/types";
 import styles from "./orders.module.css";
 
 function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .trim();
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 }
 
 export function ClientAutocomplete({
@@ -37,9 +33,7 @@ export function ClientAutocomplete({
   const filtered = useMemo(() => {
     const q = normalize(query);
     if (!q) return clients.slice(0, 12);
-    return clients
-      .filter((c) => normalize(c.name).includes(q))
-      .slice(0, 12);
+    return clients.filter((c) => normalize(c.name).includes(q)).slice(0, 12);
   }, [clients, query]);
 
   useEffect(() => {

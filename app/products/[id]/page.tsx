@@ -13,11 +13,7 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-async function ProductDetail({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   const product = await getProductById(id);

@@ -54,9 +54,7 @@ async function RecentOrders() {
 
   if (recent.length === 0) {
     return (
-      <EmptyState>
-        No orders yet. Create one from the Orders page.
-      </EmptyState>
+      <EmptyState>No orders yet. Create one from the Orders page.</EmptyState>
     );
   }
 

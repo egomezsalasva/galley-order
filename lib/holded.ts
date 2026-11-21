@@ -213,9 +213,7 @@ export function holdedProductToProduct(product: HoldedProduct): Product {
   };
 }
 
-export function holdedProductsToProducts(
-  products: HoldedProduct[],
-): Product[] {
+export function holdedProductsToProducts(products: HoldedProduct[]): Product[] {
   return products.map(holdedProductToProduct);
 }
 

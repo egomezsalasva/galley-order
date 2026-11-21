@@ -16,7 +16,9 @@ export function PageHeader({
           <h1>{title}</h1>
           {description ? <p>{description}</p> : null}
         </div>
-        {actions ? <div className={styles.pageHeaderActions}>{actions}</div> : null}
+        {actions ? (
+          <div className={styles.pageHeaderActions}>{actions}</div>
+        ) : null}
       </div>
     </header>
   );
@@ -47,7 +49,13 @@ export function Button({
   );
 }
 
-export function StatCard({ label, value }: { label: string; value: string | number }) {
+export function StatCard({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | number;
+}) {
   return (
     <div className={styles.stat}>
       <div className={styles.statLabel}>{label}</div>

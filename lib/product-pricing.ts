@@ -70,10 +70,7 @@ export function upsertProductProviderPrice(
 
   const existing = providers[existingIndex];
   if (pricesEqual(existing.purchasePrice, input.purchasePrice)) {
-    if (
-      input.providerName &&
-      input.providerName !== existing.providerName
-    ) {
+    if (input.providerName && input.providerName !== existing.providerName) {
       const nextProviders = providers.slice();
       nextProviders[existingIndex] = {
         ...existing,

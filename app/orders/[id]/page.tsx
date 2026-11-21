@@ -2,14 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import {
-  Badge,
-  EmptyState,
-  PageHeader,
-  SectionTitle,
-} from "@/components/ui";
+import { Badge, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
-import { applyDefaultProviders, sortProvidersByPrice } from "@/lib/order-line-providers";
+import {
+  applyDefaultProviders,
+  sortProvidersByPrice,
+} from "@/lib/order-line-providers";
 import { statusFromLines, statusTone } from "@/lib/order-status";
 import { getOrderById, updateOrder } from "@/lib/orders-store";
 import { getProductProviders } from "@/lib/product-providers-store";
@@ -31,11 +29,7 @@ function formatWhen(iso: string): string {
   });
 }
 
-async function OrderDetail({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   const [loaded, allProviders] = await Promise.all([
@@ -95,9 +89,7 @@ async function OrderDetail({
       <PageHeader
         title={client?.name ?? "Order"}
         description={`Incoming order · ${order.id}`}
-        actions={
-          <Badge tone={statusTone(order.status)}>{order.status}</Badge>
-        }
+        actions={<Badge tone={statusTone(order.status)}>{order.status}</Badge>}
       />
 
       <dl className={styles.meta}>

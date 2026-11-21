@@ -52,17 +52,11 @@ export function MatchedLineRow({
   return (
     <li className={styles.lineItem}>
       <span className={styles.lineQty}>
-        {line.quantity != null ? (
-          <Mono>×{line.quantity}</Mono>
-        ) : (
-          <Mono>—</Mono>
-        )}
+        {line.quantity != null ? <Mono>×{line.quantity}</Mono> : <Mono>—</Mono>}
       </span>
 
       <div className={styles.lineBody}>
-        <div className={styles.lineName}>
-          {line.productName ?? line.query}
-        </div>
+        <div className={styles.lineName}>{line.productName ?? line.query}</div>
         <div className={styles.lineRaw}>{line.raw}</div>
       </div>
 

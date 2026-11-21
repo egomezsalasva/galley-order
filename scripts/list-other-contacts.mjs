@@ -13,7 +13,9 @@ const OTHER_TYPES = new Set(["debtor", "creditor", "lead"]);
 function getApiKey() {
   const key = process.env.HOLDED_API_KEY;
   if (!key) {
-    console.error("HOLDED_API_KEY is not set. Run with: node --env-file=.env scripts/list-other-contacts.mjs");
+    console.error(
+      "HOLDED_API_KEY is not set. Run with: node --env-file=.env scripts/list-other-contacts.mjs",
+    );
     process.exit(1);
   }
   return key;
@@ -26,7 +28,9 @@ function normalizeTypes(type) {
 }
 
 function displayName(contact) {
-  return contact.name || contact.trade_name || contact.tradeName || "(untitled)";
+  return (
+    contact.name || contact.trade_name || contact.tradeName || "(untitled)"
+  );
 }
 
 function classify(contact) {
@@ -70,7 +74,9 @@ async function fetchPage(cursor) {
         ? payload.next_cursor
         : null;
   const hasMore =
-    typeof payload.has_more === "boolean" ? payload.has_more : Boolean(nextCursor);
+    typeof payload.has_more === "boolean"
+      ? payload.has_more
+      : Boolean(nextCursor);
 
   return { items, cursor: nextCursor, hasMore };
 }

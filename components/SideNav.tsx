@@ -19,9 +19,7 @@ export function SideNav() {
     <nav className={styles.nav}>
       {NAV.map((item) => {
         const active =
-          item.href === "/"
-            ? pathname === "/"
-            : pathname.startsWith(item.href);
+          item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         return (
           <Link
             key={item.href}

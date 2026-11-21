@@ -57,9 +57,7 @@ export async function createOrderFromMessage(
   redirect(`/orders/${order.id}`);
 }
 
-export async function setOrderLineProvider(
-  formData: FormData,
-): Promise<void> {
+export async function setOrderLineProvider(formData: FormData): Promise<void> {
   const orderId = String(formData.get("orderId") ?? "").trim();
   const lineIndex = Number(formData.get("lineIndex"));
   const providerId = String(formData.get("providerId") ?? "").trim();
@@ -80,8 +78,7 @@ export async function setOrderLineProvider(
 
   const providers = await getProductProviders();
   const option = providers.find(
-    (row) =>
-      row.productId === line.productId && row.providerId === providerId,
+    (row) => row.productId === line.productId && row.providerId === providerId,
   );
   if (!option) throw new Error("Provider not found for this product");
 
