@@ -1,14 +1,24 @@
+import type { Client, Provider } from "./types";
+
 const BASE_URL = "https://api.holded.com/api/v2";
+const PAGE_SIZE = 100;
 
 export type HoldedContact = {
   id: string;
   name?: string;
-  email?: string;
-  phone?: string;
-  tradeName?: string;
-  type?: string[] | string;
-  vatNumber?: string;
+  email?: string | null;
+  phone?: string | null;
+  mobile?: string | null;
+  trade_name?: string | null;
+  tradeName?: string | null;
+  type?: string[] | string | null;
   [key: string]: unknown;
+};
+
+type ContactsPage = {
+  items: HoldedContact[];
+  cursor: string | null;
+  hasMore: boolean;
 };
 
 function getApiKey(): string {
@@ -19,9 +29,44 @@ function getApiKey(): string {
   return key;
 }
 
-export async function listContacts(limit = 25): Promise<HoldedContact[]> {
+function parseContactsPage(payload: unknown): ContactsPage {
+  if (Array.isArray(payload)) {
+    return { items: payload as HoldedContact[], cursor: null, hasMore: false };
+  }
+
+  if (payload && typeof payload === "object") {
+    const obj = payload as {
+      data?: unknown;
+      items?: unknown;
+      cursor?: unknown;
+      next_cursor?: unknown;
+      has_more?: unknown;
+    };
+    const list = obj.items ?? obj.data;
+    const items = Array.isArray(list) ? (list as HoldedContact[]) : [];
+    const cursor =
+      typeof obj.cursor === "string"
+        ? obj.cursor
+        : typeof obj.next_cursor === "string"
+          ? obj.next_cursor
+          : null;
+    const hasMore =
+      typeof obj.has_more === "boolean" ? obj.has_more : Boolean(cursor);
+
+    return { items, cursor, hasMore };
+  }
+
+  console.log("[holded] unexpected contacts shape", payload);
+  return { items: [], cursor: null, hasMore: false };
+}
+
+async function fetchContactsPage(
+  limit: number,
+  cursor: string | null,
+): Promise<ContactsPage> {
   const url = new URL(`${BASE_URL}/contacts`);
   url.searchParams.set("limit", String(limit));
+  if (cursor) url.searchParams.set("cursor", cursor);
 
   const response = await fetch(url, {
     headers: {
@@ -35,11 +80,89 @@ export async function listContacts(limit = 25): Promise<HoldedContact[]> {
     throw new Error(`Holded contacts failed (${response.status})`);
   }
 
-  const payload: unknown = await response.json();
-  if (Array.isArray(payload)) return payload as HoldedContact[];
-  if (payload && typeof payload === "object") {
-    const data = (payload as { data?: unknown }).data;
-    if (Array.isArray(data)) return data as HoldedContact[];
+  return parseContactsPage(await response.json());
+}
+
+/** Fetches every contact page until Holded reports no more. */
+export async function listContacts(
+  limit = PAGE_SIZE,
+): Promise<HoldedContact[]> {
+  const all: HoldedContact[] = [];
+  let cursor: string | null = null;
+  let page = 0;
+
+  do {
+    const result = await fetchContactsPage(limit, cursor);
+    all.push(...result.items);
+    page += 1;
+    console.log(
+      `[holded] contacts page ${page}: ${result.items.length} (total ${all.length})`,
+    );
+
+    if (!result.hasMore || !result.cursor || result.items.length === 0) {
+      break;
+    }
+    cursor = result.cursor;
+  } while (true);
+
+  return all;
+}
+
+function contactHasType(contact: HoldedContact, wanted: string): boolean {
+  const type = contact.type;
+  if (!type) return false;
+  const types = (Array.isArray(type) ? type : [type]).map((t) =>
+    String(t).toLowerCase(),
+  );
+  return types.includes(wanted.toLowerCase());
+}
+
+function contactDisplayName(contact: HoldedContact): string {
+  return contact.name || contact.trade_name || contact.tradeName || "Untitled";
+}
+
+function contactPhone(contact: HoldedContact): string | null {
+  return contact.phone || contact.mobile || null;
+}
+
+function contactCity(contact: HoldedContact): string | null {
+  const bill = contact.bill_address;
+  if (bill && typeof bill === "object" && "city" in bill) {
+    const city = (bill as { city?: unknown }).city;
+    return typeof city === "string" && city.length > 0 ? city : null;
   }
-  return [];
+  return null;
+}
+
+export function contactToProvider(contact: HoldedContact): Provider {
+  return {
+    id: contact.id,
+    name: contactDisplayName(contact),
+    email: contact.email ?? null,
+    phone: contactPhone(contact),
+    holdedId: contact.id,
+  };
+}
+
+export function contactsToProviders(contacts: HoldedContact[]): Provider[] {
+  return contacts
+    .filter((c) => contactHasType(c, "supplier"))
+    .map(contactToProvider);
+}
+
+export function contactToClient(contact: HoldedContact): Client {
+  return {
+    id: contact.id,
+    name: contactDisplayName(contact),
+    email: contact.email ?? null,
+    phone: contactPhone(contact),
+    city: contactCity(contact),
+    holdedId: contact.id,
+  };
+}
+
+export function contactsToClients(contacts: HoldedContact[]): Client[] {
+  return contacts
+    .filter((c) => contactHasType(c, "client"))
+    .map(contactToClient);
 }

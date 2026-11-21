@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import {
   Badge,
   DataTable,
@@ -7,21 +9,70 @@ import {
   StatCard,
   StatGrid,
 } from "@/components/ui";
-import {
-  clientById,
-  clients,
-  formatMoney,
-  orders,
-  products,
-  providers,
-} from "@/lib/mock-data";
+import { formatMoney, orders, products } from "@/lib/mock-data";
+import { getClients } from "@/lib/clients-store";
+import { getProviders } from "@/lib/providers-store";
 import { statusTone } from "@/lib/order-status";
 
-export default function OverviewPage() {
+async function OverviewStats() {
+  await connection();
+  const [clients, providers] = await Promise.all([
+    getClients(),
+    getProviders(),
+  ]);
+
+  return (
+    <StatGrid>
+      <StatCard label="Clients" value={clients.length} />
+      <StatCard label="Providers" value={providers.length} />
+      <StatCard label="Products" value={products.length} />
+      <StatCard label="Orders" value={orders.length} />
+    </StatGrid>
+  );
+}
+
+async function RecentOrders() {
+  await connection();
+  const clients = await getClients();
+  const byId = new Map(clients.map((c) => [c.id, c]));
   const recent = [...orders].sort((a, b) =>
     b.orderedAt.localeCompare(a.orderedAt),
   );
 
+  return (
+    <DataTable>
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Client</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {recent.map((order) => {
+          const client = byId.get(order.clientId);
+          return (
+            <tr key={order.id}>
+              <td>
+                <Mono>{order.reference}</Mono>
+              </td>
+              <td>{client?.name ?? "—"}</td>
+              <td>{order.orderedAt}</td>
+              <td>
+                <Badge tone={statusTone(order.status)}>{order.status}</Badge>
+              </td>
+              <td>{formatMoney(order.totalCents)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </DataTable>
+  );
+}
+
+export default function OverviewPage() {
   return (
     <>
       <PageHeader
@@ -29,43 +80,33 @@ export default function OverviewPage() {
         description="Operations snapshot. Data is mocked until Neon is wired."
       />
 
-      <StatGrid>
-        <StatCard label="Clients" value={clients.length} />
-        <StatCard label="Providers" value={providers.length} />
-        <StatCard label="Products" value={products.length} />
-        <StatCard label="Orders" value={orders.length} />
-      </StatGrid>
+      <Suspense
+        fallback={
+          <StatGrid>
+            <StatCard label="Clients" value="…" />
+            <StatCard label="Providers" value="…" />
+            <StatCard label="Products" value={products.length} />
+            <StatCard label="Orders" value={orders.length} />
+          </StatGrid>
+        }
+      >
+        <OverviewStats />
+      </Suspense>
 
       <SectionTitle>Recent orders</SectionTitle>
-      <DataTable>
-        <thead>
-          <tr>
-            <th>Reference</th>
-            <th>Client</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {recent.map((order) => {
-            const client = clientById(order.clientId);
-            return (
-              <tr key={order.id}>
-                <td>
-                  <Mono>{order.reference}</Mono>
-                </td>
-                <td>{client?.name ?? "—"}</td>
-                <td>{order.orderedAt}</td>
-                <td>
-                  <Badge tone={statusTone(order.status)}>{order.status}</Badge>
-                </td>
-                <td>{formatMoney(order.totalCents)}</td>
+      <Suspense
+        fallback={
+          <DataTable>
+            <tbody>
+              <tr>
+                <td>Loading…</td>
               </tr>
-            );
-          })}
-        </tbody>
-      </DataTable>
+            </tbody>
+          </DataTable>
+        }
+      >
+        <RecentOrders />
+      </Suspense>
     </>
   );
 }

@@ -2,16 +2,17 @@ export type Client = {
   id: string;
   name: string;
   email: string | null;
+  phone: string | null;
   city: string | null;
-  holdedContactId: string | null;
+  holdedId: string | null;
 };
 
 export type Provider = {
   id: string;
   name: string;
   email: string | null;
-  category: string | null;
-  holdedContactId: string | null;
+  phone: string | null;
+  holdedId: string | null;
 };
 
 export type Product = {

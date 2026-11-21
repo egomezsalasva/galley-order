@@ -3,15 +3,44 @@ import styles from "./ui.module.css";
 export function PageHeader({
   title,
   description,
+  actions,
 }: {
   title: string;
   description?: string;
+  actions?: React.ReactNode;
 }) {
   return (
     <header className={styles.pageHeader}>
-      <h1>{title}</h1>
-      {description ? <p>{description}</p> : null}
+      <div className={styles.pageHeaderRow}>
+        <div>
+          <h1>{title}</h1>
+          {description ? <p>{description}</p> : null}
+        </div>
+        {actions ? <div className={styles.pageHeaderActions}>{actions}</div> : null}
+      </div>
     </header>
+  );
+}
+
+export function Button({
+  children,
+  variant = "default",
+  type = "submit",
+  disabled,
+}: {
+  children: React.ReactNode;
+  variant?: "default" | "danger";
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      className={`${styles.btn} ${variant === "danger" ? styles.btnDanger : ""}`}
+    >
+      {children}
+    </button>
   );
 }
 

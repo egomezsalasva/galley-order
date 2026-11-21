@@ -1,0 +1,586 @@
+[
+  {
+    "id": "65dbf1eed4b348fd0d0b5c97",
+    "name": "GLOBAL YACHT MANAGEMENT",
+    "email": null,
+    "phone": null,
+    "city": "Palma",
+    "holdedId": "65dbf1eed4b348fd0d0b5c97"
+  },
+  {
+    "id": "65dc7e0e43a987ab7d0b668a",
+    "name": "Med Yacht Services SL",
+    "email": "palma@medyachtservices.com",
+    "phone": "655161408",
+    "city": "Palma de Mallorca",
+    "holdedId": "65dc7e0e43a987ab7d0b668a"
+  },
+  {
+    "id": "65dc7fd9df532df17106873c",
+    "name": "MY Katara",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "65dc7fd9df532df17106873c"
+  },
+  {
+    "id": "663b8a85c2f285e074065467",
+    "name": "M/Y Tatasu",
+    "email": "steward@tatasu.com",
+    "phone": "625 913 859",
+    "city": "Palma",
+    "holdedId": "663b8a85c2f285e074065467"
+  },
+  {
+    "id": "6645d0cdb6b1296a19058e84",
+    "name": "M/Y ALEGRE",
+    "email": "mimmi@bohemianpantry.com",
+    "phone": null,
+    "city": "Palma",
+    "holdedId": "6645d0cdb6b1296a19058e84"
+  },
+  {
+    "id": "6645d1351bc8faf8a50addea",
+    "name": "M/Y ALEGRE. LUXURY YACHTS.",
+    "email": "mimmi@bohemianpantry.com",
+    "phone": null,
+    "city": null,
+    "holdedId": "6645d1351bc8faf8a50addea"
+  },
+  {
+    "id": "664f8bf8f7819edbe7073b53",
+    "name": "S/Y ALEA",
+    "email": null,
+    "phone": "+43 660 5836010",
+    "city": "Palma",
+    "holdedId": "664f8bf8f7819edbe7073b53"
+  },
+  {
+    "id": "665d6e56eb18235449085920",
+    "name": "BP Marine Ltd",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "665d6e56eb18235449085920"
+  },
+  {
+    "id": "665f34f4e1aba9120c066cd8",
+    "name": "Fidelcor Marine Limited",
+    "email": null,
+    "phone": null,
+    "city": "Valetta",
+    "holdedId": "665f34f4e1aba9120c066cd8"
+  },
+  {
+    "id": "666006e4cd8e316fa709dc09",
+    "name": "SEAONE MARINE LTD",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "666006e4cd8e316fa709dc09"
+  },
+  {
+    "id": "66607c8e8c68f5cbcd08b18a",
+    "name": "SONKA YACHTING LTD",
+    "email": null,
+    "phone": null,
+    "city": "LONDON",
+    "holdedId": "66607c8e8c68f5cbcd08b18a"
+  },
+  {
+    "id": "667c437cc611acddbd059d40",
+    "name": "CONSTANTER",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "667c437cc611acddbd059d40"
+  },
+  {
+    "id": "668540ee0060f207520c5fb5",
+    "name": "ROSTOCK ASSETS LTD",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "668540ee0060f207520c5fb5"
+  },
+  {
+    "id": "668a8b4d8c1b2502460c6db4",
+    "name": "S/Y MELIGUNIS",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "668a8b4d8c1b2502460c6db4"
+  },
+  {
+    "id": "668aa51c00a4ed78d6087446",
+    "name": "PAUL HARRISON",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "668aa51c00a4ed78d6087446"
+  },
+  {
+    "id": "668f7998f20af939ec0de427",
+    "name": "Not Dead Yet LLP",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "668f7998f20af939ec0de427"
+  },
+  {
+    "id": "668ff206dac286f3d70135e0",
+    "name": "YACHTING 104 LIMITED",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "668ff206dac286f3d70135e0"
+  },
+  {
+    "id": "669202185d56a0c2dc0fd19c",
+    "name": "Mischievous",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "669202185d56a0c2dc0fd19c"
+  },
+  {
+    "id": "669925af35cec8f59701e430",
+    "name": "SY ICARUS",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "669925af35cec8f59701e430"
+  },
+  {
+    "id": "669abf3f9faf79915b00ce94",
+    "name": "BlueBnc Spain SL",
+    "email": "nemesis.chiefstewardess@gmail.com",
+    "phone": null,
+    "city": "Palma",
+    "holdedId": "669abf3f9faf79915b00ce94"
+  },
+  {
+    "id": "66bf124c704a2043b100c88b",
+    "name": "LUSA Limited",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "66bf124c704a2043b100c88b"
+  },
+  {
+    "id": "672e1b7adf9071d2660dc648",
+    "name": "CERVO SHIPPING COMPANY LIMITED",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "672e1b7adf9071d2660dc648"
+  },
+  {
+    "id": "67347d6f19d87e380f0d60fc",
+    "name": "MY LADY TRUDY",
+    "email": null,
+    "phone": null,
+    "city": "VALETTA",
+    "holdedId": "67347d6f19d87e380f0d60fc"
+  },
+  {
+    "id": "67f8ce4d5f4c88d2bb06583e",
+    "name": "WEYMAR JORGE BASAGOITIA URQUIETA",
+    "email": null,
+    "phone": null,
+    "city": "PALMA",
+    "holdedId": "67f8ce4d5f4c88d2bb06583e"
+  },
+  {
+    "id": "6800d20f6b3e9489d8085b5e",
+    "name": "SY ROCK & ROLL",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6800d20f6b3e9489d8085b5e"
+  },
+  {
+    "id": "68026bd72b8804db2606d131",
+    "name": "LLC TRUST COMPANY COMPLEX",
+    "email": "wesley.aucamp1@gmail.com",
+    "phone": null,
+    "city": "MAJURO",
+    "holdedId": "68026bd72b8804db2606d131"
+  },
+  {
+    "id": "680f27d8af6688038505d8a3",
+    "name": "SANGUINE LTD",
+    "email": null,
+    "phone": null,
+    "city": "VALETTA",
+    "holdedId": "680f27d8af6688038505d8a3"
+  },
+  {
+    "id": "68110e6ce4b9b026b302745e",
+    "name": "SPRINGWATER CREEK PARTNERSHIP",
+    "email": "jolan.p@hotmail.com",
+    "phone": null,
+    "city": "SAN GWANN",
+    "holdedId": "68110e6ce4b9b026b302745e"
+  },
+  {
+    "id": "6815ce4e3c43589b52095017",
+    "name": "ENTERPRISE CHARTERS LTD",
+    "email": "decastrochef@gmail.com",
+    "phone": null,
+    "city": null,
+    "holdedId": "6815ce4e3c43589b52095017"
+  },
+  {
+    "id": "681dc0947e5da306c80561f8",
+    "name": "Iberian Yacht Solutions S.L.",
+    "email": "info@iberianyachtsolutions.com",
+    "phone": null,
+    "city": "Palma",
+    "holdedId": "681dc0947e5da306c80561f8"
+  },
+  {
+    "id": "6821adbf828af9be52040a48",
+    "name": "SY MY1",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6821adbf828af9be52040a48"
+  },
+  {
+    "id": "6826084a56092095ec06dc3b",
+    "name": "MY Charter Ltd",
+    "email": "yuri.pagano@my1.travel",
+    "phone": null,
+    "city": null,
+    "holdedId": "6826084a56092095ec06dc3b"
+  },
+  {
+    "id": "68260c4eed6c265cd4090462",
+    "name": "MY Charter Ltd",
+    "email": null,
+    "phone": null,
+    "city": "Marsa",
+    "holdedId": "68260c4eed6c265cd4090462"
+  },
+  {
+    "id": "68285e468616f348c3043571",
+    "name": "ESSOESS YACHTING SL",
+    "email": "alfonso.roldan@essgroup.se",
+    "phone": null,
+    "city": "Barcelona",
+    "holdedId": "68285e468616f348c3043571"
+  },
+  {
+    "id": "683845fd2de7717542072e6c",
+    "name": "Bruno Presezzi S.p.A. a Socio Unico",
+    "email": null,
+    "phone": null,
+    "city": "Burago di Molgora,",
+    "holdedId": "683845fd2de7717542072e6c"
+  },
+  {
+    "id": "6847cf668c15bc6d02076aff",
+    "name": "El Santo Limited",
+    "email": "captainnm@elsantoyachts.com",
+    "phone": null,
+    "city": null,
+    "holdedId": "6847cf668c15bc6d02076aff"
+  },
+  {
+    "id": "684d3d47ce63462a5b07be07",
+    "name": "ZEEMEEUW LTD",
+    "email": null,
+    "phone": null,
+    "city": "BIRKIRKARA",
+    "holdedId": "684d3d47ce63462a5b07be07"
+  },
+  {
+    "id": "68558159ac7b8a39b30c1487",
+    "name": "LADY GI GI",
+    "email": "keanejosepablo@yahoo.com",
+    "phone": null,
+    "city": "DOUGLAS",
+    "holdedId": "68558159ac7b8a39b30c1487"
+  },
+  {
+    "id": "685bdcde63c46d3a5b0fad38",
+    "name": "M/Y Aldebaran III",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "685bdcde63c46d3a5b0fad38"
+  },
+  {
+    "id": "6866a5e6b45893146807cbe1",
+    "name": "Pyketree Business Centre",
+    "email": "info@kneadit-charters.com",
+    "phone": null,
+    "city": "Santa Venera CBD",
+    "holdedId": "6866a5e6b45893146807cbe1"
+  },
+  {
+    "id": "6866e329896184347d015d92",
+    "name": "Aurelius Yacht Management LTD",
+    "email": "alissachristinasmith@gmail.com",
+    "phone": null,
+    "city": "Bedford Hills",
+    "holdedId": "6866e329896184347d015d92"
+  },
+  {
+    "id": "686b92b13f71bf8d48059e30",
+    "name": "MY DAISY D",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "686b92b13f71bf8d48059e30"
+  },
+  {
+    "id": "686e30acc21c7063ef0bd065",
+    "name": "ONWARDS GP LIMITED",
+    "email": null,
+    "phone": null,
+    "city": "St. Peter Port",
+    "holdedId": "686e30acc21c7063ef0bd065"
+  },
+  {
+    "id": "68722d6d6c08dd9cb90604aa",
+    "name": "MY DAISY D",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "68722d6d6c08dd9cb90604aa"
+  },
+  {
+    "id": "687a735e6cd609d1ad0b1727",
+    "name": "Dirk Simon",
+    "email": "dirksimon@mac.com",
+    "phone": null,
+    "city": "Palma",
+    "holdedId": "687a735e6cd609d1ad0b1727"
+  },
+  {
+    "id": "687d4446dc8350a15200d059",
+    "name": "MY REGINA",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "687d4446dc8350a15200d059"
+  },
+  {
+    "id": "6880a6dfcf617d52d5033601",
+    "name": "pedro",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6880a6dfcf617d52d5033601"
+  },
+  {
+    "id": "6880a72553504ed56a02ca55",
+    "name": "High Tide Yacht Services Ltd",
+    "email": "reginamare37@gmail.com",
+    "phone": null,
+    "city": "St Peter Port",
+    "holdedId": "6880a72553504ed56a02ca55"
+  },
+  {
+    "id": "68876cdf55d4ec1c98070986",
+    "name": "MY AUGUSTA",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "68876cdf55d4ec1c98070986"
+  },
+  {
+    "id": "68985646b6f77e543b0aafb9",
+    "name": "MY Jolie X Ltd",
+    "email": null,
+    "phone": null,
+    "city": "Central Business District",
+    "holdedId": "68985646b6f77e543b0aafb9"
+  },
+  {
+    "id": "689c4387707b47e84e038be7",
+    "name": "5P Limited",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "689c4387707b47e84e038be7"
+  },
+  {
+    "id": "68ae78ebb84c6c41f809d3b0",
+    "name": "ZuluWaves Limited",
+    "email": "captain@my-roma.net",
+    "phone": null,
+    "city": "Kalkara",
+    "holdedId": "68ae78ebb84c6c41f809d3b0"
+  },
+  {
+    "id": "68d54eb9774d7aca5e088628",
+    "name": "U.S. Navy ship USS GERALD R. FORD (CVN 78)",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "68d54eb9774d7aca5e088628"
+  },
+  {
+    "id": "690b7f4540623599fd0cadfb",
+    "name": "Ludoteca de Jardí i Carrer S.L",
+    "email": null,
+    "phone": null,
+    "city": "Sencelles",
+    "holdedId": "690b7f4540623599fd0cadfb"
+  },
+  {
+    "id": "6925bf556690f412ea099d00",
+    "name": "M/Y GITANA",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6925bf556690f412ea099d00"
+  },
+  {
+    "id": "6925c0c8ccc937c424057aaf",
+    "name": "M/Y GITANA",
+    "email": "captain@gitanayacht.com",
+    "phone": null,
+    "city": null,
+    "holdedId": "6925c0c8ccc937c424057aaf"
+  },
+  {
+    "id": "69426a77073cad938b0f21ec",
+    "name": "EMPIEZA DE NUEVO SL",
+    "email": null,
+    "phone": null,
+    "city": "Madrid",
+    "holdedId": "69426a77073cad938b0f21ec"
+  },
+  {
+    "id": "6980c1fb58dee34bec02173e",
+    "name": "GLOBAL SERVICES EUROPE LTD",
+    "email": null,
+    "phone": null,
+    "city": "EX2 5GL Exeter,",
+    "holdedId": "6980c1fb58dee34bec02173e"
+  },
+  {
+    "id": "69aa8afd3b47876f4f023726",
+    "name": "Freston Shipping LTD",
+    "email": "chef@myshemara.com",
+    "phone": null,
+    "city": "London",
+    "holdedId": "69aa8afd3b47876f4f023726"
+  },
+  {
+    "id": "69fde4f89720f1ce8b08c0cd",
+    "name": "HOLDERNESS LIMITED",
+    "email": "daitraveler1710@gmail.com",
+    "phone": null,
+    "city": "HESSLE",
+    "holdedId": "69fde4f89720f1ce8b08c0cd"
+  },
+  {
+    "id": "6a0dba7f11ead6ee370b9e33",
+    "name": "ALION X LIMITED",
+    "email": null,
+    "phone": null,
+    "city": "TORTOLA",
+    "holdedId": "6a0dba7f11ead6ee370b9e33"
+  },
+  {
+    "id": "6a0fe0cc7012ed48520c1d65",
+    "name": "Onwards Lessee Limited",
+    "email": "captain@ladynorayacht.com",
+    "phone": null,
+    "city": "Ta’ Xbiex",
+    "holdedId": "6a0fe0cc7012ed48520c1d65"
+  },
+  {
+    "id": "6a27d90bb410860407053bd5",
+    "name": "NEVERMIND",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6a27d90bb410860407053bd5"
+  },
+  {
+    "id": "6a2a91e6dbcd309c470cf845",
+    "name": "Sparta",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6a2a91e6dbcd309c470cf845"
+  },
+  {
+    "id": "6a4173b5b5cc468c430a4814",
+    "name": "M/Y LAMMOUCHE",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6a4173b5b5cc468c430a4814"
+  },
+  {
+    "id": "6a42677f6027310a4d097532",
+    "name": "ALDABRA MARINE SL.",
+    "email": null,
+    "phone": null,
+    "city": "Santa Cruz de Tenerife",
+    "holdedId": "6a42677f6027310a4d097532"
+  },
+  {
+    "id": "6a43e8af654a4b34de087712",
+    "name": "GWS",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6a43e8af654a4b34de087712"
+  },
+  {
+    "id": "6a4a71679cebd594dc0b0d9e",
+    "name": "Ste Calarossa Limited",
+    "email": "richardsimpson82@hotmail.co.uk",
+    "phone": null,
+    "city": "Kalkara,",
+    "holdedId": "6a4a71679cebd594dc0b0d9e"
+  },
+  {
+    "id": "6a563555442e842e1c0b01cb",
+    "name": "Sven",
+    "email": null,
+    "phone": null,
+    "city": null,
+    "holdedId": "6a563555442e842e1c0b01cb"
+  },
+  {
+    "id": "6a59e487f974e00cc4100116",
+    "name": "GT-Time BV",
+    "email": "gttime@invisiblecrew.com",
+    "phone": null,
+    "city": "Antwerp",
+    "holdedId": "6a59e487f974e00cc4100116"
+  },
+  {
+    "id": "6ab4c2f51a4efc57510a7c05",
+    "name": "TRAFALGAR CHARTERS LIMITED",
+    "email": null,
+    "phone": null,
+    "city": "Ta’ Xbiex",
+    "holdedId": "6ab4c2f51a4efc57510a7c05"
+  },
+  {
+    "id": "6abcce470ddf6dfc85085eb9",
+    "name": "M/Y JOY - Karios Limited",
+    "email": "chiefstewardess@motoryachtjoy.com",
+    "phone": null,
+    "city": "St Helier",
+    "holdedId": "6abcce470ddf6dfc85085eb9"
+  },
+  {
+    "id": "6ad080b5adbdecf1f90d2297",
+    "name": "SHORESIDE SUPPORT SASU",
+    "email": "euinvoices@shoresidesupport.com",
+    "phone": null,
+    "city": "NICE",
+    "holdedId": "6ad080b5adbdecf1f90d2297"
+  }
+]

@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "contacts:other": "node --env-file=.env scripts/list-other-contacts.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
