@@ -135,14 +135,32 @@
 }
 
 .backLink {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   margin-bottom: 1rem;
+  padding: 0.4rem 0.7rem 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.backLink svg {
+  flex-shrink: 0;
 }
 
 .backLink:hover {
   color: var(--text);
+  background: #eef3f6;
+  border-color: color-mix(in srgb, var(--border) 70%, var(--text-muted));
 }
 
 .productDescription {

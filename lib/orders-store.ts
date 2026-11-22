@@ -63,6 +63,10 @@ export async function updateOrder(
       rawMessage: order.rawMessage,
       status: order.status,
       lines: order.lines,
+      att: order.att,
+      deliveryLocation: order.deliveryLocation,
+      deliveryDueDate: order.deliveryDueDate,
+      department: order.department,
     })
     .where(eq(orders.id, order.id))
     .returning();

@@ -66,4 +66,10 @@ export type IncomingOrder = {
   rawMessage: string;
   status: IncomingOrderStatus;
   lines: IncomingOrderLine[];
+  /** Attention / contact person for delivery. */
+  att: string | null;
+  deliveryLocation: string | null;
+  /** ISO date YYYY-MM-DD. */
+  deliveryDueDate: string | null;
+  department: string | null;
 };

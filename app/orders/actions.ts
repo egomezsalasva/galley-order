@@ -20,11 +20,29 @@ import {
 } from "@/lib/products-store";
 import type { IncomingOrder, Product } from "@/lib/types";
 
+function optionalFormText(formData: FormData, key: string): string | null {
+  const value = String(formData.get(key) ?? "").trim();
+  return value.length > 0 ? value : null;
+}
+
+function optionalFormDate(formData: FormData, key: string): string | null {
+  const value = String(formData.get(key) ?? "").trim();
+  if (!value) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error("Delivery due date must be YYYY-MM-DD");
+  }
+  return value;
+}
+
 export async function createOrderFromMessage(
   formData: FormData,
 ): Promise<void> {
   const clientId = String(formData.get("clientId") ?? "").trim();
   const rawMessage = String(formData.get("message") ?? "").trim();
+  const att = optionalFormText(formData, "att");
+  const deliveryLocation = optionalFormText(formData, "deliveryLocation");
+  const deliveryDueDate = optionalFormDate(formData, "deliveryDueDate");
+  const department = optionalFormText(formData, "department");
 
   if (!clientId) throw new Error("Client is required");
   if (!rawMessage) throw new Error("Message is required");
@@ -49,6 +67,10 @@ export async function createOrderFromMessage(
     rawMessage,
     status: statusFromLines(lines),
     lines,
+    att,
+    deliveryLocation,
+    deliveryDueDate,
+    department,
   };
 
   await addOrder(order);
@@ -117,6 +139,25 @@ export async function updateOrderMessage(formData: FormData): Promise<void> {
   await updateOrder({
     ...order,
     rawMessage,
+  });
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
+  revalidatePath("/");
+}
+
+export async function updateOrderDetails(formData: FormData): Promise<void> {
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  if (!orderId) throw new Error("Order is required");
+
+  const order = await getOrderById(orderId);
+  if (!order) throw new Error("Order not found");
+
+  await updateOrder({
+    ...order,
+    att: optionalFormText(formData, "att"),
+    deliveryLocation: optionalFormText(formData, "deliveryLocation"),
+    deliveryDueDate: optionalFormDate(formData, "deliveryDueDate"),
+    department: optionalFormText(formData, "department"),
   });
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");

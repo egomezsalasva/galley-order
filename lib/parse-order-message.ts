@@ -37,7 +37,8 @@ function parseLine(raw: string): { quantity: number | null; query: string } {
     }
   }
 
-  return { quantity: null, query: trimmed };
+  // No quantity in the line → assume 1.
+  return { quantity: 1, query: trimmed };
 }
 
 function scoreMatch(queryNorm: string, productNorm: string): number {

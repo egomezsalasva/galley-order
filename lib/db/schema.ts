@@ -1,4 +1,5 @@
 import {
+  date,
   jsonb,
   pgTable,
   primaryKey,
@@ -82,4 +83,8 @@ export const orders = pgTable("orders", {
   rawMessage: text("raw_message").notNull(),
   status: text("status").notNull().$type<"pending" | "review">(),
   lines: jsonb("lines").$type<IncomingOrderLine[]>().notNull(),
+  att: text("att"),
+  deliveryLocation: text("delivery_location"),
+  deliveryDueDate: date("delivery_due_date", { mode: "string" }),
+  department: text("department"),
 });

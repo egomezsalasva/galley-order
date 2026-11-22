@@ -7,6 +7,7 @@ import { sortProvidersByPrice } from "@/lib/order-line-providers";
 import type { IncomingOrderLine, ProductProvider } from "@/lib/types";
 import { setOrderLineProvider } from "../actions";
 import styles from "../orders.module.css";
+import { ClientMessageLine } from "./ClientMessageLine";
 
 function ProviderPickButton({
   provider,
@@ -52,12 +53,12 @@ export function MatchedLineRow({
   return (
     <li className={styles.lineItem}>
       <span className={styles.lineQty}>
-        {line.quantity != null ? <Mono>×{line.quantity}</Mono> : <Mono>—</Mono>}
+        <Mono>×{line.quantity ?? 1}</Mono>
       </span>
 
       <div className={styles.lineBody}>
         <div className={styles.lineName}>{line.productName ?? line.query}</div>
-        <div className={styles.lineRaw}>{line.raw}</div>
+        <ClientMessageLine text={line.raw} />
       </div>
 
       {sorted.length > 0 ? (

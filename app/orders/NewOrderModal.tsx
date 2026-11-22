@@ -107,6 +107,44 @@ export function NewOrderModal({ clients }: { clients: Client[] }) {
                 <ClientAutocomplete clients={clients} />
               </div>
 
+              <div className={styles.fieldRow}>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Attn</span>
+                  <input
+                    name="att"
+                    className={styles.fieldSelect}
+                    placeholder="Contact person"
+                    autoComplete="name"
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Department</span>
+                  <input
+                    name="department"
+                    className={styles.fieldSelect}
+                    placeholder="Optional"
+                  />
+                </label>
+              </div>
+
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Delivery location</span>
+                <input
+                  name="deliveryLocation"
+                  className={styles.fieldSelect}
+                  placeholder="Optional"
+                />
+              </label>
+
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Delivery due date</span>
+                <input
+                  type="date"
+                  name="deliveryDueDate"
+                  className={styles.fieldSelect}
+                />
+              </label>
+
               <label className={styles.field}>
                 <span className={styles.fieldLabel}>Message</span>
                 <textarea

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
-import { Button, SectionTitle } from "@/components/ui";
+import { Button, EditIconButton, SectionTitle } from "@/components/ui";
 import { updateOrderMessage } from "../actions";
 import styles from "../orders.module.css";
 
@@ -29,18 +29,31 @@ export function ClientMessageSection({
   return (
     <section className={styles.section}>
       <div className={styles.messageHeader}>
-        <SectionTitle>Client Message</SectionTitle>
+        <div className={styles.messageTitle}>
+          <svg
+            className={styles.messageTitleIcon}
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <SectionTitle>Client Message</SectionTitle>
+        </div>
         {!editing ? (
-          <button
-            type="button"
-            className={styles.messageEditButton}
+          <EditIconButton
+            label="Edit client message"
             onClick={() => {
               setDraft(rawMessage);
               setEditing(true);
             }}
-          >
-            Edit
-          </button>
+          />
         ) : null}
       </div>
 

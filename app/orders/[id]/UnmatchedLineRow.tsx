@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button, Mono } from "@/components/ui";
 import type { IncomingOrderLine } from "@/lib/types";
 import styles from "../orders.module.css";
+import { ClientMessageLine } from "./ClientMessageLine";
 
 export function UnmatchedLineRow({
   line,
@@ -35,11 +36,11 @@ export function UnmatchedLineRow({
   return (
     <li className={styles.lineItem}>
       <span className={styles.lineQty}>
-        {line.quantity != null ? <Mono>×{line.quantity}</Mono> : <Mono>—</Mono>}
+        <Mono>×{line.quantity ?? 1}</Mono>
       </span>
       <div className={styles.lineBody}>
         <div className={styles.lineName}>{line.query}</div>
-        <div className={styles.lineRaw}>{line.raw}</div>
+        <ClientMessageLine text={line.raw} />
       </div>
       <div className={styles.providerPicks}>
         <button

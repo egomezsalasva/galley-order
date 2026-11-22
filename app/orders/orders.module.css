@@ -9,14 +9,32 @@
 }
 
 .backLink {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   margin-bottom: 1rem;
+  padding: 0.4rem 0.7rem 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.backLink svg {
+  flex-shrink: 0;
 }
 
 .backLink:hover {
   color: var(--text);
+  background: #eef3f6;
+  border-color: color-mix(in srgb, var(--border) 70%, var(--text-muted));
 }
 
 .section {
@@ -123,25 +141,20 @@
   margin-bottom: 0.75rem;
 }
 
+.messageTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.messageTitleIcon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
 .messageHeader :global(h2) {
   margin: 0;
-}
-
-.messageEditButton {
-  appearance: none;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 0.35rem 0.7rem;
-  cursor: pointer;
-}
-
-.messageEditButton:hover {
-  background: #eef3f6;
 }
 
 .messageEditForm {
@@ -215,8 +228,19 @@
 }
 
 .lineRaw {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
   font-size: 0.85rem;
   color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.lineRawIcon {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  color: var(--text-muted);
+  opacity: 0.85;
 }
 
 .providerHint {
@@ -320,14 +344,26 @@
 }
 
 .modal {
-  width: min(520px, 100%);
-  max-height: min(85vh, 640px);
+  width: min(560px, 100%);
+  max-height: min(90vh, 720px);
   overflow: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.25rem 1.35rem;
   box-shadow: 0 12px 40px rgba(14, 28, 44, 0.18);
+}
+
+.fieldRow {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 520px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
 }
 
 .modalHeader {

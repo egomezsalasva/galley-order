@@ -14,6 +14,7 @@ import { getProductProviders } from "@/lib/product-providers-store";
 import type { ProductProvider } from "@/lib/types";
 import styles from "../orders.module.css";
 import { ClientMessageSection } from "./ClientMessageSection";
+import { OrderDetailsSection } from "./OrderDetailsSection";
 import { OrderLinesView } from "./OrderLinesView";
 
 type PageProps = {
@@ -83,7 +84,20 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <Link href="/orders" className={styles.backLink}>
-        ← Back to orders
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        Back to orders
       </Link>
 
       <PageHeader
@@ -107,6 +121,14 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
           </Badge>
         </dd>
       </dl>
+
+      <OrderDetailsSection
+        orderId={order.id}
+        att={order.att}
+        deliveryLocation={order.deliveryLocation}
+        deliveryDueDate={order.deliveryDueDate}
+        department={order.department}
+      />
 
       <ClientMessageSection orderId={order.id} rawMessage={order.rawMessage} />
 
