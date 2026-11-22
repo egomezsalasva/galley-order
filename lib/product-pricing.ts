@@ -1,8 +1,4 @@
-import type {
-  Product,
-  ProductProvider,
-  ProductProviderPriceHistory,
-} from "./types";
+import type { ProductProvider, ProductProviderPriceHistory } from "./types";
 
 export function pricesEqual(a: string, b: string): boolean {
   return normalizePrice(a) === normalizePrice(b);
@@ -100,46 +96,4 @@ export function upsertProductProviderPrice(
     },
   ];
   return { providers: nextProviders, history: nextHistory, changed: true };
-}
-
-/** Legacy dump shape before product-providers split. */
-export type LegacyProductDump = Product & {
-  purchasePrice?: string | null;
-  supplierId?: string | null;
-  supplierName?: string | null;
-};
-
-export function migrateLegacyProducts(products: LegacyProductDump[]): {
-  catalog: Product[];
-  providers: ProductProvider[];
-  history: ProductProviderPriceHistory[];
-} {
-  const at = new Date().toISOString();
-  let providers: ProductProvider[] = [];
-  let history: ProductProviderPriceHistory[] = [];
-
-  for (const product of products) {
-    const supplierId = product.supplierId?.trim() || null;
-    const purchasePrice = product.purchasePrice?.trim() || null;
-    if (supplierId && purchasePrice) {
-      const result = upsertProductProviderPrice(providers, history, {
-        productId: product.id,
-        providerId: supplierId,
-        providerName: product.supplierName ?? null,
-        purchasePrice,
-        at,
-      });
-      providers = result.providers;
-      history = result.history;
-    }
-  }
-
-  const catalog: Product[] = products.map((product) => ({
-    id: product.id,
-    name: product.name,
-    description: product.description,
-    holdedId: product.holdedId,
-  }));
-
-  return { catalog, providers, history };
 }

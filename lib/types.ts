@@ -42,26 +42,6 @@ export type ProductProviderPriceHistory = {
   changedAt: string;
 };
 
-export type OrderStatus = "draft" | "confirmed" | "fulfilled" | "cancelled";
-
-/** Legacy mock order shape (overview demo). */
-export type Order = {
-  id: string;
-  reference: string;
-  clientId: string;
-  status: OrderStatus;
-  orderedAt: string;
-  totalCents: number;
-};
-
-export type OrderItem = {
-  id: string;
-  orderId: string;
-  productId: string;
-  quantity: number;
-  unitPriceCents: number;
-};
-
 /** pending = still has unmatched lines; review = every line matched. */
 export type IncomingOrderStatus = "pending" | "review";
 
