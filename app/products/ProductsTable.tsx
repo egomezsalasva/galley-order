@@ -17,7 +17,6 @@ export type ProductTableRow = {
   id: string;
   name: string;
   description: string | null;
-  cost: string | null;
   purchasePrice: string | null;
   holdedId: string | null;
   providers: { providerId: string; label: string }[];
@@ -26,7 +25,6 @@ export type ProductTableRow = {
 const COLUMN_DEFS = [
   { id: "name", label: "Name", locked: true },
   { id: "description", label: "Description", locked: false },
-  { id: "cost", label: "Cost", locked: false },
   { id: "purchasePrice", label: "Purchase price", locked: false },
   { id: "providers", label: "Providers", locked: false },
   { id: "holdedId", label: "Holded ID", locked: false },
@@ -40,7 +38,6 @@ const STORAGE_KEY = "galley-orders.products.visible-columns";
 const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   name: true,
   description: true,
-  cost: true,
   purchasePrice: true,
   providers: true,
   holdedId: true,
@@ -73,7 +70,6 @@ function rowMatches(row: ProductTableRow, query: string): boolean {
   const haystack = [
     row.name,
     row.description ?? "",
-    row.cost ?? "",
     row.purchasePrice ?? "",
     row.holdedId ?? "",
     ...row.providers.map((p) => p.label),
@@ -211,7 +207,6 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
             <tr>
               {show("name") ? <th>Name</th> : null}
               {show("description") ? <th>Description</th> : null}
-              {show("cost") ? <th>Cost</th> : null}
               {show("purchasePrice") ? <th>Purchase price</th> : null}
               {show("providers") ? <th>Providers</th> : null}
               {show("holdedId") ? <th>Holded ID</th> : null}
@@ -235,15 +230,6 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
                   <td>
                     {product.description ? (
                       product.description
-                    ) : (
-                      <Muted>—</Muted>
-                    )}
-                  </td>
-                ) : null}
-                {show("cost") ? (
-                  <td>
-                    {product.cost ? (
-                      <Mono>{product.cost}</Mono>
                     ) : (
                       <Muted>—</Muted>
                     )}

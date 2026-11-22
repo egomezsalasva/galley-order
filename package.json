@@ -10,9 +10,14 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "contacts:other": "node --env-file=.env scripts/list-other-contacts.mjs",
-    "migrate:product-providers": "node scripts/migrate-product-providers.mjs"
+    "migrate:product-providers": "node scripts/migrate-product-providers.mjs",
+    "db:generate": "node --env-file=.env node_modules/drizzle-kit/bin.cjs generate",
+    "db:push": "node --env-file=.env node_modules/drizzle-kit/bin.cjs push",
+    "db:studio": "node --env-file=.env node_modules/drizzle-kit/bin.cjs studio"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.1",
+    "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -22,6 +27,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "typescript": "^5"

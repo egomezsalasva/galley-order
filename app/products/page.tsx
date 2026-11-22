@@ -44,7 +44,6 @@ async function ProductsContent() {
       id: product.id,
       name: product.name,
       description: product.description,
-      cost: product.cost,
       purchasePrice: purchase ? formatEuroPrice(purchase) : null,
       holdedId: product.holdedId,
       providers: providersByProduct.get(product.id) ?? [],

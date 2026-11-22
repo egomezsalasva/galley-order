@@ -114,15 +114,6 @@ export function UnmatchedLineRow({
                 />
               </label>
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>Cost</span>
-                <input
-                  className={styles.fieldSelect}
-                  placeholder="e.g. 12,50"
-                  defaultValue=""
-                />
-              </label>
-
               <div className={styles.formActions}>
                 <Button type="button" onClick={() => setOpen(false)}>
                   Cancel
