@@ -1,0 +1,85 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import {
+  deleteInvoicePdf,
+  InvoiceStorageError,
+  saveInvoicePdf,
+} from "@/lib/invoice-storage";
+import {
+  addOrderInvoice,
+  getInvoiceById,
+  isOrderInvoiceKind,
+  newOrderInvoiceId,
+  removeOrderInvoice,
+} from "@/lib/order-invoices-store";
+import { getOrderById } from "@/lib/orders-store";
+
+export async function uploadOrderInvoice(
+  formData: FormData,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const kindRaw = String(formData.get("kind") ?? "").trim();
+  const file = formData.get("file");
+
+  if (!orderId) return { ok: false, error: "Order is required" };
+  if (!isOrderInvoiceKind(kindRaw)) {
+    return { ok: false, error: "Invalid invoice type" };
+  }
+  if (!(file instanceof File)) {
+    return { ok: false, error: "PDF file is required" };
+  }
+
+  const order = await getOrderById(orderId);
+  if (!order) return { ok: false, error: "Order not found" };
+
+  try {
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const saved = await saveInvoicePdf({
+      orderId,
+      kind: kindRaw,
+      originalName: file.name || "invoice.pdf",
+      bytes,
+      mimeType: file.type || "application/pdf",
+    });
+
+    await addOrderInvoice({
+      id: newOrderInvoiceId(),
+      orderId,
+      kind: kindRaw,
+      originalName: file.name || "invoice.pdf",
+      storedPath: saved.storedPath,
+      mimeType: saved.mimeType,
+      sizeBytes: saved.sizeBytes,
+      uploadedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    const message =
+      error instanceof InvoiceStorageError ? error.message : "Upload failed";
+    return { ok: false, error: message };
+  }
+
+  revalidatePath(`/orders/${orderId}`);
+  return { ok: true };
+}
+
+export async function deleteOrderInvoice(
+  formData: FormData,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const invoiceId = String(formData.get("invoiceId") ?? "").trim();
+
+  if (!orderId || !invoiceId) {
+    return { ok: false, error: "Missing invoice" };
+  }
+
+  const invoice = await getInvoiceById(invoiceId);
+  if (!invoice || invoice.orderId !== orderId) {
+    return { ok: false, error: "Invoice not found" };
+  }
+
+  await deleteInvoicePdf(invoice.storedPath);
+  await removeOrderInvoice(invoice.id);
+  revalidatePath(`/orders/${orderId}`);
+  return { ok: true };
+}

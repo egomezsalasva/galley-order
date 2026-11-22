@@ -469,6 +469,165 @@
   margin-top: 0.25rem;
 }
 
+.invoiceGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1.15fr 1.15fr 0.7fr;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 960px) {
+  .invoiceGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.invoiceCard {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.invoiceCardCompact {
+  opacity: 0.95;
+}
+
+.invoiceCardHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.invoiceCardTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.invoiceCount {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.invoiceDropzone {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 1.5px dashed var(--border);
+  border-radius: 6px;
+  background: #fafcfd;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.invoiceDropzoneActive {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+}
+
+.invoiceDropzonePending {
+  opacity: 0.7;
+}
+
+.invoiceDropHint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.invoiceFileInput {
+  display: none;
+}
+
+.invoiceError {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.invoiceEmpty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.invoiceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.invoiceListItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.invoiceLink {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.invoiceLink:hover .invoiceName {
+  color: var(--accent);
+}
+
+.invoiceName {
+  font-size: 0.85rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invoiceMeta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.invoiceDelete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid #fecdca;
+  border-radius: 5px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.invoiceDelete:hover:not(:disabled) {
+  background: #fde4e1;
+}
+
+.invoiceDelete:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
 .autocomplete {
   position: relative;
 }

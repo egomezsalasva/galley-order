@@ -1,12 +1,13 @@
 import {
   date,
+  integer,
   jsonb,
   pgTable,
   primaryKey,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
-import type { IncomingOrderLine } from "@/lib/types";
+import type { IncomingOrderLine, OrderInvoiceKind } from "@/lib/types";
 
 export const clients = pgTable("clients", {
   id: text("id").primaryKey(),
@@ -87,4 +88,20 @@ export const orders = pgTable("orders", {
   deliveryLocation: text("delivery_location"),
   deliveryDueDate: date("delivery_due_date", { mode: "string" }),
   department: text("department"),
+});
+
+export const orderInvoices = pgTable("order_invoices", {
+  id: text("id").primaryKey(),
+  orderId: text("order_id")
+    .notNull()
+    .references(() => orders.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull().$type<OrderInvoiceKind>(),
+  originalName: text("original_name").notNull(),
+  storedPath: text("stored_path").notNull(),
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  uploadedAt: timestamp("uploaded_at", {
+    withTimezone: true,
+    mode: "string",
+  }).notNull(),
 });

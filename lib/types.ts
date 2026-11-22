@@ -73,3 +73,16 @@ export type IncomingOrder = {
   deliveryDueDate: string | null;
   department: string | null;
 };
+
+export type OrderInvoiceKind = "provider" | "client" | "other";
+
+export type OrderInvoice = {
+  id: string;
+  orderId: string;
+  kind: OrderInvoiceKind;
+  originalName: string;
+  storedPath: string;
+  mimeType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+};

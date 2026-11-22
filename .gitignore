@@ -24,6 +24,12 @@
 .DS_Store
 *.pem
 
+# local invoice uploads (metadata lives in Neon)
+/uploads/**
+!/uploads/invoices/
+!/uploads/invoices/.gitkeep
+
+
 # debug
 npm-debug.log*
 yarn-debug.log*

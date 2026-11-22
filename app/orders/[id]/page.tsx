@@ -9,12 +9,14 @@ import {
   sortProvidersByPrice,
 } from "@/lib/order-line-providers";
 import { statusFromLines, statusTone } from "@/lib/order-status";
+import { getInvoicesForOrder } from "@/lib/order-invoices-store";
 import { getOrderById, updateOrder } from "@/lib/orders-store";
 import { getProductProviders } from "@/lib/product-providers-store";
 import type { ProductProvider } from "@/lib/types";
 import styles from "../orders.module.css";
 import { ClientMessageSection } from "./ClientMessageSection";
 import { OrderDetailsSection } from "./OrderDetailsSection";
+import { OrderInvoicesSection } from "./OrderInvoicesSection";
 import { OrderLinesView } from "./OrderLinesView";
 
 type PageProps = {
@@ -33,9 +35,10 @@ function formatWhen(iso: string): string {
 async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
-  const [loaded, allProviders] = await Promise.all([
+  const [loaded, allProviders, invoices] = await Promise.all([
     getOrderById(id),
     getProductProviders(),
+    getInvoicesForOrder(id),
   ]);
   if (!loaded) notFound();
 
@@ -131,6 +134,8 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
       />
 
       <ClientMessageSection orderId={order.id} rawMessage={order.rawMessage} />
+
+      <OrderInvoicesSection orderId={order.id} invoices={invoices} />
 
       <OrderLinesView
         orderId={order.id}
