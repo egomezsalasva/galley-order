@@ -138,7 +138,6 @@ export function migrateLegacyProducts(products: LegacyProductDump[]): {
     id: product.id,
     name: product.name,
     description: product.description,
-    cost: product.cost,
     holdedId: product.holdedId,
   }));
 

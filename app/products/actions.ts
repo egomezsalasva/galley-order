@@ -57,16 +57,8 @@ export async function dumpProductsFromHolded(): Promise<void> {
 }
 
 export async function removeProduct(id: string): Promise<void> {
+  // product_providers + price history cascade on product delete
   await removeProductById(id);
-
-  const providers = await getProductProviders();
-  await saveProductProviders(providers.filter((row) => row.productId !== id));
-
-  const history = await getProductProviderPriceHistory();
-  await saveProductProviderPriceHistory(
-    history.filter((row) => row.productId !== id),
-  );
-
   revalidatePath("/products");
   revalidatePath("/");
 }

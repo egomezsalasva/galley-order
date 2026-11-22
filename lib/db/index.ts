@@ -12,8 +12,14 @@ function requireDatabaseUrl(): string {
   return url;
 }
 
-export function getDb() {
-  return drizzle({ client: neon(requireDatabaseUrl()), schema });
+type AppDb = ReturnType<typeof drizzle<typeof schema>>;
+
+let cached: AppDb | null = null;
+
+export function getDb(): AppDb {
+  if (cached) return cached;
+  cached = drizzle({ client: neon(requireDatabaseUrl()), schema });
+  return cached;
 }
 
-export type Db = ReturnType<typeof getDb>;
+export type Db = AppDb;

@@ -1,48 +1,50 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { desc, eq } from "drizzle-orm";
+import { getDb } from "./db";
+import { orders } from "./db/schema";
 import type { IncomingOrder } from "./types";
 
-const DATA_PATH = path.join(process.cwd(), "data", "orders.json");
-
 export async function getOrders(): Promise<IncomingOrder[]> {
-  try {
-    const raw = await fs.readFile(DATA_PATH, "utf8");
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed as IncomingOrder[];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
-}
-
-export async function saveOrders(orders: IncomingOrder[]): Promise<void> {
-  await fs.writeFile(DATA_PATH, `${JSON.stringify(orders, null, 2)}\n`, "utf8");
+  const db = getDb();
+  return db.select().from(orders).orderBy(desc(orders.createdAt));
 }
 
 export async function getOrderById(
   id: string,
 ): Promise<IncomingOrder | undefined> {
-  const orders = await getOrders();
-  return orders.find((order) => order.id === id);
+  const db = getDb();
+  const rows = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+  return rows[0];
+}
+
+export async function saveOrders(rows: IncomingOrder[]): Promise<void> {
+  const db = getDb();
+  await db.delete(orders);
+  if (rows.length === 0) return;
+  await db.insert(orders).values(rows);
 }
 
 export async function addOrder(order: IncomingOrder): Promise<IncomingOrder> {
-  const orders = await getOrders();
-  orders.unshift(order);
-  await saveOrders(orders);
+  const db = getDb();
+  await db.insert(orders).values(order);
   return order;
 }
 
 export async function updateOrder(
   order: IncomingOrder,
 ): Promise<IncomingOrder | undefined> {
-  const orders = await getOrders();
-  const index = orders.findIndex((row) => row.id === order.id);
-  if (index < 0) return undefined;
-  orders[index] = order;
-  await saveOrders(orders);
-  return order;
+  const db = getDb();
+  const updated = await db
+    .update(orders)
+    .set({
+      clientId: order.clientId,
+      createdAt: order.createdAt,
+      rawMessage: order.rawMessage,
+      status: order.status,
+      lines: order.lines,
+    })
+    .where(eq(orders.id, order.id))
+    .returning();
+  return updated[0];
 }
 
 export function newOrderId(): string {

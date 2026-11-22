@@ -20,7 +20,6 @@ export type Product = {
   id: string;
   name: string;
   description: string | null;
-  cost: string | null;
   holdedId: string | null;
 };
 

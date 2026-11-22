@@ -1,32 +1,53 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { asc, eq } from "drizzle-orm";
+import { getDb } from "./db";
+import { productProviders, providers } from "./db/schema";
 import type { ProductProvider } from "./types";
 
-const DATA_PATH = path.join(process.cwd(), "data", "product-providers.json");
+const BATCH = 200;
 
 export async function getProductProviders(): Promise<ProductProvider[]> {
-  try {
-    const raw = await fs.readFile(DATA_PATH, "utf8");
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed as ProductProvider[];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
+  const db = getDb();
+  return db.select().from(productProviders);
 }
 
 export async function saveProductProviders(
   rows: ProductProvider[],
 ): Promise<void> {
-  await fs.writeFile(DATA_PATH, `${JSON.stringify(rows, null, 2)}\n`, "utf8");
+  const db = getDb();
+
+  // Ensure FK targets exist (Holded suppliers may not be in providers dump).
+  const byId = new Map<string, string | null>();
+  for (const row of rows) {
+    if (!byId.has(row.providerId)) {
+      byId.set(row.providerId, row.providerName);
+    }
+  }
+  const missing = [...byId.entries()];
+  for (let i = 0; i < missing.length; i += BATCH) {
+    const batch = missing.slice(i, i + BATCH).map(([id, name]) => ({
+      id,
+      name: name?.trim() || id,
+      email: null,
+      phone: null,
+      holdedId: id,
+    }));
+    await db.insert(providers).values(batch).onConflictDoNothing();
+  }
+
+  await db.delete(productProviders);
+  for (let i = 0; i < rows.length; i += BATCH) {
+    const batch = rows.slice(i, i + BATCH);
+    await db.insert(productProviders).values(batch);
+  }
 }
 
 export async function getProductProvidersForProduct(
   productId: string,
 ): Promise<ProductProvider[]> {
-  const rows = await getProductProviders();
-  return rows
-    .filter((row) => row.productId === productId)
-    .sort((a, b) => a.providerName?.localeCompare(b.providerName ?? "") ?? 0);
+  const db = getDb();
+  return db
+    .select()
+    .from(productProviders)
+    .where(eq(productProviders.productId, productId))
+    .orderBy(asc(productProviders.providerName));
 }

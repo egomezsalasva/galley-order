@@ -8,9 +8,7 @@ export async function dumpProvidersFromHolded(): Promise<void> {
   const contacts = await listContacts();
   const providers = contactsToProviders(contacts);
   await saveProviders(providers);
-  console.log(
-    `[holded] dumped ${providers.length} suppliers → data/providers.json`,
-  );
+  console.log(`[holded] dumped ${providers.length} suppliers → neon`);
   revalidatePath("/providers");
   revalidatePath("/");
 }

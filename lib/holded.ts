@@ -208,7 +208,6 @@ export function holdedProductToProduct(product: HoldedProduct): Product {
     id: product.id,
     name: product.name?.trim() || "Untitled",
     description: asNullableString(product.description),
-    cost: asNullableString(product.cost),
     holdedId: product.id,
   };
 }

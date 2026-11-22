@@ -129,7 +129,6 @@ export async function addProductFromOrderLine(
     id: newLocalProductId(),
     name,
     description: null,
-    cost: null,
     holdedId: null,
   };
   await addProduct(product);
