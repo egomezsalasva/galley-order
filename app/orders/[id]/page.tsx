@@ -13,8 +13,7 @@ import { getOrderById, updateOrder } from "@/lib/orders-store";
 import { getProductProviders } from "@/lib/product-providers-store";
 import type { ProductProvider } from "@/lib/types";
 import styles from "../orders.module.css";
-import { MatchedLineRow } from "./MatchedLineRow";
-import { UnmatchedLineRow } from "./UnmatchedLineRow";
+import { OrderLinesView } from "./OrderLinesView";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -113,46 +112,17 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         <pre className={styles.rawMessage}>{order.rawMessage}</pre>
       </section>
 
-      <section className={styles.section}>
-        <SectionTitle>Matched</SectionTitle>
-        {matchedEntries.length === 0 ? (
-          <EmptyState>No lines matched the catalog.</EmptyState>
-        ) : (
-          <ul className={styles.lineList}>
-            {matchedEntries.map(({ line, lineIndex }) => (
-              <MatchedLineRow
-                key={`${line.raw}-${lineIndex}`}
-                orderId={order.id}
-                lineIndex={lineIndex}
-                line={line}
-                providers={
-                  line.productId
-                    ? (providersByProduct.get(line.productId) ?? [])
-                    : []
-                }
-              />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className={styles.section}>
-        <SectionTitle>Not found</SectionTitle>
-        {unmatchedEntries.length === 0 ? (
-          <EmptyState>Every line matched a product.</EmptyState>
-        ) : (
-          <ul className={styles.lineList}>
-            {unmatchedEntries.map(({ line, lineIndex }) => (
-              <UnmatchedLineRow
-                key={`${line.raw}-${lineIndex}`}
-                orderId={order.id}
-                lineIndex={lineIndex}
-                line={line}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
+      <OrderLinesView
+        orderId={order.id}
+        matchedEntries={matchedEntries.map(({ line, lineIndex }) => ({
+          line,
+          lineIndex,
+          providers: line.productId
+            ? (providersByProduct.get(line.productId) ?? [])
+            : [],
+        }))}
+        unmatchedEntries={unmatchedEntries}
+      />
     </>
   );
 }
