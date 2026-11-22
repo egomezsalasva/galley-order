@@ -41,10 +41,11 @@ export async function createOrderFromMessage(
     providers,
   );
 
+  const createdAt = new Date();
   const order: IncomingOrder = {
-    id: newOrderId(),
+    id: await newOrderId(createdAt),
     clientId,
-    createdAt: new Date().toISOString(),
+    createdAt: createdAt.toISOString(),
     rawMessage,
     status: statusFromLines(lines),
     lines,
@@ -97,6 +98,25 @@ export async function setOrderLineProvider(formData: FormData): Promise<void> {
     ...order,
     lines: nextLines,
     status: statusFromLines(nextLines),
+  });
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
+  revalidatePath("/");
+}
+
+export async function updateOrderMessage(formData: FormData): Promise<void> {
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const rawMessage = String(formData.get("message") ?? "").trim();
+
+  if (!orderId) throw new Error("Order is required");
+  if (!rawMessage) throw new Error("Message is required");
+
+  const order = await getOrderById(orderId);
+  if (!order) throw new Error("Order not found");
+
+  await updateOrder({
+    ...order,
+    rawMessage,
   });
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");

@@ -115,6 +115,61 @@
   overflow: auto;
 }
 
+.messageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.messageHeader :global(h2) {
+  margin: 0;
+}
+
+.messageEditButton {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+
+.messageEditButton:hover {
+  background: #eef3f6;
+}
+
+.messageEditForm {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.messageTextarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 1rem 1.1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text);
+  resize: vertical;
+  min-height: 10rem;
+}
+
+.messageTextarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 1px;
+}
+
 .lineList {
   list-style: none;
   margin: 0;

@@ -101,9 +101,7 @@ async function RecentOrders() {
 export default function OverviewPage() {
   return (
     <>
-      <PageHeader
-        title="Overview"
-      />
+      <PageHeader title="Overview" />
 
       <Suspense
         fallback={

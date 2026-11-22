@@ -57,11 +57,7 @@ export function Button({
   );
 }
 
-export function DeleteIconButton({
-  label = "Remove",
-}: {
-  label?: string;
-}) {
+export function DeleteIconButton({ label = "Remove" }: { label?: string }) {
   return (
     <Button variant="danger" icon aria-label={label}>
       <svg

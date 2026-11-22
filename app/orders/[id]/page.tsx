@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Badge, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
+import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
 import {
   applyDefaultProviders,
@@ -13,6 +13,7 @@ import { getOrderById, updateOrder } from "@/lib/orders-store";
 import { getProductProviders } from "@/lib/product-providers-store";
 import type { ProductProvider } from "@/lib/types";
 import styles from "../orders.module.css";
+import { ClientMessageSection } from "./ClientMessageSection";
 import { OrderLinesView } from "./OrderLinesView";
 
 type PageProps = {
@@ -107,10 +108,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         </dd>
       </dl>
 
-      <section className={styles.section}>
-        <SectionTitle>Original message</SectionTitle>
-        <pre className={styles.rawMessage}>{order.rawMessage}</pre>
-      </section>
+      <ClientMessageSection orderId={order.id} rawMessage={order.rawMessage} />
 
       <OrderLinesView
         orderId={order.id}
