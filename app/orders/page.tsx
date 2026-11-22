@@ -38,7 +38,6 @@ async function OrdersContent() {
     <>
       <PageHeader
         title="Orders"
-        description="Paste a client message to match products from the catalog."
         actions={
           <>
             <Badge tone="neutral">{countLabel}</Badge>

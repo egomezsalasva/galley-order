@@ -9,7 +9,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button, DataTable, EmptyState, Mono, Muted } from "@/components/ui";
+import {
+  DataTable,
+  DeleteIconButton,
+  EmptyState,
+  Mono,
+  Muted,
+} from "@/components/ui";
+import uiStyles from "@/components/ui.module.css";
 import { removeProduct } from "./actions";
 import styles from "./products.module.css";
 
@@ -210,7 +217,9 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
               {show("purchasePrice") ? <th>Purchase price</th> : null}
               {show("providers") ? <th>Providers</th> : null}
               {show("holdedId") ? <th>Holded ID</th> : null}
-              {show("actions") ? <th>Actions</th> : null}
+              {show("actions") ? (
+                <th className={uiStyles.actionsCell}>Actions</th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
@@ -273,9 +282,9 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
                   </td>
                 ) : null}
                 {show("actions") ? (
-                  <td>
+                  <td className={uiStyles.actionsCell}>
                     <form action={removeProduct.bind(null, product.id)}>
-                      <Button variant="danger">Remove</Button>
+                      <DeleteIconButton label="Remove product" />
                     </form>
                   </td>
                 ) : null}

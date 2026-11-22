@@ -57,7 +57,6 @@ async function ProductsContent() {
     <>
       <PageHeader
         title="Products"
-        description={`Local product catalog · ${countLabel}. Click a product for providers and price history.`}
         actions={<Badge tone="neutral">{countLabel}</Badge>}
       />
 

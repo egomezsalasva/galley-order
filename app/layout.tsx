@@ -16,8 +16,8 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Galley Orders",
-  description: "Operations dashboard for Galley orders",
+  title: "Galley Order",
+  description: "Operations dashboard for Galley Order",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

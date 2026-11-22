@@ -14,7 +14,6 @@ async function ProvidersContent() {
     <>
       <PageHeader
         title="Providers"
-        description={`Local dump of Holded suppliers · ${countLabel}. Remove only deletes locally — Holded is unchanged.`}
         actions={<Badge tone="neutral">{countLabel}</Badge>}
       />
 

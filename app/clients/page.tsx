@@ -14,7 +14,6 @@ async function ClientsContent() {
     <>
       <PageHeader
         title="Clients"
-        description={`Local dump of Holded clients · ${countLabel}. Remove only deletes locally — Holded is unchanged.`}
         actions={<Badge tone="neutral">{countLabel}</Badge>}
       />
 

@@ -60,6 +60,27 @@
   background: #fde4e1;
 }
 
+.btnIcon {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.table th.actionsCell,
+.table td.actionsCell {
+  text-align: center;
+  vertical-align: middle;
+  width: 4.5rem;
+  white-space: nowrap;
+}
+
+.table td.actionsCell form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+
 .cardGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));

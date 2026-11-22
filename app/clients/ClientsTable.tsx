@@ -3,7 +3,14 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ListTableToolbar } from "@/components/ListTableToolbar";
 import styles from "@/components/list-table.module.css";
-import { Button, DataTable, EmptyState, Mono, Muted } from "@/components/ui";
+import {
+  DataTable,
+  DeleteIconButton,
+  EmptyState,
+  Mono,
+  Muted,
+} from "@/components/ui";
+import uiStyles from "@/components/ui.module.css";
 import { loadVisibleColumns, matchesSearch } from "@/lib/list-table";
 import type { Client } from "@/lib/types";
 import { removeClient } from "./actions";
@@ -97,7 +104,9 @@ export function ClientsTable({ rows }: { rows: Client[] }) {
               {show("email") ? <th>Email</th> : null}
               {show("phone") ? <th>Phone</th> : null}
               {show("holdedId") ? <th>Holded ID</th> : null}
-              {show("actions") ? <th>Actions</th> : null}
+              {show("actions") ? (
+                <th className={uiStyles.actionsCell}>Actions</th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
@@ -120,9 +129,9 @@ export function ClientsTable({ rows }: { rows: Client[] }) {
                   </td>
                 ) : null}
                 {show("actions") ? (
-                  <td>
+                  <td className={uiStyles.actionsCell}>
                     <form action={removeClient.bind(null, client.id)}>
-                      <Button variant="danger">Remove</Button>
+                      <DeleteIconButton label="Remove client" />
                     </form>
                   </td>
                 ) : null}

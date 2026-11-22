@@ -103,7 +103,6 @@ export default function OverviewPage() {
     <>
       <PageHeader
         title="Overview"
-        description="Operations snapshot from local dumps and incoming orders."
       />
 
       <Suspense
