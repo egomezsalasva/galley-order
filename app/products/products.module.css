@@ -101,6 +101,13 @@
   cursor: not-allowed;
 }
 
+.sellingPriceCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
 .providerPills {
   display: flex;
   flex-wrap: wrap;

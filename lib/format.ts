@@ -11,7 +11,10 @@ export function formatEuroPrice(value: string): string {
 }
 
 export type PriceMargin = {
+  /** EUR change · % of purchase (detail views). */
   label: string;
+  /** Margin % of purchase only. */
+  percentLabel: string;
   tone: "ok" | "danger" | "neutral";
 };
 
@@ -35,14 +38,16 @@ export function priceMargin(
   const tone: PriceMargin["tone"] =
     margin > 0 ? "ok" : margin < 0 ? "danger" : "neutral";
 
-  if (purchase === 0) return { label: euro, tone };
+  if (purchase === 0) {
+    return { label: euro, percentLabel: "—", tone };
+  }
 
   const pct = (margin / purchase) * 100;
-  const pctLabel = new Intl.NumberFormat("es-ES", {
+  const percentLabel = new Intl.NumberFormat("es-ES", {
     style: "percent",
     maximumFractionDigits: 1,
     signDisplay: "exceptZero",
   }).format(pct / 100);
 
-  return { label: `${euro} · ${pctLabel}`, tone };
+  return { label: `${euro} · ${percentLabel}`, percentLabel, tone };
 }

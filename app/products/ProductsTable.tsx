@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import {
+  Badge,
   DataTable,
   DeleteIconButton,
   EmptyState,
@@ -17,6 +18,7 @@ import {
   Muted,
 } from "@/components/ui";
 import uiStyles from "@/components/ui.module.css";
+import type { PriceMargin } from "@/lib/format";
 import { removeProduct } from "./actions";
 import styles from "./products.module.css";
 
@@ -26,6 +28,7 @@ export type ProductTableRow = {
   description: string | null;
   purchasePrice: string | null;
   sellingPrice: string | null;
+  margin: PriceMargin | null;
   holdedId: string | null;
   providers: { providerId: string; label: string }[];
 };
@@ -261,7 +264,14 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
                 {show("sellingPrice") ? (
                   <td>
                     {product.sellingPrice ? (
-                      <Mono>{product.sellingPrice}</Mono>
+                      <div className={styles.sellingPriceCell}>
+                        <Mono>{product.sellingPrice}</Mono>
+                        {product.margin ? (
+                          <Badge tone={product.margin.tone}>
+                            {product.margin.percentLabel}
+                          </Badge>
+                        ) : null}
+                      </div>
                     ) : (
                       <Muted>—</Muted>
                     )}

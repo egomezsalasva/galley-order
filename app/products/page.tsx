@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
-import { formatEuroPrice } from "@/lib/format";
+import { formatEuroPrice, priceMargin } from "@/lib/format";
 import { parsePurchasePrice } from "@/lib/order-line-providers";
 import { getProductProviders } from "@/lib/product-providers-store";
 import { getProducts } from "@/lib/products-store";
@@ -47,6 +47,9 @@ async function ProductsContent() {
 
   const rows: ProductTableRow[] = products.map((product) => {
     const prices = cheapestByProduct.get(product.id);
+    const margin = prices
+      ? priceMargin(prices.purchasePrice, prices.sellingPrice)
+      : null;
     return {
       id: product.id,
       name: product.name,
@@ -55,6 +58,7 @@ async function ProductsContent() {
       sellingPrice: prices?.sellingPrice
         ? formatEuroPrice(prices.sellingPrice)
         : null,
+      margin,
       holdedId: product.holdedId,
       providers: providersByProduct.get(product.id) ?? [],
     };
