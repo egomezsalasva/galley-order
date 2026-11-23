@@ -84,6 +84,20 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
     .map((line, lineIndex) => ({ line, lineIndex }))
     .filter(({ line }) => !line.matched);
 
+  const uniqueProviderIds = new Set(
+    order.lines
+      .map((line) => line.providerId)
+      .filter((id): id is string => Boolean(id)),
+  );
+  const providerInvoiceNeeded = uniqueProviderIds.size;
+  const providerInvoiceCount = invoices.filter(
+    (invoice) => invoice.kind === "provider",
+  ).length;
+  const clientInvoiceCount = invoices.filter(
+    (invoice) => invoice.kind === "client",
+  ).length;
+  const clientInvoiceNeeded = 1;
+
   return (
     <>
       <Link href="/orders" className={styles.backLink}>
@@ -121,6 +135,19 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
           </Badge>{" "}
           <Badge tone={unmatchedEntries.length > 0 ? "warn" : "neutral"}>
             {unmatchedEntries.length} not found
+          </Badge>
+        </dd>
+        <dt className={styles.metaDt}>Invoices</dt>
+        <dd className={styles.metaDd}>
+          <Badge
+            tone={providerInvoiceCount >= providerInvoiceNeeded ? "ok" : "warn"}
+          >
+            {providerInvoiceCount}/{providerInvoiceNeeded} provider
+          </Badge>{" "}
+          <Badge
+            tone={clientInvoiceCount >= clientInvoiceNeeded ? "ok" : "warn"}
+          >
+            {clientInvoiceCount}/{clientInvoiceNeeded} client
           </Badge>
         </dd>
       </dl>

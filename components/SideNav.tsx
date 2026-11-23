@@ -10,6 +10,7 @@ const NAV = [
   { href: "/products", label: "Products" },
   { href: "/clients", label: "Clients" },
   { href: "/providers", label: "Providers" },
+  { href: "/invoices", label: "Invoices" },
 ];
 
 export function SideNav() {

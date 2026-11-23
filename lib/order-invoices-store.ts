@@ -1,7 +1,12 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { getDb } from "./db";
-import { orderInvoices } from "./db/schema";
+import { clients, orderInvoices, orders } from "./db/schema";
 import type { OrderInvoice, OrderInvoiceKind } from "./types";
+
+export type OrderInvoiceWithContext = OrderInvoice & {
+  clientId: string;
+  clientName: string;
+};
 
 export function newOrderInvoiceId(): string {
   return `inv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -16,6 +21,34 @@ export async function getInvoicesForOrder(
     .from(orderInvoices)
     .where(eq(orderInvoices.orderId, orderId))
     .orderBy(asc(orderInvoices.uploadedAt));
+}
+
+export async function getAllInvoicesWithContext(): Promise<
+  OrderInvoiceWithContext[]
+> {
+  const db = getDb();
+  const rows = await db
+    .select({
+      id: orderInvoices.id,
+      orderId: orderInvoices.orderId,
+      kind: orderInvoices.kind,
+      originalName: orderInvoices.originalName,
+      storedPath: orderInvoices.storedPath,
+      mimeType: orderInvoices.mimeType,
+      sizeBytes: orderInvoices.sizeBytes,
+      uploadedAt: orderInvoices.uploadedAt,
+      clientId: orders.clientId,
+      clientName: clients.name,
+    })
+    .from(orderInvoices)
+    .innerJoin(orders, eq(orderInvoices.orderId, orders.id))
+    .innerJoin(clients, eq(orders.clientId, clients.id))
+    .orderBy(desc(orderInvoices.uploadedAt));
+
+  return rows.map((row) => ({
+    ...row,
+    clientName: row.clientName?.trim() || "Unknown client",
+  }));
 }
 
 export async function getInvoiceById(
