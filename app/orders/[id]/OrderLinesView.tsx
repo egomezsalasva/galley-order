@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
 import type { IncomingOrderLine, ProductProvider } from "@/lib/types";
 import styles from "../orders.module.css";
@@ -47,50 +47,127 @@ function groupMatchedByProvider(entries: MatchedEntry[]) {
   });
 }
 
+function shoppingListSlug(clientName: string, orderId: string): string {
+  return `${clientName}-${orderId}`
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export function OrderLinesView({
   orderId,
+  clientName,
   matchedEntries,
   unmatchedEntries,
 }: {
   orderId: string;
+  clientName: string;
   matchedEntries: MatchedEntry[];
   unmatchedEntries: LineEntry[];
 }) {
   const [view, setView] = useState<ViewMode>("match");
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
   const providerGroups = useMemo(
     () => groupMatchedByProvider(matchedEntries),
     [matchedEntries],
   );
+  const pdfName = `${shoppingListSlug(clientName, orderId)}.pdf`;
+
+  function downloadShoppingList() {
+    setDownloadError(null);
+    startTransition(async () => {
+      try {
+        const res = await fetch(`/api/orders/${orderId}/shopping-list`);
+        if (!res.ok) {
+          let message = `Download failed (${res.status})`;
+          try {
+            const body = (await res.json()) as { error?: string };
+            if (body.error) message = body.error;
+          } catch {
+            /* ignore */
+          }
+          setDownloadError(message);
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = pdfName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        setDownloadError(
+          error instanceof Error ? error.message : "Download failed",
+        );
+      }
+    });
+  }
 
   return (
     <section className={styles.section}>
       <div className={styles.linesHeader}>
         <SectionTitle>Products</SectionTitle>
-        <div
-          className={styles.viewToggle}
-          role="group"
-          aria-label="Line grouping"
-        >
+        <div className={styles.linesHeaderActions}>
           <button
             type="button"
-            className={`${styles.viewToggleButton}${
-              view === "match" ? ` ${styles.viewToggleButtonActive}` : ""
-            }`}
-            aria-pressed={view === "match"}
-            onClick={() => setView("match")}
+            className={styles.shoppingListLink}
+            disabled={pending}
+            onClick={downloadShoppingList}
           >
-            By match
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            {pending ? "Preparing…" : "Shopping list"}
           </button>
-          <button
-            type="button"
-            className={`${styles.viewToggleButton}${
-              view === "provider" ? ` ${styles.viewToggleButtonActive}` : ""
-            }`}
-            aria-pressed={view === "provider"}
-            onClick={() => setView("provider")}
+          {downloadError ? (
+            <span className={styles.shoppingListError} role="alert">
+              {downloadError}
+            </span>
+          ) : null}
+          <div
+            className={styles.viewToggle}
+            role="group"
+            aria-label="Line grouping"
           >
-            By provider
-          </button>
+            <button
+              type="button"
+              className={`${styles.viewToggleButton}${
+                view === "match" ? ` ${styles.viewToggleButtonActive}` : ""
+              }`}
+              aria-pressed={view === "match"}
+              onClick={() => setView("match")}
+            >
+              By match
+            </button>
+            <button
+              type="button"
+              className={`${styles.viewToggleButton}${
+                view === "provider" ? ` ${styles.viewToggleButtonActive}` : ""
+              }`}
+              aria-pressed={view === "provider"}
+              onClick={() => setView("provider")}
+            >
+              By provider
+            </button>
+          </div>
         </div>
       </div>
 

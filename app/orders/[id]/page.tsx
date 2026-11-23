@@ -172,6 +172,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
 
       <OrderLinesView
         orderId={order.id}
+        clientName={client?.name?.trim() || "Unknown client"}
         matchedEntries={matchedEntries.map(({ line, lineIndex }) => ({
           line,
           lineIndex,
