@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Mono } from "@/components/ui";
@@ -61,7 +62,18 @@ export function MatchedLineRow({
       </span>
 
       <div className={styles.lineBody}>
-        <div className={styles.lineName}>{line.productName ?? line.query}</div>
+        <div className={styles.lineName}>
+          {line.productId ? (
+            <Link
+              href={`/products/${line.productId}`}
+              className={styles.orderLink}
+            >
+              {line.productName ?? line.query}
+            </Link>
+          ) : (
+            (line.productName ?? line.query)
+          )}
+        </div>
         <ClientMessageLine text={line.raw} />
       </div>
 
