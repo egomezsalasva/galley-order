@@ -21,7 +21,12 @@ import {
   getProductProvidersForProduct,
   saveProductProviders,
 } from "@/lib/product-providers-store";
-import { removeProductById, saveProducts } from "@/lib/products-store";
+import { mergeDuplicateProducts } from "@/lib/merge-duplicate-products";
+import {
+  getProductById,
+  removeProductById,
+  saveProducts,
+} from "@/lib/products-store";
 import type { ProductProviderLink } from "@/lib/types";
 
 export async function dumpProductsFromHolded(): Promise<void> {
@@ -74,6 +79,32 @@ export async function removeProduct(id: string): Promise<void> {
   await removeProductById(id);
   revalidatePath("/products");
   revalidatePath("/");
+}
+
+/** Local Neon only — merges extras into keeper; does not write to Holded. */
+export async function resolveProductDuplicates(
+  keeperId: string,
+  extraIds: string[],
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const keeper = String(keeperId ?? "").trim();
+  const extras = [...new Set(extraIds.map((id) => String(id).trim()))].filter(
+    (id) => id && id !== keeper,
+  );
+  if (!keeper) return { ok: false, error: "Keeper product is required" };
+  if (extras.length === 0) {
+    return { ok: false, error: "Select at least one duplicate to remove" };
+  }
+
+  const existing = await getProductById(keeper);
+  if (!existing) return { ok: false, error: "Keeper product no longer exists" };
+
+  await mergeDuplicateProducts(keeper, extras);
+  revalidatePath("/products");
+  revalidatePath("/");
+  for (const id of [keeper, ...extras]) {
+    revalidatePath(`/products/${id}`);
+  }
+  return { ok: true };
 }
 
 export async function updateProductProviderPrice(

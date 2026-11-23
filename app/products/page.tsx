@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Badge, EmptyState, PageHeader } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
 import { formatEuroPrice, priceMargin } from "@/lib/format";
 import { parsePurchasePrice } from "@/lib/order-line-providers";
+import { listDuplicateGroups } from "@/lib/product-duplicates";
 import { getProductProviders } from "@/lib/product-providers-store";
 import { getProducts } from "@/lib/products-store";
-import { ProductsTable, type ProductTableRow } from "./ProductsTable";
+import type { ProductTableRow } from "./ProductsTable";
+import { ProductsView } from "./ProductsView";
 
 async function ProductsContent() {
   await connection();
@@ -64,23 +66,9 @@ async function ProductsContent() {
     };
   });
 
-  const countLabel =
-    products.length === 1 ? "1 product" : `${products.length} products`;
+  const duplicateGroups = listDuplicateGroups(products);
 
-  return (
-    <>
-      <PageHeader
-        title="Products"
-        actions={<Badge tone="neutral">{countLabel}</Badge>}
-      />
-
-      {rows.length === 0 ? (
-        <EmptyState>No local products yet.</EmptyState>
-      ) : (
-        <ProductsTable rows={rows} />
-      )}
-    </>
-  );
+  return <ProductsView rows={rows} duplicateGroups={duplicateGroups} />;
 }
 
 export default function ProductsPage() {
