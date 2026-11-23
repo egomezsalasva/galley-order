@@ -34,6 +34,19 @@ function optionalFormDate(formData: FormData, key: string): string | null {
   return value;
 }
 
+function optionalFormTime(formData: FormData, key: string): string | null {
+  const value = String(formData.get(key) ?? "").trim();
+  if (!value) return null;
+  const match = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(value);
+  if (!match) throw new Error("Delivery due time must be HH:MM");
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) {
+    throw new Error("Delivery due time must be HH:MM");
+  }
+  return `${match[1]}:${match[2]}`;
+}
+
 export async function createOrderFromMessage(
   formData: FormData,
 ): Promise<void> {
@@ -42,6 +55,9 @@ export async function createOrderFromMessage(
   const att = optionalFormText(formData, "att");
   const deliveryLocation = optionalFormText(formData, "deliveryLocation");
   const deliveryDueDate = optionalFormDate(formData, "deliveryDueDate");
+  const deliveryDueTime = deliveryDueDate
+    ? optionalFormTime(formData, "deliveryDueTime")
+    : null;
   const department = optionalFormText(formData, "department");
 
   if (!clientId) throw new Error("Client is required");
@@ -70,6 +86,7 @@ export async function createOrderFromMessage(
     att,
     deliveryLocation,
     deliveryDueDate,
+    deliveryDueTime,
     department,
   };
 
@@ -152,11 +169,15 @@ export async function updateOrderDetails(formData: FormData): Promise<void> {
   const order = await getOrderById(orderId);
   if (!order) throw new Error("Order not found");
 
+  const deliveryDueDate = optionalFormDate(formData, "deliveryDueDate");
   await updateOrder({
     ...order,
     att: optionalFormText(formData, "att"),
     deliveryLocation: optionalFormText(formData, "deliveryLocation"),
-    deliveryDueDate: optionalFormDate(formData, "deliveryDueDate"),
+    deliveryDueDate,
+    deliveryDueTime: deliveryDueDate
+      ? optionalFormTime(formData, "deliveryDueTime")
+      : null,
     department: optionalFormText(formData, "department"),
   });
   revalidatePath(`/orders/${orderId}`);

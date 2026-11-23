@@ -430,6 +430,12 @@
   padding: 0.55rem 0.7rem;
 }
 
+.fieldReadonly {
+  padding: 0.55rem 0;
+  color: var(--text);
+  font: inherit;
+}
+
 .fieldTextarea {
   min-height: 10rem;
   resize: vertical;

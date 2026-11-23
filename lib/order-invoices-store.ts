@@ -23,6 +23,38 @@ export async function getInvoicesForOrder(
     .orderBy(asc(orderInvoices.uploadedAt));
 }
 
+/** Lightweight counts for list views: orderId → invoices by kind. */
+export async function getInvoiceKindCountsByOrderId(): Promise<
+  Map<string, { provider: number; client: number; other: number }>
+> {
+  const db = getDb();
+  const rows = await db
+    .select({
+      orderId: orderInvoices.orderId,
+      kind: orderInvoices.kind,
+    })
+    .from(orderInvoices);
+
+  const byOrder = new Map<
+    string,
+    { provider: number; client: number; other: number }
+  >();
+
+  for (const row of rows) {
+    const current = byOrder.get(row.orderId) ?? {
+      provider: 0,
+      client: 0,
+      other: 0,
+    };
+    if (row.kind === "provider") current.provider += 1;
+    else if (row.kind === "client") current.client += 1;
+    else current.other += 1;
+    byOrder.set(row.orderId, current);
+  }
+
+  return byOrder;
+}
+
 export async function getAllInvoicesWithContext(): Promise<
   OrderInvoiceWithContext[]
 > {

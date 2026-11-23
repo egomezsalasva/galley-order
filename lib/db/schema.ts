@@ -87,6 +87,7 @@ export const orders = pgTable("orders", {
   att: text("att"),
   deliveryLocation: text("delivery_location"),
   deliveryDueDate: date("delivery_due_date", { mode: "string" }),
+  deliveryDueTime: text("delivery_due_time"),
   department: text("department"),
 });
 

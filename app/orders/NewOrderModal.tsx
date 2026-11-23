@@ -136,14 +136,24 @@ export function NewOrderModal({ clients }: { clients: Client[] }) {
                 />
               </label>
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>Delivery due date</span>
-                <input
-                  type="date"
-                  name="deliveryDueDate"
-                  className={styles.fieldSelect}
-                />
-              </label>
+              <div className={styles.fieldRow}>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Delivery due date</span>
+                  <input
+                    type="date"
+                    name="deliveryDueDate"
+                    className={styles.fieldSelect}
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Delivery due time</span>
+                  <input
+                    type="time"
+                    name="deliveryDueTime"
+                    className={styles.fieldSelect}
+                  />
+                </label>
+              </div>
 
               <label className={styles.field}>
                 <span className={styles.fieldLabel}>Message</span>

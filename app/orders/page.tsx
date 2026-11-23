@@ -9,6 +9,8 @@ import {
   PageHeader,
 } from "@/components/ui";
 import { getClients } from "@/lib/clients-store";
+import { orderInvoiceProgress } from "@/lib/order-invoice-progress";
+import { getInvoiceKindCountsByOrderId } from "@/lib/order-invoices-store";
 import { statusTone } from "@/lib/order-status";
 import { getOrders } from "@/lib/orders-store";
 import { NewOrderModal } from "./NewOrderModal";
@@ -25,7 +27,11 @@ function formatWhen(iso: string): string {
 
 async function OrdersContent() {
   await connection();
-  const [orders, clients] = await Promise.all([getOrders(), getClients()]);
+  const [orders, clients, invoiceCounts] = await Promise.all([
+    getOrders(),
+    getClients(),
+    getInvoiceKindCountsByOrderId(),
+  ]);
   const byId = new Map(clients.map((c) => [c.id, c]));
   const sortedClients = [...clients].sort((a, b) =>
     a.name.localeCompare(b.name, "es"),
@@ -59,7 +65,7 @@ async function OrdersContent() {
               <th>Client</th>
               <th>Created</th>
               <th>Matched</th>
-              <th>Not found</th>
+              <th>Invoices</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -67,7 +73,12 @@ async function OrdersContent() {
             {orders.map((order) => {
               const client = byId.get(order.clientId);
               const matched = order.lines.filter((l) => l.matched).length;
-              const unmatched = order.lines.length - matched;
+              const total = order.lines.length;
+              const counts = invoiceCounts.get(order.id);
+              const progress = orderInvoiceProgress(order.lines, {
+                provider: counts?.provider ?? 0,
+                client: counts?.client ?? 0,
+              });
               return (
                 <tr key={order.id}>
                   <td>
@@ -81,13 +92,21 @@ async function OrdersContent() {
                   <td>{client?.name ?? "—"}</td>
                   <td>{formatWhen(order.createdAt)}</td>
                   <td>
-                    <Badge tone={matched > 0 ? "ok" : "neutral"}>
-                      {matched}
+                    <Badge
+                      tone={
+                        total > 0 && matched >= total
+                          ? "ok"
+                          : matched > 0
+                            ? "warn"
+                            : "neutral"
+                      }
+                    >
+                      {matched}/{total}
                     </Badge>
                   </td>
                   <td>
-                    <Badge tone={unmatched > 0 ? "warn" : "neutral"}>
-                      {unmatched}
+                    <Badge tone={progress.complete ? "ok" : "warn"}>
+                      {progress.have}/{progress.needed}
                     </Badge>
                   </td>
                   <td>

@@ -71,6 +71,8 @@ export type IncomingOrder = {
   deliveryLocation: string | null;
   /** ISO date YYYY-MM-DD. */
   deliveryDueDate: string | null;
+  /** Local time HH:MM (optional companion to deliveryDueDate). */
+  deliveryDueTime: string | null;
   department: string | null;
 };
 

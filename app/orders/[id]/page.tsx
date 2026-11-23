@@ -118,17 +118,14 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
       </Link>
 
       <PageHeader
-        title={client?.name ?? "Order"}
-        description={`Incoming order · ${order.id}`}
+        title={`${client?.name ?? "Order"} [${order.id}]`}
         actions={<Badge tone={statusTone(order.status)}>{order.status}</Badge>}
       />
 
       <dl className={styles.meta}>
-        <dt className={styles.metaDt}>Client</dt>
-        <dd className={styles.metaDd}>{client?.name ?? "—"}</dd>
         <dt className={styles.metaDt}>Created</dt>
         <dd className={styles.metaDd}>{formatWhen(order.createdAt)}</dd>
-        <dt className={styles.metaDt}>Lines</dt>
+        <dt className={styles.metaDt}>Products</dt>
         <dd className={styles.metaDd}>
           <Badge tone={matchedEntries.length > 0 ? "ok" : "neutral"}>
             {matchedEntries.length} matched
@@ -154,9 +151,11 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
 
       <OrderDetailsSection
         orderId={order.id}
+        clientName={client?.name ?? null}
         att={order.att}
         deliveryLocation={order.deliveryLocation}
         deliveryDueDate={order.deliveryDueDate}
+        deliveryDueTime={order.deliveryDueTime}
         department={order.department}
       />
 

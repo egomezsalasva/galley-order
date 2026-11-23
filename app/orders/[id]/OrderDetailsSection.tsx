@@ -11,24 +11,30 @@ function SaveButton() {
   return <Button disabled={pending}>{pending ? "Saving…" : "Save"}</Button>;
 }
 
-function formatDueDate(value: string | null): string {
-  if (!value) return "—";
-  const date = new Date(`${value}T12:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString("es-ES", { dateStyle: "medium" });
+function formatDueDate(date: string | null, time: string | null): string {
+  if (!date) return "—";
+  const parsed = new Date(`${date}T12:00:00`);
+  const dateLabel = Number.isNaN(parsed.getTime())
+    ? date
+    : parsed.toLocaleDateString("es-ES", { dateStyle: "medium" });
+  return time ? `${dateLabel} · ${time}` : dateLabel;
 }
 
 export function OrderDetailsSection({
   orderId,
+  clientName,
   att,
   deliveryLocation,
   deliveryDueDate,
+  deliveryDueTime,
   department,
 }: {
   orderId: string;
+  clientName: string | null;
   att: string | null;
   deliveryLocation: string | null;
   deliveryDueDate: string | null;
+  deliveryDueTime: string | null;
   department: string | null;
 }) {
   const [editing, setEditing] = useState(false);
@@ -36,6 +42,7 @@ export function OrderDetailsSection({
     att: att ?? "",
     deliveryLocation: deliveryLocation ?? "",
     deliveryDueDate: deliveryDueDate ?? "",
+    deliveryDueTime: deliveryDueTime ?? "",
     department: department ?? "",
   });
   const [, startTransition] = useTransition();
@@ -46,9 +53,17 @@ export function OrderDetailsSection({
       att: att ?? "",
       deliveryLocation: deliveryLocation ?? "",
       deliveryDueDate: deliveryDueDate ?? "",
+      deliveryDueTime: deliveryDueTime ?? "",
       department: department ?? "",
     });
-  }, [att, deliveryLocation, deliveryDueDate, department, editing]);
+  }, [
+    att,
+    deliveryLocation,
+    deliveryDueDate,
+    deliveryDueTime,
+    department,
+    editing,
+  ]);
 
   return (
     <section className={styles.section}>
@@ -73,6 +88,12 @@ export function OrderDetailsSection({
           }}
         >
           <input type="hidden" name="orderId" value={orderId} />
+          <div className={styles.field}>
+            <span className={styles.fieldLabel}>Client</span>
+            <div className={styles.fieldReadonly}>
+              {clientName?.trim() || "—"}
+            </div>
+          </div>
           <div className={styles.fieldRow}>
             <label className={styles.field}>
               <span className={styles.fieldLabel}>Attn</span>
@@ -117,21 +138,42 @@ export function OrderDetailsSection({
               placeholder="Optional"
             />
           </label>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>Delivery due date</span>
-            <input
-              type="date"
-              name="deliveryDueDate"
-              className={styles.fieldSelect}
-              value={draft.deliveryDueDate}
-              onChange={(event) =>
-                setDraft((prev) => ({
-                  ...prev,
-                  deliveryDueDate: event.target.value,
-                }))
-              }
-            />
-          </label>
+          <div className={styles.fieldRow}>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Delivery due date</span>
+              <input
+                type="date"
+                name="deliveryDueDate"
+                className={styles.fieldSelect}
+                value={draft.deliveryDueDate}
+                onChange={(event) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    deliveryDueDate: event.target.value,
+                    deliveryDueTime: event.target.value
+                      ? prev.deliveryDueTime
+                      : "",
+                  }))
+                }
+              />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Delivery due time</span>
+              <input
+                type="time"
+                name="deliveryDueTime"
+                className={styles.fieldSelect}
+                value={draft.deliveryDueTime}
+                disabled={!draft.deliveryDueDate}
+                onChange={(event) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    deliveryDueTime: event.target.value,
+                  }))
+                }
+              />
+            </label>
+          </div>
           <div className={styles.formActions}>
             <Button type="button" onClick={() => setEditing(false)}>
               Cancel
@@ -141,6 +183,8 @@ export function OrderDetailsSection({
         </form>
       ) : (
         <dl className={styles.meta}>
+          <dt className={styles.metaDt}>Client</dt>
+          <dd className={styles.metaDd}>{clientName?.trim() || "—"}</dd>
           <dt className={styles.metaDt}>Attn</dt>
           <dd className={styles.metaDd}>{att?.trim() || "—"}</dd>
           <dt className={styles.metaDt}>Department</dt>
@@ -148,7 +192,9 @@ export function OrderDetailsSection({
           <dt className={styles.metaDt}>Delivery location</dt>
           <dd className={styles.metaDd}>{deliveryLocation?.trim() || "—"}</dd>
           <dt className={styles.metaDt}>Delivery due date</dt>
-          <dd className={styles.metaDd}>{formatDueDate(deliveryDueDate)}</dd>
+          <dd className={styles.metaDd}>
+            {formatDueDate(deliveryDueDate, deliveryDueTime)}
+          </dd>
         </dl>
       )}
     </section>

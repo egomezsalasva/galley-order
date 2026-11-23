@@ -66,6 +66,7 @@ export async function updateOrder(
       att: order.att,
       deliveryLocation: order.deliveryLocation,
       deliveryDueDate: order.deliveryDueDate,
+      deliveryDueTime: order.deliveryDueTime,
       department: order.department,
     })
     .where(eq(orders.id, order.id))

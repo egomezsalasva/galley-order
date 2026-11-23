@@ -65,7 +65,7 @@ export function OrderLinesView({
   return (
     <section className={styles.section}>
       <div className={styles.linesHeader}>
-        <SectionTitle>Lines</SectionTitle>
+        <SectionTitle>Products</SectionTitle>
         <div
           className={styles.viewToggle}
           role="group"
