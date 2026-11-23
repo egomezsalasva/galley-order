@@ -457,11 +457,6 @@
   background: #eef3f6;
 }
 
-.recordPriceButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .modalBackdrop {
   position: fixed;
   inset: 0;

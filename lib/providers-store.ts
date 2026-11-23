@@ -67,3 +67,13 @@ export async function removeProviderById(id: string): Promise<void> {
   const db = getDb();
   await db.delete(providers).where(eq(providers.id, id));
 }
+
+export function newLocalProviderId(): string {
+  return `prov_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export async function addProvider(provider: Provider): Promise<Provider> {
+  const db = getDb();
+  await db.insert(providers).values(provider);
+  return provider;
+}

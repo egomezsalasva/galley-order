@@ -12,13 +12,24 @@ import {
   updateOrder,
 } from "@/lib/orders-store";
 import { parseOrderMessage } from "@/lib/parse-order-message";
-import { getProductProviders } from "@/lib/product-providers-store";
+import { formatStoredAmount, parseAmount } from "@/lib/price-calc";
+import { newHistoryId } from "@/lib/product-pricing";
+import { appendProductProviderPriceHistory } from "@/lib/product-providers-price-history-store";
+import {
+  addProductProviderLink,
+  getProductProviders,
+} from "@/lib/product-providers-store";
 import {
   addProduct,
   getProducts,
   newLocalProductId,
 } from "@/lib/products-store";
-import type { IncomingOrder, Product } from "@/lib/types";
+import {
+  addProvider,
+  getProviders,
+  newLocalProviderId,
+} from "@/lib/providers-store";
+import type { IncomingOrder, Product, Provider } from "@/lib/types";
 
 function optionalFormText(formData: FormData, key: string): string | null {
   const value = String(formData.get(key) ?? "").trim();
@@ -187,33 +198,93 @@ export async function updateOrderDetails(formData: FormData): Promise<void> {
 
 export async function addProductFromOrderLine(
   formData: FormData,
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const orderId = String(formData.get("orderId") ?? "").trim();
   const lineIndex = Number(formData.get("lineIndex"));
+  const name = String(formData.get("name") ?? "").trim();
+  const description = optionalFormText(formData, "description");
+  const providerMode = String(formData.get("providerMode") ?? "").trim();
+  const providerIdRaw = String(formData.get("providerId") ?? "").trim();
+  const newProviderName = String(formData.get("newProviderName") ?? "").trim();
+  const purchaseRaw = String(formData.get("purchasePrice") ?? "").trim();
+  const sellingRaw = String(formData.get("sellingPrice") ?? "").trim();
 
-  if (!orderId) throw new Error("Order is required");
+  if (!orderId) return { ok: false, error: "Order is required" };
   if (!Number.isInteger(lineIndex) || lineIndex < 0) {
-    throw new Error("Invalid line");
+    return { ok: false, error: "Invalid line" };
+  }
+  if (!name) return { ok: false, error: "Product name is required" };
+
+  const purchaseAmount = parseAmount(purchaseRaw);
+  const sellingAmount = parseAmount(sellingRaw);
+  if (purchaseAmount == null || purchaseAmount < 0) {
+    return { ok: false, error: "Enter a valid purchase price" };
+  }
+  if (sellingAmount == null || sellingAmount < 0) {
+    return { ok: false, error: "Enter a valid selling price" };
   }
 
   const order = await getOrderById(orderId);
-  if (!order) throw new Error("Order not found");
+  if (!order) return { ok: false, error: "Order not found" };
 
   const line = order.lines[lineIndex];
   if (!line || line.matched) {
-    throw new Error("Line is already matched or missing");
+    return { ok: false, error: "Line is already matched or missing" };
   }
 
-  const name = line.query.trim() || line.raw.trim();
-  if (!name) throw new Error("Nothing to add as a product");
+  let providerId: string;
+  let providerName: string;
+
+  if (providerMode === "new") {
+    if (!newProviderName) {
+      return { ok: false, error: "Provider name is required" };
+    }
+    const provider: Provider = {
+      id: newLocalProviderId(),
+      name: newProviderName,
+      email: null,
+      phone: null,
+      holdedId: null,
+    };
+    await addProvider(provider);
+    providerId = provider.id;
+    providerName = provider.name;
+  } else {
+    if (!providerIdRaw) {
+      return { ok: false, error: "Select a provider" };
+    }
+    const catalog = await getProviders();
+    const existing = catalog.find((row) => row.id === providerIdRaw);
+    if (!existing) {
+      return { ok: false, error: "Provider not found" };
+    }
+    providerId = existing.id;
+    providerName = existing.name;
+  }
+
+  const purchasePrice = formatStoredAmount(purchaseAmount);
+  const sellingPrice = formatStoredAmount(sellingAmount);
 
   const product: Product = {
     id: newLocalProductId(),
     name,
-    description: null,
+    description,
     holdedId: null,
   };
   await addProduct(product);
+  await addProductProviderLink({
+    productId: product.id,
+    providerId,
+    providerName,
+  });
+  await appendProductProviderPriceHistory({
+    id: newHistoryId(),
+    productId: product.id,
+    providerId,
+    purchasePrice,
+    sellingPrice,
+    changedAt: new Date().toISOString(),
+  });
 
   const nextLines = order.lines.map((row, index) =>
     index === lineIndex
@@ -222,9 +293,9 @@ export async function addProductFromOrderLine(
           productId: product.id,
           productName: product.name,
           matched: true,
-          providerId: null,
-          providerName: null,
-          purchasePrice: null,
+          providerId,
+          providerName,
+          purchasePrice,
         }
       : row,
   );
@@ -237,5 +308,8 @@ export async function addProductFromOrderLine(
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");
   revalidatePath("/products");
+  revalidatePath(`/products/${product.id}`);
+  revalidatePath("/providers");
   revalidatePath("/");
+  return { ok: true };
 }

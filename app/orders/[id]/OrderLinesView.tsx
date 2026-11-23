@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
-import type { IncomingOrderLine, ProductProvider } from "@/lib/types";
+import type { IncomingOrderLine, ProductProvider, Provider } from "@/lib/types";
 import styles from "../orders.module.css";
 import { MatchedLineRow } from "./MatchedLineRow";
 import { UnmatchedLineRow } from "./UnmatchedLineRow";
@@ -61,11 +61,13 @@ export function OrderLinesView({
   clientName,
   matchedEntries,
   unmatchedEntries,
+  catalogProviders,
 }: {
   orderId: string;
   clientName: string;
   matchedEntries: MatchedEntry[];
   unmatchedEntries: LineEntry[];
+  catalogProviders: Provider[];
 }) {
   const [view, setView] = useState<ViewMode>("match");
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -214,6 +216,7 @@ export function OrderLinesView({
                     orderId={orderId}
                     lineIndex={lineIndex}
                     line={line}
+                    catalogProviders={catalogProviders}
                   />
                 ))}
               </ul>
@@ -258,6 +261,7 @@ export function OrderLinesView({
                     orderId={orderId}
                     lineIndex={lineIndex}
                     line={line}
+                    catalogProviders={catalogProviders}
                   />
                 ))}
               </ul>

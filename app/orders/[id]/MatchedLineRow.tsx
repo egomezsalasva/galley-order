@@ -94,7 +94,9 @@ export function MatchedLineRow({
 
       {sorted.length > 0 ? (
         <div className={styles.providerPicks}>
-          <span className={styles.providerPicksLabel}>Last buy · ref</span>
+          <span className={styles.providerPicksLabel}>
+            Last buy (shopping list ref)
+          </span>
           <form
             action={setOrderLineProvider}
             className={styles.providerPickList}

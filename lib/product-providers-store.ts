@@ -58,6 +58,31 @@ export async function saveProductProviders(
   }
 }
 
+/** Insert a single product↔provider link (does not replace other links). */
+export async function addProductProviderLink(
+  link: ProductProviderLink,
+): Promise<void> {
+  const db = getDb();
+  await db
+    .insert(providers)
+    .values({
+      id: link.providerId,
+      name: link.providerName?.trim() || link.providerId,
+      email: null,
+      phone: null,
+      holdedId: null,
+    })
+    .onConflictDoNothing();
+  await db
+    .insert(productProviders)
+    .values({
+      productId: link.productId,
+      providerId: link.providerId,
+      providerName: link.providerName,
+    })
+    .onConflictDoNothing();
+}
+
 export async function getProductProvidersForProduct(
   productId: string,
 ): Promise<ProductProvider[]> {

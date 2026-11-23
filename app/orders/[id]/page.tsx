@@ -12,6 +12,7 @@ import { statusFromLines, statusTone } from "@/lib/order-status";
 import { getInvoicesForOrder } from "@/lib/order-invoices-store";
 import { getOrderById, updateOrder } from "@/lib/orders-store";
 import { getProductProviders } from "@/lib/product-providers-store";
+import { getProviders } from "@/lib/providers-store";
 import type { ProductProvider } from "@/lib/types";
 import styles from "../orders.module.css";
 import { ClientMessageSection } from "./ClientMessageSection";
@@ -35,9 +36,10 @@ function formatWhen(iso: string): string {
 async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
-  const [loaded, allProviders, invoices] = await Promise.all([
+  const [loaded, allProviders, catalogProviders, invoices] = await Promise.all([
     getOrderById(id),
     getProductProviders(),
+    getProviders(),
     getInvoicesForOrder(id),
   ]);
   if (!loaded) notFound();
@@ -181,6 +183,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
             : [],
         }))}
         unmatchedEntries={unmatchedEntries}
+        catalogProviders={catalogProviders}
       />
     </>
   );
