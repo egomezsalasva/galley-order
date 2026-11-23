@@ -678,10 +678,35 @@
   border-radius: var(--radius);
 }
 
+.historyWhenRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
 .historyWhen {
   color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 500;
+}
+
+.historySource {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.historySource:hover {
+  text-decoration: underline;
+}
+
+.historySourceManual {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .historyPrices {

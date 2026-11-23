@@ -63,6 +63,8 @@ export const productProviderPriceHistory = pgTable(
       withTimezone: true,
       mode: "string",
     }).notNull(),
+    /** Set when recorded from an order; null = manual. */
+    orderId: text("order_id"),
   },
 );
 

@@ -193,6 +193,7 @@ export function OrderLinesView({
                     lineIndex={lineIndex}
                     line={line}
                     providers={providers}
+                    catalogProviders={catalogProviders}
                   />
                 ))}
               </ul>
@@ -242,6 +243,7 @@ export function OrderLinesView({
                       lineIndex={lineIndex}
                       line={line}
                       providers={providers}
+                      catalogProviders={catalogProviders}
                     />
                   ))}
                 </ul>

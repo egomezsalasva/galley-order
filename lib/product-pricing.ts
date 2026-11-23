@@ -71,6 +71,8 @@ type UpsertInput = {
   purchasePrice: string;
   sellingPrice?: string | null;
   at?: string;
+  /** Set when recorded from an order; omit/null = manual. */
+  orderId?: string | null;
 };
 
 /**
@@ -118,7 +120,9 @@ export function upsertProductProviderPrice(
     providerKey(input.productId, input.providerId),
   );
 
+  // Skip duplicate snapshots unless tying this change to an order.
   if (
+    !input.orderId &&
     latest &&
     pricesEqual(latest.purchasePrice, input.purchasePrice) &&
     pricesEqual(latest.sellingPrice, sellingPrice)
@@ -135,6 +139,7 @@ export function upsertProductProviderPrice(
       purchasePrice: input.purchasePrice,
       sellingPrice,
       changedAt: at,
+      orderId: input.orderId ?? null,
     },
   ];
 

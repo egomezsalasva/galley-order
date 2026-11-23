@@ -45,6 +45,8 @@ export type ProductProviderPriceHistory = {
   purchasePrice: string;
   sellingPrice: string | null;
   changedAt: string;
+  /** Set when recorded from an order; null = manual. */
+  orderId: string | null;
 };
 
 /** pending = still has unmatched lines; review = every line matched. */
@@ -62,6 +64,8 @@ export type IncomingOrderLine = {
   providerName: string | null;
   /** Purchase price snapshot (last-buy ref until recorded for this order). */
   purchasePrice: string | null;
+  /** Selling price snapshot after record purchase; null until recorded. */
+  sellingPrice: string | null;
   /** ISO timestamp when actual purchase was recorded for this order line. */
   purchaseRecordedAt: string | null;
 };

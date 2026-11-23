@@ -50,6 +50,7 @@ export async function mergeDuplicateProducts(
         purchasePrice: row.purchasePrice,
         sellingPrice: row.sellingPrice,
         changedAt: row.changedAt,
+        orderId: row.orderId ?? null,
       })),
     );
   }

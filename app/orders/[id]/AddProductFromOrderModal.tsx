@@ -13,6 +13,7 @@ import {
 } from "@/lib/price-calc";
 import type { IncomingOrderLine, Provider } from "@/lib/types";
 import productStyles from "@/app/products/products.module.css";
+import { ProviderAutocomplete } from "../ProviderAutocomplete";
 import { addProductFromOrderLine } from "../actions";
 import styles from "../orders.module.css";
 
@@ -281,22 +282,16 @@ export function AddProductFromOrderModal({
               </button>
             </div>
             {providerMode === "existing" ? (
-              <select
-                className={styles.fieldSelect}
+              <ProviderAutocomplete
+                providers={catalogProviders.map((provider) => ({
+                  id: provider.id,
+                  name: provider.name,
+                }))}
                 value={providerId}
-                onChange={(event) => setProviderId(event.target.value)}
+                onChange={setProviderId}
                 disabled={pending || catalogProviders.length === 0}
-              >
-                {catalogProviders.length === 0 ? (
-                  <option value="">No providers yet</option>
-                ) : (
-                  catalogProviders.map((provider) => (
-                    <option key={provider.id} value={provider.id}>
-                      {provider.name}
-                    </option>
-                  ))
-                )}
-              </select>
+                emptyLabel="Type to search providers"
+              />
             ) : (
               <input
                 className={styles.fieldSelect}

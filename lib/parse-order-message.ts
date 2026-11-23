@@ -108,6 +108,7 @@ export function parseOrderMessage(
       providerId: null,
       providerName: null,
       purchasePrice: null,
+      sellingPrice: null,
       purchaseRecordedAt: null,
     });
   }

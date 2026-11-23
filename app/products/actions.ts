@@ -17,6 +17,7 @@ import {
   saveProductProviderPriceHistory,
 } from "@/lib/product-providers-price-history-store";
 import {
+  addProductProviderLink,
   getProductProviders,
   getProductProvidersForProduct,
   saveProductProviders,
@@ -28,6 +29,7 @@ import {
   removeProductById,
   saveProducts,
 } from "@/lib/products-store";
+import { getProviders } from "@/lib/providers-store";
 import type { ProductProviderLink } from "@/lib/types";
 
 export async function dumpProductsFromHolded(): Promise<void> {
@@ -130,32 +132,45 @@ export async function updateProductProviderPrice(
     return { ok: false, error: "Enter a valid selling price" };
   }
 
-  const [providers, history] = await Promise.all([
+  const [providers, history, catalogProviders] = await Promise.all([
     getProductProvidersForProduct(productId),
     getPriceHistoryForProduct(productId),
+    getProviders(),
   ]);
-  const current = providers.find((row) => row.providerId === providerId);
+  let current = providers.find((row) => row.providerId === providerId);
+  let providerName = current?.providerName ?? null;
+
   if (!current) {
-    return { ok: false, error: "Provider is not linked to this product" };
+    const catalogRow = catalogProviders.find((row) => row.id === providerId);
+    if (!catalogRow) {
+      return { ok: false, error: "Provider not found" };
+    }
+    providerName = catalogRow.name;
+    await addProductProviderLink({
+      productId,
+      providerId,
+      providerName,
+    });
   }
 
   const purchasePrice = formatStoredAmount(purchaseAmount);
   const sellingPrice = formatStoredAmount(sellingAmount);
 
   const links: ProductProviderLink[] = providers.map(
-    ({ productId: pid, providerId: prid, providerName }) => ({
+    ({ productId: pid, providerId: prid, providerName: pname }) => ({
       productId: pid,
       providerId: prid,
-      providerName,
+      providerName: pname,
     }),
   );
 
   const result = upsertProductProviderPrice(links, history, {
     productId,
     providerId,
-    providerName: current.providerName,
+    providerName,
     purchasePrice,
     sellingPrice,
+    orderId: orderId || null,
   });
 
   if (result.changed) {
@@ -179,8 +194,9 @@ export async function updateProductProviderPrice(
         ? {
             ...row,
             providerId,
-            providerName: current.providerName,
+            providerName,
             purchasePrice,
+            sellingPrice,
             purchaseRecordedAt: new Date().toISOString(),
           }
         : row,

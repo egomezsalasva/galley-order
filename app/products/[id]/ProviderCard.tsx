@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Badge, Button, Mono } from "@/components/ui";
 import { formatEuroPrice, priceMargin } from "@/lib/format";
@@ -171,8 +172,22 @@ export function ProviderCard({
                   );
                   return (
                     <li key={row.id} className={styles.historyCard}>
-                      <div className={styles.historyWhen}>
-                        {formatWhen(row.changedAt)}
+                      <div className={styles.historyWhenRow}>
+                        <div className={styles.historyWhen}>
+                          {formatWhen(row.changedAt)}
+                        </div>
+                        {row.orderId ? (
+                          <Link
+                            href={`/orders/${row.orderId}`}
+                            className={styles.historySource}
+                          >
+                            Order {row.orderId}
+                          </Link>
+                        ) : (
+                          <span className={styles.historySourceManual}>
+                            Manual
+                          </span>
+                        )}
                       </div>
                       <div className={styles.historyPrices}>
                         <div className={styles.historyPriceCell}>
@@ -216,6 +231,7 @@ export function ProviderCard({
         providerId={providerId}
         providerTitle={title}
         purchasePrice={purchasePrice}
+        sellingPrice={sellingPrice}
       />
     </>
   );

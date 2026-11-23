@@ -435,6 +435,54 @@
   background: #eef3f6;
 }
 
+.recordedPrices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+@media (min-width: 720px) {
+  .recordedPrices {
+    grid-column: auto;
+    width: var(--provider-picks-width);
+    max-width: var(--provider-picks-width);
+  }
+}
+
+.recordedProvider {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.recordedPriceGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 0.75rem;
+  width: 100%;
+}
+
+.recordedPriceCell {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.recordedPriceCell:last-child {
+  grid-column: 1 / -1;
+}
+
+.recordedPriceLabel {
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 .addProductButton {
   display: inline-flex;
   align-items: center;

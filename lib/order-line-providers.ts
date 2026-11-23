@@ -56,6 +56,9 @@ export function applyDefaultProviders(
           purchasePrice: line.purchaseRecordedAt
             ? line.purchasePrice
             : current.purchasePrice,
+          sellingPrice: line.purchaseRecordedAt
+            ? (line.sellingPrice ?? null)
+            : null,
           purchaseRecordedAt: line.purchaseRecordedAt ?? null,
         };
       }
@@ -68,6 +71,7 @@ export function applyDefaultProviders(
       providerId: cheapest.providerId,
       providerName: cheapest.providerName,
       purchasePrice: cheapest.purchasePrice,
+      sellingPrice: null,
       purchaseRecordedAt: null,
     };
   });

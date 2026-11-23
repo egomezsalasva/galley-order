@@ -1,0 +1,178 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import styles from "./orders.module.css";
+
+function normalize(text: string): string {
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+}
+
+export type ProviderOption = {
+  id: string;
+  name: string;
+};
+
+export function ProviderAutocomplete({
+  providers,
+  value,
+  onChange,
+  disabled,
+  inputClassName,
+  emptyLabel = "Type to search providers",
+}: {
+  providers: ProviderOption[];
+  value: string;
+  onChange: (providerId: string) => void;
+  disabled?: boolean;
+  inputClassName?: string;
+  emptyLabel?: string;
+}) {
+  const listId = useId();
+  const inputId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const selected = providers.find((row) => row.id === value) ?? null;
+  const [query, setQuery] = useState(selected?.name ?? "");
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState(0);
+
+  useEffect(() => {
+    const next = providers.find((row) => row.id === value) ?? null;
+    setQuery(next?.name ?? "");
+  }, [value, providers]);
+
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(
+      selected ? "" : "Select a provider from the list",
+    );
+  }, [selected]);
+
+  const filtered = useMemo(() => {
+    const q = normalize(query);
+    if (!q) return providers.slice(0, 12);
+    return providers
+      .filter((row) => normalize(row.name).includes(q))
+      .slice(0, 12);
+  }, [providers, query]);
+
+  useEffect(() => {
+    setHighlight(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [open]);
+
+  function pick(provider: ProviderOption) {
+    onChange(provider.id);
+    setQuery(provider.name);
+    setOpen(false);
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") {
+      if (open) {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+      }
+      return;
+    }
+
+    if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      setOpen(true);
+      return;
+    }
+
+    if (!open || filtered.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setHighlight((i) => (i + 1) % filtered.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setHighlight((i) => (i - 1 + filtered.length) % filtered.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      pick(filtered[highlight]!);
+    }
+  }
+
+  const placeholder =
+    providers.length === 0 ? "No providers available" : emptyLabel;
+
+  return (
+    <div className={styles.autocomplete} ref={rootRef}>
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="text"
+        className={inputClassName ?? styles.fieldSelect}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={
+          open && filtered[highlight]
+            ? `${listId}-option-${filtered[highlight]!.id}`
+            : undefined
+        }
+        autoComplete="off"
+        placeholder={placeholder}
+        disabled={disabled || providers.length === 0}
+        value={query}
+        required
+        onChange={(event) => {
+          const next = event.target.value;
+          setQuery(next);
+          if (selected && next !== selected.name) {
+            // Keep previous id until a new pick; validity fails if cleared.
+          }
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={onKeyDown}
+      />
+
+      {open && providers.length > 0 ? (
+        <ul id={listId} className={styles.autocompleteList} role="listbox">
+          {filtered.length === 0 ? (
+            <li className={styles.autocompleteEmpty} role="presentation">
+              No matches
+            </li>
+          ) : (
+            filtered.map((provider, index) => {
+              const active = index === highlight;
+              const isSelected = selected?.id === provider.id;
+              return (
+                <li
+                  key={provider.id}
+                  id={`${listId}-option-${provider.id}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  className={`${styles.autocompleteOption}${
+                    active ? ` ${styles.autocompleteOptionActive}` : ""
+                  }`}
+                  onMouseEnter={() => setHighlight(index)}
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    pick(provider);
+                  }}
+                >
+                  {provider.name}
+                </li>
+              );
+            })
+          )}
+        </ul>
+      ) : null}
+    </div>
+  );
+}

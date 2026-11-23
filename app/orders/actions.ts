@@ -140,6 +140,7 @@ export async function setOrderLineProvider(formData: FormData): Promise<void> {
           providerId: option.providerId,
           providerName: option.providerName,
           purchasePrice: option.purchasePrice,
+          sellingPrice: null,
           purchaseRecordedAt: null,
         }
       : row,
@@ -285,6 +286,7 @@ export async function addProductFromOrderLine(
     purchasePrice,
     sellingPrice,
     changedAt: new Date().toISOString(),
+    orderId,
   });
 
   const nextLines = order.lines.map((row, index) =>
@@ -297,6 +299,7 @@ export async function addProductFromOrderLine(
           providerId,
           providerName,
           purchasePrice,
+          sellingPrice,
           purchaseRecordedAt: new Date().toISOString(),
         }
       : row,

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Mono } from "@/components/ui";
-import { formatEuroPrice } from "@/lib/format";
+import { Badge, Mono } from "@/components/ui";
+import { formatEuroPrice, priceMargin } from "@/lib/format";
 import { sortProvidersByPrice } from "@/lib/order-line-providers";
-import type { IncomingOrderLine, ProductProvider } from "@/lib/types";
+import type { IncomingOrderLine, ProductProvider, Provider } from "@/lib/types";
 import { UpdatePriceModal } from "@/app/products/[id]/UpdatePriceModal";
 import { setOrderLineProvider } from "../actions";
 import styles from "../orders.module.css";
@@ -45,15 +45,47 @@ export function MatchedLineRow({
   lineIndex,
   line,
   providers,
+  catalogProviders,
 }: {
   orderId: string;
   lineIndex: number;
   line: IncomingOrderLine;
   providers: ProductProvider[];
+  catalogProviders: Provider[];
 }) {
   const sorted = sortProvidersByPrice(providers);
   const selected = sorted.find((p) => p.providerId === line.providerId);
   const [recordOpen, setRecordOpen] = useState(false);
+  const recorded = Boolean(line.purchaseRecordedAt);
+  const pricesByProvider = new Map(
+    sorted.map((provider) => [provider.providerId, provider]),
+  );
+  const providerOptions = (() => {
+    const options = catalogProviders.map((provider) => {
+      const linked = pricesByProvider.get(provider.id);
+      return {
+        id: provider.id,
+        name: provider.name,
+        purchasePrice: linked?.purchasePrice ?? "0",
+        sellingPrice: linked?.sellingPrice ?? null,
+      };
+    });
+    const seen = new Set(options.map((row) => row.id));
+    for (const provider of sorted) {
+      if (seen.has(provider.providerId)) continue;
+      options.push({
+        id: provider.providerId,
+        name: provider.providerName?.trim() || provider.providerId,
+        purchasePrice: provider.purchasePrice,
+        sellingPrice: provider.sellingPrice,
+      });
+    }
+    return options.sort((a, b) => a.name.localeCompare(b.name, "es"));
+  })();
+  const recordedMargin =
+    recorded && line.purchasePrice
+      ? priceMargin(line.purchasePrice, line.sellingPrice)
+      : null;
 
   return (
     <li className={styles.lineItem}>
@@ -84,7 +116,7 @@ export function MatchedLineRow({
             className={styles.recordPriceButton}
             onClick={() => setRecordOpen(true)}
           >
-            {line.purchaseRecordedAt ? "Update purchase" : "Record purchase"}
+            {recorded ? "Update purchase" : "Record purchase"}
           </button>
           <UpdatePriceModal
             open={recordOpen}
@@ -92,19 +124,51 @@ export function MatchedLineRow({
             productId={line.productId}
             providerId={selected.providerId}
             providerTitle={selected.providerName?.trim() || selected.providerId}
-            purchasePrice={selected.purchasePrice}
-            title={`Record purchase · ${
-              selected.providerName?.trim() || selected.providerId
-            }`}
+            purchasePrice={
+              recorded && line.purchasePrice
+                ? line.purchasePrice
+                : selected.purchasePrice
+            }
+            sellingPrice={recorded ? line.sellingPrice : selected.sellingPrice}
+            title={recorded ? "Update purchase" : "Record purchase"}
             orderId={orderId}
             lineIndex={lineIndex}
+            providerOptions={providerOptions}
           />
         </div>
       ) : (
         <div className={styles.recordPriceCell} aria-hidden="true" />
       )}
 
-      {sorted.length > 0 ? (
+      {recorded ? (
+        <div className={styles.recordedPrices}>
+          {line.providerName ? (
+            <span className={styles.recordedProvider}>{line.providerName}</span>
+          ) : null}
+          <div className={styles.recordedPriceGrid}>
+            <div className={styles.recordedPriceCell}>
+              <span className={styles.recordedPriceLabel}>Purchase</span>
+              <Mono>
+                {line.purchasePrice ? formatEuroPrice(line.purchasePrice) : "—"}
+              </Mono>
+            </div>
+            <div className={styles.recordedPriceCell}>
+              <span className={styles.recordedPriceLabel}>Selling</span>
+              <Mono>
+                {line.sellingPrice ? formatEuroPrice(line.sellingPrice) : "—"}
+              </Mono>
+            </div>
+            <div className={styles.recordedPriceCell}>
+              <span className={styles.recordedPriceLabel}>Margin</span>
+              {recordedMargin ? (
+                <Badge tone={recordedMargin.tone}>{recordedMargin.label}</Badge>
+              ) : (
+                <Badge tone="neutral">—</Badge>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : sorted.length > 0 ? (
         <div className={styles.providerPicks}>
           <span className={styles.providerPicksLabel}>
             Last buy (shopping list ref)
