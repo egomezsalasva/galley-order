@@ -1,3 +1,36 @@
+.viewToggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  padding: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  gap: 0.15rem;
+}
+
+.viewToggleButton {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.viewToggleButton:hover {
+  color: var(--text);
+}
+
+.viewToggleButtonActive {
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  color: var(--text);
+}
+
 .tableShell {
   position: relative;
 }
@@ -10,10 +43,19 @@
   margin-bottom: 0.5rem;
 }
 
+.toolbarStart {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
 .searchField {
   display: flex;
   flex: 1;
-  min-width: 0;
+  min-width: 10rem;
   max-width: 22rem;
 }
 

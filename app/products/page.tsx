@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { EmptyState } from "@/components/ui";
 import { formatEuroPrice, priceMargin } from "@/lib/format";
 import { parsePurchasePrice } from "@/lib/order-line-providers";
+import { getOrders } from "@/lib/orders-store";
 import { listDuplicateGroups } from "@/lib/product-duplicates";
 import { getProductProviders } from "@/lib/product-providers-store";
 import { getProducts } from "@/lib/products-store";
@@ -11,10 +12,18 @@ import { ProductsView } from "./ProductsView";
 
 async function ProductsContent() {
   await connection();
-  const [products, productProviders] = await Promise.all([
+  const [products, productProviders, orders] = await Promise.all([
     getProducts(),
     getProductProviders(),
+    getOrders(),
   ]);
+
+  const orderProductIds = new Set<string>();
+  for (const order of orders) {
+    for (const line of order.lines) {
+      if (line.productId) orderProductIds.add(line.productId);
+    }
+  }
 
   const providersByProduct = new Map<
     string,
@@ -68,7 +77,13 @@ async function ProductsContent() {
 
   const duplicateGroups = listDuplicateGroups(products);
 
-  return <ProductsView rows={rows} duplicateGroups={duplicateGroups} />;
+  return (
+    <ProductsView
+      rows={rows}
+      orderProductIds={[...orderProductIds]}
+      duplicateGroups={duplicateGroups}
+    />
+  );
 }
 
 export default function ProductsPage() {

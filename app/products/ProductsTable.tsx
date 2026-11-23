@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import {
   Badge,
@@ -93,7 +94,15 @@ function rowMatches(row: ProductTableRow, query: string): boolean {
   return haystack.includes(q);
 }
 
-export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
+export function ProductsTable({
+  rows,
+  toolbarExtra,
+  emptyMessage = "No products to show.",
+}: {
+  rows: ProductTableRow[];
+  toolbarExtra?: ReactNode;
+  emptyMessage?: string;
+}) {
   const [visible, setVisible] =
     useState<Record<ColumnId, boolean>>(DEFAULT_VISIBLE);
   const [hydrated, setHydrated] = useState(false);
@@ -148,18 +157,21 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
   return (
     <div className={styles.tableShell} ref={rootRef}>
       <div className={styles.tableToolbar}>
-        <label className={styles.searchField} htmlFor={searchId}>
-          <span className={styles.searchLabel}>Search</span>
-          <input
-            id={searchId}
-            type="search"
-            className={styles.searchInput}
-            placeholder="Search products…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            autoComplete="off"
-          />
-        </label>
+        <div className={styles.toolbarStart}>
+          <label className={styles.searchField} htmlFor={searchId}>
+            <span className={styles.searchLabel}>Search</span>
+            <input
+              id={searchId}
+              type="search"
+              className={styles.searchInput}
+              placeholder="Search products…"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              autoComplete="off"
+            />
+          </label>
+          {toolbarExtra}
+        </div>
         <div className={styles.columnsControl}>
           <button
             type="button"
@@ -211,9 +223,7 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
 
       {filteredRows.length === 0 ? (
         <EmptyState>
-          {query.trim()
-            ? "No products match that search."
-            : "No products to show."}
+          {query.trim() ? "No products match that search." : emptyMessage}
         </EmptyState>
       ) : (
         <DataTable>
