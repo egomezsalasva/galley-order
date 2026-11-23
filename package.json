@@ -14,6 +14,8 @@
     "db:generate": "node --env-file=.env node_modules/drizzle-kit/bin.cjs generate",
     "db:push": "node --env-file=.env node_modules/drizzle-kit/bin.cjs push",
     "db:push:testing": "USE_TESTING_DB=1 node --env-file=.env node_modules/drizzle-kit/bin.cjs push",
+    "db:migrate-prices": "node --env-file=.env scripts/migrate-price-history.mjs",
+    "db:migrate-prices:testing": "USE_TESTING_DB=1 node --env-file=.env scripts/migrate-price-history.mjs",
     "db:studio": "node --env-file=.env node_modules/drizzle-kit/bin.cjs studio",
     "db:studio:testing": "USE_TESTING_DB=1 node --env-file=.env node_modules/drizzle-kit/bin.cjs studio"
   },

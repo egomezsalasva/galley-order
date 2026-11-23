@@ -43,11 +43,6 @@ export const productProviders = pgTable(
       .notNull()
       .references(() => providers.id, { onDelete: "cascade" }),
     providerName: text("provider_name"),
-    purchasePrice: text("purchase_price").notNull(),
-    lastUpdatedAt: timestamp("last_updated_at", {
-      withTimezone: true,
-      mode: "string",
-    }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.productId, table.providerId] })],
 );
@@ -62,8 +57,8 @@ export const productProviderPriceHistory = pgTable(
     providerId: text("provider_id")
       .notNull()
       .references(() => providers.id, { onDelete: "cascade" }),
-    price: text("price").notNull(),
-    previousPrice: text("previous_price"),
+    purchasePrice: text("purchase_price").notNull(),
+    sellingPrice: text("selling_price"),
     changedAt: timestamp("changed_at", {
       withTimezone: true,
       mode: "string",

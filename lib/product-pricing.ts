@@ -1,6 +1,15 @@
-import type { ProductProvider, ProductProviderPriceHistory } from "./types";
+import type {
+  ProductProvider,
+  ProductProviderLink,
+  ProductProviderPriceHistory,
+} from "./types";
 
-export function pricesEqual(a: string, b: string): boolean {
+export function pricesEqual(
+  a: string | null | undefined,
+  b: string | null | undefined,
+): boolean {
+  if (a == null && b == null) return true;
+  if (a == null || b == null) return false;
   return normalizePrice(a) === normalizePrice(b);
 }
 
@@ -12,88 +21,117 @@ export function newHistoryId(): string {
   return `pph_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+export function providerKey(productId: string, providerId: string): string {
+  return `${productId}::${providerId}`;
+}
+
+/** Latest history row per product+provider. */
+export function latestHistoryByProvider(
+  history: ProductProviderPriceHistory[],
+): Map<string, ProductProviderPriceHistory> {
+  const latest = new Map<string, ProductProviderPriceHistory>();
+  for (const row of history) {
+    const key = providerKey(row.productId, row.providerId);
+    const current = latest.get(key);
+    if (!current || row.changedAt > current.changedAt) {
+      latest.set(key, row);
+    }
+  }
+  return latest;
+}
+
+export function enrichProvidersWithPrices(
+  links: ProductProviderLink[],
+  history: ProductProviderPriceHistory[],
+): ProductProvider[] {
+  const latest = latestHistoryByProvider(history);
+  const enriched: ProductProvider[] = [];
+  for (const link of links) {
+    const row = latest.get(providerKey(link.productId, link.providerId));
+    if (!row) continue;
+    enriched.push({
+      ...link,
+      purchasePrice: row.purchasePrice,
+      sellingPrice: row.sellingPrice,
+      lastUpdatedAt: row.changedAt,
+    });
+  }
+  return enriched;
+}
+
 type UpsertInput = {
   productId: string;
   providerId: string;
   providerName: string | null;
   purchasePrice: string;
+  sellingPrice?: string | null;
   at?: string;
 };
 
 /**
- * Upserts current product-provider price. Appends history on first sight or price change.
- * Never removes other providers for the same product.
+ * Ensures the product↔provider link exists and appends history when
+ * purchase and/or selling changed vs the latest snapshot.
  */
 export function upsertProductProviderPrice(
-  providers: ProductProvider[],
+  links: ProductProviderLink[],
   history: ProductProviderPriceHistory[],
   input: UpsertInput,
 ): {
-  providers: ProductProvider[];
+  links: ProductProviderLink[];
   history: ProductProviderPriceHistory[];
   changed: boolean;
 } {
   const at = input.at ?? new Date().toISOString();
-  const existingIndex = providers.findIndex(
+  const sellingPrice = input.sellingPrice ?? null;
+  const linkIndex = links.findIndex(
     (row) =>
       row.productId === input.productId && row.providerId === input.providerId,
   );
 
-  if (existingIndex === -1) {
-    const nextProviders = [
-      ...providers,
+  let nextLinks = links;
+  if (linkIndex === -1) {
+    nextLinks = [
+      ...links,
       {
         productId: input.productId,
         providerId: input.providerId,
         providerName: input.providerName,
-        purchasePrice: input.purchasePrice,
-        lastUpdatedAt: at,
       },
     ];
-    const nextHistory = [
-      ...history,
-      {
-        id: newHistoryId(),
-        productId: input.productId,
-        providerId: input.providerId,
-        price: input.purchasePrice,
-        previousPrice: null,
-        changedAt: at,
-      },
-    ];
-    return { providers: nextProviders, history: nextHistory, changed: true };
+  } else if (
+    input.providerName &&
+    input.providerName !== links[linkIndex]!.providerName
+  ) {
+    nextLinks = links.slice();
+    nextLinks[linkIndex] = {
+      ...links[linkIndex]!,
+      providerName: input.providerName,
+    };
   }
 
-  const existing = providers[existingIndex];
-  if (pricesEqual(existing.purchasePrice, input.purchasePrice)) {
-    if (input.providerName && input.providerName !== existing.providerName) {
-      const nextProviders = providers.slice();
-      nextProviders[existingIndex] = {
-        ...existing,
-        providerName: input.providerName,
-      };
-      return { providers: nextProviders, history, changed: false };
-    }
-    return { providers, history, changed: false };
+  const latest = latestHistoryByProvider(history).get(
+    providerKey(input.productId, input.providerId),
+  );
+
+  if (
+    latest &&
+    pricesEqual(latest.purchasePrice, input.purchasePrice) &&
+    pricesEqual(latest.sellingPrice, sellingPrice)
+  ) {
+    return { links: nextLinks, history, changed: false };
   }
 
-  const nextProviders = providers.slice();
-  nextProviders[existingIndex] = {
-    ...existing,
-    providerName: input.providerName ?? existing.providerName,
-    purchasePrice: input.purchasePrice,
-    lastUpdatedAt: at,
-  };
   const nextHistory = [
     ...history,
     {
       id: newHistoryId(),
       productId: input.productId,
       providerId: input.providerId,
-      price: input.purchasePrice,
-      previousPrice: existing.purchasePrice,
+      purchasePrice: input.purchasePrice,
+      sellingPrice,
       changedAt: at,
     },
   ];
-  return { providers: nextProviders, history: nextHistory, changed: true };
+
+  return { links: nextLinks, history: nextHistory, changed: true };
 }

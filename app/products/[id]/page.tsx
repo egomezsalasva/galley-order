@@ -70,6 +70,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
                 providerId={row.providerId}
                 providerName={row.providerName}
                 purchasePrice={row.purchasePrice}
+                sellingPrice={row.sellingPrice}
                 lastUpdatedAt={row.lastUpdatedAt}
                 history={historyByProvider.get(row.providerId) ?? []}
               />

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Mono } from "@/components/ui";
-import { formatEuroPrice } from "@/lib/format";
+import { Badge, Button, Mono } from "@/components/ui";
+import { formatEuroPrice, priceMargin } from "@/lib/format";
 import type { ProductProviderPriceHistory } from "@/lib/types";
 import styles from "../products.module.css";
 
@@ -19,25 +19,36 @@ export function ProviderCard({
   providerName,
   providerId,
   purchasePrice,
+  sellingPrice,
   lastUpdatedAt,
   history,
 }: {
   providerName: string | null;
   providerId: string;
   purchasePrice: string;
+  sellingPrice: string | null;
   lastUpdatedAt: string;
   history: ProductProviderPriceHistory[];
 }) {
-  const [open, setOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [updateOpen, setUpdateOpen] = useState(false);
   const title = providerName?.trim() || providerId;
-  const titleId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const historyTitleId = useId();
+  const updateTitleId = useId();
+  const historyCloseRef = useRef<HTMLButtonElement>(null);
+  const updateCloseRef = useRef<HTMLButtonElement>(null);
+
+  const anyModalOpen = historyOpen || updateOpen;
+  const margin = priceMargin(purchasePrice, sellingPrice);
 
   useEffect(() => {
-    if (!open) return;
-    closeRef.current?.focus();
+    if (!anyModalOpen) return;
+    const closeTarget = updateOpen ? updateCloseRef : historyCloseRef;
+    closeTarget.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      if (updateOpen) setUpdateOpen(false);
+      else setHistoryOpen(false);
     };
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
@@ -46,7 +57,7 @@ export function ProviderCard({
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [open]);
+  }, [anyModalOpen, updateOpen]);
 
   return (
     <>
@@ -56,7 +67,7 @@ export function ProviderCard({
           <button
             type="button"
             className={styles.iconButton}
-            onClick={() => setOpen(true)}
+            onClick={() => setHistoryOpen(true)}
             aria-label={`Price history for ${title}`}
             title="Price history"
           >
@@ -78,47 +89,63 @@ export function ProviderCard({
         </div>
 
         <dl className={styles.providerCardMeta}>
+          <div className={styles.providerCardMetaSecondary}>
+            <dt>Last updated</dt>
+            <dd>{formatWhen(lastUpdatedAt)}</dd>
+          </div>
           <div className={styles.providerCardMetaPrice}>
             <dt>Purchase price</dt>
             <dd>
               <Mono>{formatEuroPrice(purchasePrice)}</Mono>
             </dd>
           </div>
-          <div className={styles.providerCardMetaSecondary}>
-            <dt>Last updated</dt>
-            <dd>{formatWhen(lastUpdatedAt)}</dd>
-          </div>
-          <div className={styles.providerCardMetaSecondary}>
-            <dt>Holded ID</dt>
+          <div className={styles.providerCardMetaPrice}>
+            <dt>Selling price</dt>
             <dd>
-              <Mono>{providerId}</Mono>
+              <Mono>{sellingPrice ? formatEuroPrice(sellingPrice) : "—"}</Mono>
+            </dd>
+          </div>
+          <div className={styles.providerCardMetaMargin}>
+            <dt>Margin</dt>
+            <dd>
+              {margin ? (
+                <Badge tone={margin.tone}>{margin.label}</Badge>
+              ) : (
+                <Badge tone="neutral">—</Badge>
+              )}
             </dd>
           </div>
         </dl>
+
+        <div className={styles.providerCardActions}>
+          <Button type="button" onClick={() => setUpdateOpen(true)}>
+            Update price
+          </Button>
+        </div>
       </article>
 
-      {open ? (
+      {historyOpen ? (
         <div
           className={styles.modalBackdrop}
-          onClick={() => setOpen(false)}
+          onClick={() => setHistoryOpen(false)}
           role="presentation"
         >
           <div
             className={styles.modal}
             role="dialog"
             aria-modal="true"
-            aria-labelledby={titleId}
+            aria-labelledby={historyTitleId}
             onClick={(event) => event.stopPropagation()}
           >
             <div className={styles.modalHeader}>
-              <h2 id={titleId} className={styles.modalTitle}>
+              <h2 id={historyTitleId} className={styles.modalTitle}>
                 Price history · {title}
               </h2>
               <button
-                ref={closeRef}
+                ref={historyCloseRef}
                 type="button"
                 className={styles.modalClose}
-                onClick={() => setOpen(false)}
+                onClick={() => setHistoryOpen(false)}
                 aria-label="Close"
                 title="Close"
               >
@@ -141,16 +168,100 @@ export function ProviderCard({
               <p className={styles.providerHistoryEmpty}>No history yet.</p>
             ) : (
               <ul className={styles.historyList}>
-                {history.map((row) => (
-                  <li key={row.id} className={styles.historyItem}>
-                    <Mono>{formatEuroPrice(row.price)}</Mono>
-                    <span className={styles.historyWhen}>
-                      {formatWhen(row.changedAt)}
-                    </span>
-                  </li>
-                ))}
+                {history.map((row) => {
+                  const rowMargin = priceMargin(
+                    row.purchasePrice,
+                    row.sellingPrice,
+                  );
+                  return (
+                    <li key={row.id} className={styles.historyCard}>
+                      <div className={styles.historyWhen}>
+                        {formatWhen(row.changedAt)}
+                      </div>
+                      <div className={styles.historyPrices}>
+                        <div className={styles.historyPriceCell}>
+                          <span className={styles.historyPriceLabel}>Buy</span>
+                          <Mono>{formatEuroPrice(row.purchasePrice)}</Mono>
+                        </div>
+                        <div className={styles.historyPriceCell}>
+                          <span className={styles.historyPriceLabel}>Sell</span>
+                          <Mono>
+                            {row.sellingPrice
+                              ? formatEuroPrice(row.sellingPrice)
+                              : "—"}
+                          </Mono>
+                        </div>
+                        <div className={styles.historyPriceCell}>
+                          <span className={styles.historyPriceLabel}>
+                            Margin
+                          </span>
+                          {rowMargin ? (
+                            <Badge tone={rowMargin.tone}>
+                              {rowMargin.label}
+                            </Badge>
+                          ) : (
+                            <Badge tone="neutral">—</Badge>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
+          </div>
+        </div>
+      ) : null}
+
+      {updateOpen ? (
+        <div
+          className={styles.modalBackdrop}
+          onClick={() => setUpdateOpen(false)}
+          role="presentation"
+        >
+          <div
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={updateTitleId}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.modalHeader}>
+              <h2 id={updateTitleId} className={styles.modalTitle}>
+                Update price · {title}
+              </h2>
+              <button
+                ref={updateCloseRef}
+                type="button"
+                className={styles.modalClose}
+                onClick={() => setUpdateOpen(false)}
+                aria-label="Close"
+                title="Close"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+
+            <p className={styles.providerHistoryEmpty}>
+              Price editing coming next.
+            </p>
+
+            <div className={styles.modalActions}>
+              <Button type="button" onClick={() => setUpdateOpen(false)}>
+                Close
+              </Button>
+            </div>
           </div>
         </div>
       ) : null}

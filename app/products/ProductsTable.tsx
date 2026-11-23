@@ -25,6 +25,7 @@ export type ProductTableRow = {
   name: string;
   description: string | null;
   purchasePrice: string | null;
+  sellingPrice: string | null;
   holdedId: string | null;
   providers: { providerId: string; label: string }[];
 };
@@ -33,6 +34,7 @@ const COLUMN_DEFS = [
   { id: "name", label: "Name", locked: true },
   { id: "description", label: "Description", locked: false },
   { id: "purchasePrice", label: "Purchase price", locked: false },
+  { id: "sellingPrice", label: "Selling price", locked: false },
   { id: "providers", label: "Providers", locked: false },
   { id: "holdedId", label: "Holded ID", locked: false },
   { id: "actions", label: "Actions", locked: false },
@@ -46,6 +48,7 @@ const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   name: true,
   description: true,
   purchasePrice: true,
+  sellingPrice: true,
   providers: true,
   holdedId: true,
   actions: true,
@@ -78,6 +81,7 @@ function rowMatches(row: ProductTableRow, query: string): boolean {
     row.name,
     row.description ?? "",
     row.purchasePrice ?? "",
+    row.sellingPrice ?? "",
     row.holdedId ?? "",
     ...row.providers.map((p) => p.label),
   ]
@@ -215,6 +219,7 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
               {show("name") ? <th>Name</th> : null}
               {show("description") ? <th>Description</th> : null}
               {show("purchasePrice") ? <th>Purchase price</th> : null}
+              {show("sellingPrice") ? <th>Selling price</th> : null}
               {show("providers") ? <th>Providers</th> : null}
               {show("holdedId") ? <th>Holded ID</th> : null}
               {show("actions") ? (
@@ -248,6 +253,15 @@ export function ProductsTable({ rows }: { rows: ProductTableRow[] }) {
                   <td>
                     {product.purchasePrice ? (
                       <Mono>{product.purchasePrice}</Mono>
+                    ) : (
+                      <Muted>—</Muted>
+                    )}
+                  </td>
+                ) : null}
+                {show("sellingPrice") ? (
+                  <td>
+                    {product.sellingPrice ? (
+                      <Mono>{product.sellingPrice}</Mono>
                     ) : (
                       <Muted>—</Muted>
                     )}

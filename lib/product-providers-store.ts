@@ -1,17 +1,30 @@
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "./db";
 import { productProviders, providers } from "./db/schema";
-import type { ProductProvider } from "./types";
+import { enrichProvidersWithPrices } from "./product-pricing";
+import {
+  getPriceHistoryForProduct,
+  getProductProviderPriceHistory,
+} from "./product-providers-price-history-store";
+import type { ProductProvider, ProductProviderLink } from "./types";
 
 const BATCH = 200;
 
-export async function getProductProviders(): Promise<ProductProvider[]> {
+async function getProductProviderLinks(): Promise<ProductProviderLink[]> {
   const db = getDb();
   return db.select().from(productProviders);
 }
 
+export async function getProductProviders(): Promise<ProductProvider[]> {
+  const [links, history] = await Promise.all([
+    getProductProviderLinks(),
+    getProductProviderPriceHistory(),
+  ]);
+  return enrichProvidersWithPrices(links, history);
+}
+
 export async function saveProductProviders(
-  rows: ProductProvider[],
+  rows: ProductProviderLink[],
 ): Promise<void> {
   const db = getDb();
 
@@ -36,7 +49,11 @@ export async function saveProductProviders(
 
   await db.delete(productProviders);
   for (let i = 0; i < rows.length; i += BATCH) {
-    const batch = rows.slice(i, i + BATCH);
+    const batch = rows.slice(i, i + BATCH).map((row) => ({
+      productId: row.productId,
+      providerId: row.providerId,
+      providerName: row.providerName,
+    }));
     await db.insert(productProviders).values(batch);
   }
 }
@@ -45,9 +62,18 @@ export async function getProductProvidersForProduct(
   productId: string,
 ): Promise<ProductProvider[]> {
   const db = getDb();
-  return db
-    .select()
-    .from(productProviders)
-    .where(eq(productProviders.productId, productId))
-    .orderBy(asc(productProviders.providerName));
+  const [links, history] = await Promise.all([
+    db
+      .select()
+      .from(productProviders)
+      .where(eq(productProviders.productId, productId))
+      .orderBy(asc(productProviders.providerName)),
+    getPriceHistoryForProduct(productId),
+  ]);
+  return enrichProvidersWithPrices(links, history).sort((a, b) =>
+    (a.providerName ?? a.providerId).localeCompare(
+      b.providerName ?? b.providerId,
+      "es",
+    ),
+  );
 }

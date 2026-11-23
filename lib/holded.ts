@@ -223,6 +223,7 @@ export function holdedProductSupplier(
   providerId: string;
   providerName: string | null;
   purchasePrice: string;
+  sellingPrice: string | null;
 } | null {
   const providerId = asNullableString(product.supplier_id);
   const purchasePrice = asNullableString(product.purchase_price);
@@ -231,6 +232,7 @@ export function holdedProductSupplier(
     providerId,
     providerName: supplierNamesById?.get(providerId) ?? null,
     purchasePrice,
+    sellingPrice: asNullableString(product.price),
   };
 }
 

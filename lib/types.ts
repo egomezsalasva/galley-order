@@ -23,22 +23,27 @@ export type Product = {
   holdedId: string | null;
 };
 
-/** Current purchase price for a product at a given provider. */
-export type ProductProvider = {
+/** Product↔provider link (prices live in history). */
+export type ProductProviderLink = {
   productId: string;
   providerId: string;
   providerName: string | null;
+};
+
+/** Link plus current prices derived from latest history row. */
+export type ProductProvider = ProductProviderLink & {
   purchasePrice: string;
+  sellingPrice: string | null;
   lastUpdatedAt: string;
 };
 
-/** Append-only price change for a product+provider. */
+/** Append-only price snapshot for a product+provider. */
 export type ProductProviderPriceHistory = {
   id: string;
   productId: string;
   providerId: string;
-  price: string;
-  previousPrice: string | null;
+  purchasePrice: string;
+  sellingPrice: string | null;
   changedAt: string;
 };
 

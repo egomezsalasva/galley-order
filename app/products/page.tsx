@@ -18,7 +18,10 @@ async function ProductsContent() {
     string,
     { providerId: string; label: string }[]
   >();
-  const cheapestPriceByProduct = new Map<string, string>();
+  const cheapestByProduct = new Map<
+    string,
+    { purchasePrice: string; sellingPrice: string | null }
+  >();
   for (const row of productProviders) {
     const list = providersByProduct.get(row.productId) ?? [];
     list.push({
@@ -26,12 +29,16 @@ async function ProductsContent() {
       label: row.providerName?.trim() || row.providerId,
     });
     providersByProduct.set(row.productId, list);
-    const current = cheapestPriceByProduct.get(row.productId);
+    const current = cheapestByProduct.get(row.productId);
     if (
       !current ||
-      parsePurchasePrice(row.purchasePrice) < parsePurchasePrice(current)
+      parsePurchasePrice(row.purchasePrice) <
+        parsePurchasePrice(current.purchasePrice)
     ) {
-      cheapestPriceByProduct.set(row.productId, row.purchasePrice);
+      cheapestByProduct.set(row.productId, {
+        purchasePrice: row.purchasePrice,
+        sellingPrice: row.sellingPrice,
+      });
     }
   }
   for (const [, list] of providersByProduct) {
@@ -39,12 +46,15 @@ async function ProductsContent() {
   }
 
   const rows: ProductTableRow[] = products.map((product) => {
-    const purchase = cheapestPriceByProduct.get(product.id);
+    const prices = cheapestByProduct.get(product.id);
     return {
       id: product.id,
       name: product.name,
       description: product.description,
-      purchasePrice: purchase ? formatEuroPrice(purchase) : null,
+      purchasePrice: prices ? formatEuroPrice(prices.purchasePrice) : null,
+      sellingPrice: prices?.sellingPrice
+        ? formatEuroPrice(prices.sellingPrice)
+        : null,
       holdedId: product.holdedId,
       providers: providersByProduct.get(product.id) ?? [],
     };

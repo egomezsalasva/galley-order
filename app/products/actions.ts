@@ -18,6 +18,7 @@ import {
   saveProductProviders,
 } from "@/lib/product-providers-store";
 import { removeProductById, saveProducts } from "@/lib/products-store";
+import type { ProductProviderLink } from "@/lib/types";
 
 export async function dumpProductsFromHolded(): Promise<void> {
   const [holdedProducts, contacts] = await Promise.all([
@@ -27,30 +28,38 @@ export async function dumpProductsFromHolded(): Promise<void> {
   const supplierNames = contactNamesById(contacts);
   const catalog = holdedProductsToProducts(holdedProducts);
 
-  let providers = await getProductProviders();
+  const existing = await getProductProviders();
+  let links: ProductProviderLink[] = existing.map(
+    ({ productId, providerId, providerName }) => ({
+      productId,
+      providerId,
+      providerName,
+    }),
+  );
   let history = await getProductProviderPriceHistory();
   let priceChanges = 0;
 
   for (const holded of holdedProducts) {
     const supplier = holdedProductSupplier(holded, supplierNames);
     if (!supplier) continue;
-    const result = upsertProductProviderPrice(providers, history, {
+    const result = upsertProductProviderPrice(links, history, {
       productId: holded.id,
       providerId: supplier.providerId,
       providerName: supplier.providerName,
       purchasePrice: supplier.purchasePrice,
+      sellingPrice: supplier.sellingPrice,
     });
-    providers = result.providers;
+    links = result.links;
     history = result.history;
     if (result.changed) priceChanges += 1;
   }
 
   await saveProducts(catalog);
-  await saveProductProviders(providers);
+  await saveProductProviders(links);
   await saveProductProviderPriceHistory(history);
 
   console.log(
-    `[holded] dumped ${catalog.length} products; ${providers.length} product-providers; ${priceChanges} price upserts/changes`,
+    `[holded] dumped ${catalog.length} products; ${links.length} product-providers; ${priceChanges} price upserts/changes`,
   );
   revalidatePath("/products");
   revalidatePath("/");
