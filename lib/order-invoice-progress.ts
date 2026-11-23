@@ -18,10 +18,12 @@ export function uniqueProviderCount(lines: IncomingOrderLine[]): number {
 /** Provider invoices needed + at least 1 client invoice. */
 export function orderInvoiceProgress(
   lines: IncomingOrderLine[],
-  invoices: Pick<OrderInvoice, "kind">[] | {
-    provider: number;
-    client: number;
-  },
+  invoices:
+    | Pick<OrderInvoice, "kind">[]
+    | {
+        provider: number;
+        client: number;
+      },
 ): OrderInvoiceProgress {
   const providerNeeded = uniqueProviderCount(lines);
   const clientNeeded = 1;
@@ -35,8 +37,7 @@ export function orderInvoiceProgress(
     : invoices.client;
 
   const have =
-    Math.min(providerHave, providerNeeded) +
-    Math.min(clientHave, clientNeeded);
+    Math.min(providerHave, providerNeeded) + Math.min(clientHave, clientNeeded);
 
   return {
     have,
