@@ -340,6 +340,138 @@
   margin-top: 1.25rem;
 }
 
+.priceModeField {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.priceModeRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.priceModeRow .priceFieldInput {
+  min-height: 2.55rem;
+}
+
+.priceModeToggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: stretch;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 70%, #fff);
+  gap: 0.15rem;
+}
+
+.priceModeButton {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0 0.95rem;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.priceModeButton:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.priceModeButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.priceModeButton:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.priceModeButtonActive {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(14, 28, 44, 0.08);
+}
+
+.priceForm {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.priceField {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.priceFieldLabelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.priceFieldLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.priceFieldHint {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.priceFieldInput {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+}
+
+.priceFieldInput:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 1px;
+}
+
+.priceFormPreview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+  padding-top: 0.25rem;
+}
+
+.priceFormPreviewValue {
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceFormError {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
 .modalBackdrop {
   position: fixed;
   inset: 0;

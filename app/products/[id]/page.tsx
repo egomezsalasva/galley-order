@@ -67,6 +67,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
             {providers.map((row) => (
               <ProviderCard
                 key={`${row.productId}-${row.providerId}`}
+                productId={row.productId}
                 providerId={row.providerId}
                 providerName={row.providerName}
                 purchasePrice={row.purchasePrice}

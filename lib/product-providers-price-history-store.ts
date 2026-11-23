@@ -24,6 +24,13 @@ export async function saveProductProviderPriceHistory(
   }
 }
 
+export async function appendProductProviderPriceHistory(
+  row: ProductProviderPriceHistory,
+): Promise<void> {
+  const db = getDb();
+  await db.insert(productProviderPriceHistory).values(row);
+}
+
 export async function getPriceHistoryForProduct(
   productId: string,
 ): Promise<ProductProviderPriceHistory[]> {
@@ -33,13 +40,4 @@ export async function getPriceHistoryForProduct(
     .from(productProviderPriceHistory)
     .where(eq(productProviderPriceHistory.productId, productId))
     .orderBy(desc(productProviderPriceHistory.changedAt));
-}
-
-export async function removePriceHistoryForProduct(
-  productId: string,
-): Promise<void> {
-  const db = getDb();
-  await db
-    .delete(productProviderPriceHistory)
-    .where(eq(productProviderPriceHistory.productId, productId));
 }

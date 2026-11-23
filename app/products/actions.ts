@@ -8,13 +8,17 @@ import {
   listContacts,
   listProducts,
 } from "@/lib/holded";
+import { formatStoredAmount, parseAmount } from "@/lib/price-calc";
 import { upsertProductProviderPrice } from "@/lib/product-pricing";
 import {
+  appendProductProviderPriceHistory,
+  getPriceHistoryForProduct,
   getProductProviderPriceHistory,
   saveProductProviderPriceHistory,
 } from "@/lib/product-providers-price-history-store";
 import {
   getProductProviders,
+  getProductProvidersForProduct,
   saveProductProviders,
 } from "@/lib/product-providers-store";
 import { removeProductById, saveProducts } from "@/lib/products-store";
@@ -70,4 +74,63 @@ export async function removeProduct(id: string): Promise<void> {
   await removeProductById(id);
   revalidatePath("/products");
   revalidatePath("/");
+}
+
+export async function updateProductProviderPrice(
+  formData: FormData,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const productId = String(formData.get("productId") ?? "").trim();
+  const providerId = String(formData.get("providerId") ?? "").trim();
+  const purchaseRaw = String(formData.get("purchasePrice") ?? "").trim();
+  const sellingRaw = String(formData.get("sellingPrice") ?? "").trim();
+
+  if (!productId) return { ok: false, error: "Product is required" };
+  if (!providerId) return { ok: false, error: "Provider is required" };
+
+  const purchaseAmount = parseAmount(purchaseRaw);
+  const sellingAmount = parseAmount(sellingRaw);
+  if (purchaseAmount == null || purchaseAmount < 0) {
+    return { ok: false, error: "Enter a valid purchase price" };
+  }
+  if (sellingAmount == null || sellingAmount < 0) {
+    return { ok: false, error: "Enter a valid selling price" };
+  }
+
+  const [providers, history] = await Promise.all([
+    getProductProvidersForProduct(productId),
+    getPriceHistoryForProduct(productId),
+  ]);
+  const current = providers.find((row) => row.providerId === providerId);
+  if (!current) {
+    return { ok: false, error: "Provider is not linked to this product" };
+  }
+
+  const purchasePrice = formatStoredAmount(purchaseAmount);
+  const sellingPrice = formatStoredAmount(sellingAmount);
+
+  const links: ProductProviderLink[] = providers.map(
+    ({ productId: pid, providerId: prid, providerName }) => ({
+      productId: pid,
+      providerId: prid,
+      providerName,
+    }),
+  );
+
+  const result = upsertProductProviderPrice(links, history, {
+    productId,
+    providerId,
+    providerName: current.providerName,
+    purchasePrice,
+    sellingPrice,
+  });
+
+  if (result.changed) {
+    const added = result.history[result.history.length - 1];
+    if (added) await appendProductProviderPriceHistory(added);
+  }
+
+  revalidatePath(`/products/${productId}`);
+  revalidatePath("/products");
+  revalidatePath("/");
+  return { ok: true };
 }

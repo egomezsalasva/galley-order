@@ -1,3 +1,4 @@
+import { parseAmount } from "./price-calc";
 import type {
   ProductProvider,
   ProductProviderLink,
@@ -10,11 +11,15 @@ export function pricesEqual(
 ): boolean {
   if (a == null && b == null) return true;
   if (a == null || b == null) return false;
-  return normalizePrice(a) === normalizePrice(b);
-}
-
-function normalizePrice(value: string): string {
-  return value.trim().replace(/\s/g, "").replace(",", ".");
+  const left = parseAmount(a);
+  const right = parseAmount(b);
+  if (left == null || right == null) {
+    return (
+      a.trim().replace(/\s/g, "").replace(",", ".") ===
+      b.trim().replace(/\s/g, "").replace(",", ".")
+    );
+  }
+  return left === right;
 }
 
 export function newHistoryId(): string {

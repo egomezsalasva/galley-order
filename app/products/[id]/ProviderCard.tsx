@@ -5,6 +5,7 @@ import { Badge, Button, Mono } from "@/components/ui";
 import { formatEuroPrice, priceMargin } from "@/lib/format";
 import type { ProductProviderPriceHistory } from "@/lib/types";
 import styles from "../products.module.css";
+import { UpdatePriceModal } from "./UpdatePriceModal";
 
 function formatWhen(iso: string): string {
   const date = new Date(iso);
@@ -16,6 +17,7 @@ function formatWhen(iso: string): string {
 }
 
 export function ProviderCard({
+  productId,
   providerName,
   providerId,
   purchasePrice,
@@ -23,6 +25,7 @@ export function ProviderCard({
   lastUpdatedAt,
   history,
 }: {
+  productId: string;
   providerName: string | null;
   providerId: string;
   purchasePrice: string;
@@ -34,21 +37,14 @@ export function ProviderCard({
   const [updateOpen, setUpdateOpen] = useState(false);
   const title = providerName?.trim() || providerId;
   const historyTitleId = useId();
-  const updateTitleId = useId();
   const historyCloseRef = useRef<HTMLButtonElement>(null);
-  const updateCloseRef = useRef<HTMLButtonElement>(null);
-
-  const anyModalOpen = historyOpen || updateOpen;
   const margin = priceMargin(purchasePrice, sellingPrice);
 
   useEffect(() => {
-    if (!anyModalOpen) return;
-    const closeTarget = updateOpen ? updateCloseRef : historyCloseRef;
-    closeTarget.current?.focus();
+    if (!historyOpen) return;
+    historyCloseRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (updateOpen) setUpdateOpen(false);
-      else setHistoryOpen(false);
+      if (event.key === "Escape") setHistoryOpen(false);
     };
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
@@ -57,7 +53,7 @@ export function ProviderCard({
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [anyModalOpen, updateOpen]);
+  }, [historyOpen]);
 
   return (
     <>
@@ -213,58 +209,14 @@ export function ProviderCard({
         </div>
       ) : null}
 
-      {updateOpen ? (
-        <div
-          className={styles.modalBackdrop}
-          onClick={() => setUpdateOpen(false)}
-          role="presentation"
-        >
-          <div
-            className={styles.modal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={updateTitleId}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className={styles.modalHeader}>
-              <h2 id={updateTitleId} className={styles.modalTitle}>
-                Update price · {title}
-              </h2>
-              <button
-                ref={updateCloseRef}
-                type="button"
-                className={styles.modalClose}
-                onClick={() => setUpdateOpen(false)}
-                aria-label="Close"
-                title="Close"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-
-            <p className={styles.providerHistoryEmpty}>
-              Price editing coming next.
-            </p>
-
-            <div className={styles.modalActions}>
-              <Button type="button" onClick={() => setUpdateOpen(false)}>
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <UpdatePriceModal
+        open={updateOpen}
+        onClose={() => setUpdateOpen(false)}
+        productId={productId}
+        providerId={providerId}
+        providerTitle={title}
+        purchasePrice={purchasePrice}
+      />
     </>
   );
 }

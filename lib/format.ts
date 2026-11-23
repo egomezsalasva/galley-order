@@ -1,7 +1,4 @@
-function parseAmount(value: string): number | null {
-  const amount = Number(value.trim().replace(/\s/g, "").replace(",", "."));
-  return Number.isFinite(amount) ? amount : null;
-}
+import { parseAmount } from "./price-calc";
 
 /** Formats Holded-style price strings (e.g. "24,52" / "24.52") as EUR. */
 export function formatEuroPrice(value: string): string {
