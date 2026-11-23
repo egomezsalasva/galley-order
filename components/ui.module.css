@@ -83,7 +83,7 @@
 
 .cardGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 1rem;
   margin-bottom: 1.75rem;
 }
@@ -93,6 +93,18 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.1rem 1.2rem;
+}
+
+.statLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.statLink:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
 }
 
 .statLabel {
@@ -107,6 +119,25 @@
   font-size: 1.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.statOk {
+  color: var(--ok);
+}
+
+.statWarn {
+  color: var(--warning);
+}
+
+.statDanger {
+  color: var(--danger);
+}
+
+.statHint {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
 }
 
 .sectionTitle {

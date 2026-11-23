@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./ui.module.css";
 
 export function PageHeader({
@@ -111,16 +112,42 @@ export function EditIconButton({
 export function StatCard({
   label,
   value,
+  href,
+  tone = "neutral",
+  hint,
 }: {
   label: string;
   value: string | number;
+  href?: string;
+  tone?: "ok" | "warn" | "danger" | "neutral";
+  hint?: string;
 }) {
-  return (
-    <div className={styles.stat}>
+  const toneClass =
+    tone === "ok"
+      ? styles.statOk
+      : tone === "warn"
+        ? styles.statWarn
+        : tone === "danger"
+          ? styles.statDanger
+          : "";
+
+  const body = (
+    <>
       <div className={styles.statLabel}>{label}</div>
-      <div className={styles.statValue}>{value}</div>
-    </div>
+      <div className={`${styles.statValue} ${toneClass}`}>{value}</div>
+      {hint ? <div className={styles.statHint}>{hint}</div> : null}
+    </>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className={`${styles.stat} ${styles.statLink}`}>
+        {body}
+      </Link>
+    );
+  }
+
+  return <div className={styles.stat}>{body}</div>;
 }
 
 export function StatGrid({ children }: { children: React.ReactNode }) {
