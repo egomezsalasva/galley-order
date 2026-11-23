@@ -3,7 +3,11 @@
 import { useRef, useState, useTransition } from "react";
 import { Button, SectionTitle } from "@/components/ui";
 import type { OrderInvoice, OrderInvoiceKind } from "@/lib/types";
-import { deleteOrderInvoice, uploadOrderInvoice } from "../invoice-actions";
+import {
+  deleteOrderInvoice,
+  markOrderInvoicePaid,
+  uploadOrderInvoice,
+} from "../invoice-actions";
 import styles from "../orders.module.css";
 
 const KINDS: {
@@ -60,6 +64,18 @@ function InvoiceDropzone({
     formData.set("invoiceId", invoiceId);
     startTransition(async () => {
       const result = await deleteOrderInvoice(formData);
+      if (!result.ok) setError(result.error);
+    });
+  }
+
+  function onTogglePaid(invoice: OrderInvoice) {
+    setError(null);
+    const formData = new FormData();
+    formData.set("orderId", orderId);
+    formData.set("invoiceId", invoice.id);
+    formData.set("paid", invoice.paidAt ? "0" : "1");
+    startTransition(async () => {
+      const result = await markOrderInvoicePaid(formData);
       if (!result.ok) setError(result.error);
     });
   }
@@ -142,28 +158,61 @@ function InvoiceDropzone({
                   {formatSize(invoice.sizeBytes)}
                 </span>
               </a>
-              <button
-                type="button"
-                className={styles.invoiceDelete}
-                disabled={pending}
-                aria-label={`Delete ${invoice.originalName}`}
-                title="Delete"
-                onClick={() => onDelete(invoice.id)}
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
+              <div className={styles.invoiceActions}>
+                {kind === "client" ? (
+                  <button
+                    type="button"
+                    className={`${styles.invoicePaidButton}${
+                      invoice.paidAt ? ` ${styles.invoicePaidButtonDone}` : ""
+                    }`}
+                    disabled={pending}
+                    onClick={() => onTogglePaid(invoice)}
+                  >
+                    {invoice.paidAt ? (
+                      <>
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 13l4 4L19 7" />
+                        </svg>
+                        Paid
+                      </>
+                    ) : (
+                      "Waiting for payment"
+                    )}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className={styles.invoiceDelete}
+                  disabled={pending}
+                  aria-label={`Delete ${invoice.originalName}`}
+                  title="Delete"
+                  onClick={() => onDelete(invoice.id)}
                 >
-                  <path d="M3 6h18" />
-                  <path d="M8 6V4h8v2" />
-                  <path d="M19 6l-1 14H6L5 6" />
-                </svg>
-              </button>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="M19 6l-1 14H6L5 6" />
+                  </svg>
+                </button>
+              </div>
             </li>
           ))}
         </ul>

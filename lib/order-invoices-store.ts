@@ -69,6 +69,7 @@ export async function getAllInvoicesWithContext(): Promise<
       mimeType: orderInvoices.mimeType,
       sizeBytes: orderInvoices.sizeBytes,
       uploadedAt: orderInvoices.uploadedAt,
+      paidAt: orderInvoices.paidAt,
       clientId: orders.clientId,
       clientName: clients.name,
     })
@@ -106,6 +107,19 @@ export async function addOrderInvoice(
 export async function removeOrderInvoice(id: string): Promise<void> {
   const db = getDb();
   await db.delete(orderInvoices).where(eq(orderInvoices.id, id));
+}
+
+export async function setOrderInvoicePaid(
+  id: string,
+  paid: boolean,
+): Promise<OrderInvoice | undefined> {
+  const db = getDb();
+  const updated = await db
+    .update(orderInvoices)
+    .set({ paidAt: paid ? new Date().toISOString() : null })
+    .where(eq(orderInvoices.id, id))
+    .returning();
+  return updated[0];
 }
 
 export function isOrderInvoiceKind(value: string): value is OrderInvoiceKind {

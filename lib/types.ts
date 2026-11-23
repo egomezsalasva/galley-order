@@ -92,4 +92,6 @@ export type OrderInvoice = {
   mimeType: string;
   sizeBytes: number;
   uploadedAt: string;
+  /** ISO timestamp when marked paid (client invoices). */
+  paidAt: string | null;
 };

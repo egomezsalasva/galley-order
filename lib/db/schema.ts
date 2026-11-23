@@ -100,4 +100,8 @@ export const orderInvoices = pgTable("order_invoices", {
     withTimezone: true,
     mode: "string",
   }).notNull(),
+  paidAt: timestamp("paid_at", {
+    withTimezone: true,
+    mode: "string",
+  }),
 });

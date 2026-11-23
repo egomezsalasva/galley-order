@@ -182,6 +182,11 @@
   color: var(--text-muted);
 }
 
+.badgeAccent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .empty {
   padding: 2rem 1rem;
   text-align: center;

@@ -93,10 +93,14 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const providerInvoiceCount = invoices.filter(
     (invoice) => invoice.kind === "provider",
   ).length;
-  const clientInvoiceCount = invoices.filter(
+  const clientInvoices = invoices.filter(
     (invoice) => invoice.kind === "client",
-  ).length;
+  );
+  const clientInvoiceCount = clientInvoices.length;
   const clientInvoiceNeeded = 1;
+  const clientInvoicePaid =
+    clientInvoices.length > 0 &&
+    clientInvoices.every((invoice) => invoice.paidAt);
 
   return (
     <>
@@ -145,6 +149,9 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
             tone={clientInvoiceCount >= clientInvoiceNeeded ? "ok" : "warn"}
           >
             {clientInvoiceCount}/{clientInvoiceNeeded} client
+          </Badge>{" "}
+          <Badge tone={clientInvoicePaid ? "ok" : "warn"}>
+            {clientInvoicePaid ? "Paid" : "Waiting for payment"}
           </Badge>
         </dd>
       </dl>

@@ -16,9 +16,9 @@ type ViewMode = "month" | "client";
 
 function kindTone(
   kind: OrderInvoiceKind,
-): "ok" | "warn" | "danger" | "neutral" {
+): "ok" | "warn" | "danger" | "neutral" | "accent" {
   if (kind === "provider") return "ok";
-  if (kind === "client") return "warn";
+  if (kind === "client") return "accent";
   return "neutral";
 }
 
@@ -63,13 +63,56 @@ function FolderIcon() {
   );
 }
 
-function InvoiceList({
-  invoices,
-  showClient,
+function BackChevron() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M10 3.5 5.5 8 10 12.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function FolderGrid({
+  groups,
+  onOpen,
 }: {
-  invoices: OrderInvoiceWithContext[];
-  showClient: boolean;
+  groups: InvoiceGroup[];
+  onOpen: (key: string) => void;
 }) {
+  return (
+    <div className={styles.folderGrid}>
+      {groups.map((group) => (
+        <button
+          key={group.key}
+          type="button"
+          className={styles.folderCard}
+          onClick={() => onOpen(group.key)}
+        >
+          <FolderIcon />
+          <span className={styles.folderName}>{group.label}</span>
+          <span className={styles.folderCount}>
+            {group.invoices.length === 1
+              ? "1 invoice"
+              : `${group.invoices.length} invoices`}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function InvoiceList({ invoices }: { invoices: OrderInvoiceWithContext[] }) {
   return (
     <ul className={styles.invoiceList}>
       {invoices.map((invoice) => (
@@ -85,7 +128,6 @@ function InvoiceList({
               {invoice.originalName}
             </a>
             <div className={styles.invoiceMeta}>
-              {showClient ? <span>{invoice.clientName}</span> : null}
               <Link
                 href={`/orders/${invoice.orderId}`}
                 className={styles.orderLink}
@@ -95,6 +137,11 @@ function InvoiceList({
             </div>
           </div>
           <div className={styles.invoiceSide}>
+            {invoice.kind === "client" ? (
+              <Badge tone={invoice.paidAt ? "ok" : "warn"}>
+                {invoice.paidAt ? "Paid" : "Waiting for payment"}
+              </Badge>
+            ) : null}
             <span>{formatWhen(invoice.uploadedAt)}</span>
             <span>{formatSize(invoice.sizeBytes)}</span>
           </div>
@@ -110,9 +157,10 @@ export function InvoicesView({
   invoices: OrderInvoiceWithContext[];
 }) {
   const [view, setView] = useState<ViewMode>("month");
-  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [rootKey, setRootKey] = useState<string | null>(null);
+  const [nestedKey, setNestedKey] = useState<string | null>(null);
 
-  const groups = useMemo(
+  const rootGroups = useMemo(
     () =>
       view === "month"
         ? groupInvoicesByMonth(invoices)
@@ -120,13 +168,33 @@ export function InvoicesView({
     [invoices, view],
   );
 
-  const openGroup: InvoiceGroup | undefined = openKey
-    ? groups.find((g) => g.key === openKey)
+  const rootGroup = rootKey
+    ? rootGroups.find((group) => group.key === rootKey)
+    : undefined;
+
+  const nestedGroups = useMemo(() => {
+    if (!rootGroup) return [];
+    return view === "month"
+      ? groupInvoicesByClient(rootGroup.invoices)
+      : groupInvoicesByMonth(rootGroup.invoices);
+  }, [rootGroup, view]);
+
+  const nestedGroup = nestedKey
+    ? nestedGroups.find((group) => group.key === nestedKey)
     : undefined;
 
   function setViewMode(next: ViewMode) {
     setView(next);
-    setOpenKey(null);
+    setRootKey(null);
+    setNestedKey(null);
+  }
+
+  function goBack() {
+    if (nestedKey) {
+      setNestedKey(null);
+      return;
+    }
+    setRootKey(null);
   }
 
   if (invoices.length === 0) {
@@ -136,6 +204,18 @@ export function InvoicesView({
       </EmptyState>
     );
   }
+
+  const backLabel = nestedKey
+    ? view === "month"
+      ? (rootGroup?.label ?? "Month")
+      : (rootGroup?.label ?? "Client")
+    : view === "month"
+      ? "All months"
+      : "All clients";
+
+  const headingLabel = nestedGroup?.label ?? rootGroup?.label;
+  const headingCount =
+    nestedGroup?.invoices.length ?? rootGroup?.invoices.length;
 
   return (
     <>
@@ -168,59 +248,31 @@ export function InvoicesView({
         </div>
       </div>
 
-      {openGroup ? (
+      {rootGroup ? (
         <div className={styles.folderOpen}>
-          <button
-            type="button"
-            className={styles.backLink}
-            onClick={() => setOpenKey(null)}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M10 3.5 5.5 8 10 12.5"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            All {view === "month" ? "months" : "clients"}
+          <button type="button" className={styles.backLink} onClick={goBack}>
+            <BackChevron />
+            {backLabel}
           </button>
           <h2 className={styles.folderHeading}>
             <FolderIcon />
-            <span className={styles.folderHeadingLabel}>{openGroup.label}</span>
-            <Badge tone="neutral">{openGroup.invoices.length}</Badge>
+            <span className={styles.folderHeadingLabel}>{headingLabel}</span>
+            {headingCount != null ? (
+              <Badge tone="neutral">{headingCount}</Badge>
+            ) : null}
           </h2>
-          <InvoiceList
-            invoices={openGroup.invoices}
-            showClient={view === "month"}
-          />
+
+          {nestedGroup ? (
+            <InvoiceList invoices={nestedGroup.invoices} />
+          ) : (
+            <FolderGrid
+              groups={nestedGroups}
+              onOpen={(key) => setNestedKey(key)}
+            />
+          )}
         </div>
       ) : (
-        <div className={styles.folderGrid}>
-          {groups.map((group) => (
-            <button
-              key={group.key}
-              type="button"
-              className={styles.folderCard}
-              onClick={() => setOpenKey(group.key)}
-            >
-              <FolderIcon />
-              <span className={styles.folderName}>{group.label}</span>
-              <span className={styles.folderCount}>
-                {group.invoices.length === 1
-                  ? "1 invoice"
-                  : `${group.invoices.length} invoices`}
-              </span>
-            </button>
-          ))}
-        </div>
+        <FolderGrid groups={rootGroups} onOpen={(key) => setRootKey(key)} />
       )}
     </>
   );

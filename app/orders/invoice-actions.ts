@@ -12,6 +12,7 @@ import {
   isOrderInvoiceKind,
   newOrderInvoiceId,
   removeOrderInvoice,
+  setOrderInvoicePaid,
 } from "@/lib/order-invoices-store";
 import { getOrderById } from "@/lib/orders-store";
 
@@ -52,6 +53,7 @@ export async function uploadOrderInvoice(
       mimeType: saved.mimeType,
       sizeBytes: saved.sizeBytes,
       uploadedAt: new Date().toISOString(),
+      paidAt: null,
     });
   } catch (error) {
     const message =
@@ -60,6 +62,7 @@ export async function uploadOrderInvoice(
   }
 
   revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/invoices");
   return { ok: true };
 }
 
@@ -81,5 +84,32 @@ export async function deleteOrderInvoice(
   await deleteInvoicePdf(invoice.storedPath);
   await removeOrderInvoice(invoice.id);
   revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/invoices");
+  return { ok: true };
+}
+
+export async function markOrderInvoicePaid(
+  formData: FormData,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const invoiceId = String(formData.get("invoiceId") ?? "").trim();
+  const paidRaw = String(formData.get("paid") ?? "").trim();
+  const paid = paidRaw === "1" || paidRaw === "true";
+
+  if (!orderId || !invoiceId) {
+    return { ok: false, error: "Missing invoice" };
+  }
+
+  const invoice = await getInvoiceById(invoiceId);
+  if (!invoice || invoice.orderId !== orderId) {
+    return { ok: false, error: "Invoice not found" };
+  }
+  if (invoice.kind !== "client") {
+    return { ok: false, error: "Only client invoices can be marked paid" };
+  }
+
+  await setOrderInvoicePaid(invoice.id, paid);
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/invoices");
   return { ok: true };
 }

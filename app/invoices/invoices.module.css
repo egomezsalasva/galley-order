@@ -210,7 +210,8 @@
 .invoiceSide {
   display: grid;
   justify-items: end;
-  gap: 0.15rem;
+  align-content: center;
+  gap: 0.35rem;
   font-size: 0.8rem;
   color: var(--text-muted);
   white-space: nowrap;

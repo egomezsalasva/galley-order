@@ -144,7 +144,7 @@ export function Badge({
   tone = "neutral",
 }: {
   children: React.ReactNode;
-  tone?: "ok" | "warn" | "danger" | "neutral";
+  tone?: "ok" | "warn" | "danger" | "neutral" | "accent";
 }) {
   const toneClass =
     tone === "ok"
@@ -153,7 +153,9 @@ export function Badge({
         ? styles.badgeWarn
         : tone === "danger"
           ? styles.badgeDanger
-          : styles.badgeNeutral;
+          : tone === "accent"
+            ? styles.badgeAccent
+            : styles.badgeNeutral;
 
   return <span className={`${styles.badge} ${toneClass}`}>{children}</span>;
 }
