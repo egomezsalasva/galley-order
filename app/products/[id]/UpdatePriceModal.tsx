@@ -35,6 +35,9 @@ export function UpdatePriceModal({
   providerId,
   providerTitle,
   purchasePrice,
+  title,
+  orderId,
+  lineIndex,
 }: {
   open: boolean;
   onClose: () => void;
@@ -42,6 +45,11 @@ export function UpdatePriceModal({
   providerId: string;
   providerTitle: string;
   purchasePrice: string;
+  /** Defaults to "Update price · {provider}". */
+  title?: string;
+  /** When set with lineIndex, also snapshots purchase on that order line. */
+  orderId?: string;
+  lineIndex?: number;
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -157,6 +165,10 @@ export function UpdatePriceModal({
     formData.set("providerId", providerId);
     formData.set("purchasePrice", draft.purchase);
     formData.set("sellingPrice", draft.selling);
+    if (orderId != null && lineIndex != null) {
+      formData.set("orderId", orderId);
+      formData.set("lineIndex", String(lineIndex));
+    }
     startTransition(async () => {
       const result = await updateProductProviderPrice(formData);
       if (!result.ok) {
@@ -178,7 +190,7 @@ export function UpdatePriceModal({
       >
         <div className={styles.modalHeader}>
           <h2 id={titleId} className={styles.modalTitle}>
-            Update price · {providerTitle}
+            {title ?? `Update price · ${providerTitle}`}
           </h2>
           <button
             ref={closeRef}

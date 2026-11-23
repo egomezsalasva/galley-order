@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Mono } from "@/components/ui";
 import { formatEuroPrice } from "@/lib/format";
 import { sortProvidersByPrice } from "@/lib/order-line-providers";
 import type { IncomingOrderLine, ProductProvider } from "@/lib/types";
+import { UpdatePriceModal } from "@/app/products/[id]/UpdatePriceModal";
 import { setOrderLineProvider } from "../actions";
 import styles from "../orders.module.css";
 import { ClientMessageLine } from "./ClientMessageLine";
@@ -49,6 +51,8 @@ export function MatchedLineRow({
   providers: ProductProvider[];
 }) {
   const sorted = sortProvidersByPrice(providers);
+  const selected = sorted.find((p) => p.providerId === line.providerId);
+  const [recordOpen, setRecordOpen] = useState(false);
 
   return (
     <li className={styles.lineItem}>
@@ -61,18 +65,51 @@ export function MatchedLineRow({
         <ClientMessageLine text={line.raw} />
       </div>
 
+      {selected && line.productId ? (
+        <div className={styles.recordPriceCell}>
+          <button
+            type="button"
+            className={styles.recordPriceButton}
+            onClick={() => setRecordOpen(true)}
+          >
+            Record purchase
+          </button>
+          <UpdatePriceModal
+            open={recordOpen}
+            onClose={() => setRecordOpen(false)}
+            productId={line.productId}
+            providerId={selected.providerId}
+            providerTitle={selected.providerName?.trim() || selected.providerId}
+            purchasePrice={selected.purchasePrice}
+            title={`Record purchase · ${
+              selected.providerName?.trim() || selected.providerId
+            }`}
+            orderId={orderId}
+            lineIndex={lineIndex}
+          />
+        </div>
+      ) : (
+        <div className={styles.recordPriceCell} aria-hidden="true" />
+      )}
+
       {sorted.length > 0 ? (
-        <form action={setOrderLineProvider} className={styles.providerPicks}>
-          <input type="hidden" name="orderId" value={orderId} />
-          <input type="hidden" name="lineIndex" value={lineIndex} />
-          {sorted.map((provider) => (
-            <ProviderPickButton
-              key={provider.providerId}
-              provider={provider}
-              selected={line.providerId === provider.providerId}
-            />
-          ))}
-        </form>
+        <div className={styles.providerPicks}>
+          <span className={styles.providerPicksLabel}>Last buy · ref</span>
+          <form
+            action={setOrderLineProvider}
+            className={styles.providerPickList}
+          >
+            <input type="hidden" name="orderId" value={orderId} />
+            <input type="hidden" name="lineIndex" value={lineIndex} />
+            {sorted.map((provider) => (
+              <ProviderPickButton
+                key={provider.providerId}
+                provider={provider}
+                selected={line.providerId === provider.providerId}
+              />
+            ))}
+          </form>
+        </div>
       ) : (
         <p className={`${styles.providerPicks} ${styles.providerHint}`}>
           No providers linked yet

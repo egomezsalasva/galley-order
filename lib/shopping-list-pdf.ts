@@ -19,7 +19,10 @@ export type ShoppingListPdfInput = {
 };
 
 /** Filename stem: zuluwaves-limited-go-2026-0001 */
-export function shoppingListFilename(clientName: string, orderId: string): string {
+export function shoppingListFilename(
+  clientName: string,
+  orderId: string,
+): string {
   return `${clientName}-${orderId}`
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -72,7 +75,12 @@ function groupLinesByProvider(lines: IncomingOrderLine[]): ProviderGroup[] {
   });
 }
 
-function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
+function wrapText(
+  text: string,
+  font: PDFFont,
+  size: number,
+  maxWidth: number,
+): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   if (words.length === 0) return [""];
   const lines: string[] = [];
@@ -149,7 +157,8 @@ export async function buildShoppingListPdf(
   // Order details
   drawText(`Client: ${titleName}`);
   if (order.att?.trim()) drawText(`Attn: ${order.att.trim()}`);
-  if (order.department?.trim()) drawText(`Department: ${order.department.trim()}`);
+  if (order.department?.trim())
+    drawText(`Department: ${order.department.trim()}`);
   if (order.deliveryLocation?.trim()) {
     drawText(`Delivery: ${order.deliveryLocation.trim()}`);
   }

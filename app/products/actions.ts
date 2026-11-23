@@ -22,6 +22,7 @@ import {
   saveProductProviders,
 } from "@/lib/product-providers-store";
 import { mergeDuplicateProducts } from "@/lib/merge-duplicate-products";
+import { getOrderById, updateOrder } from "@/lib/orders-store";
 import {
   getProductById,
   removeProductById,
@@ -114,6 +115,8 @@ export async function updateProductProviderPrice(
   const providerId = String(formData.get("providerId") ?? "").trim();
   const purchaseRaw = String(formData.get("purchasePrice") ?? "").trim();
   const sellingRaw = String(formData.get("sellingPrice") ?? "").trim();
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const lineIndexRaw = String(formData.get("lineIndex") ?? "").trim();
 
   if (!productId) return { ok: false, error: "Product is required" };
   if (!providerId) return { ok: false, error: "Provider is required" };
@@ -158,6 +161,32 @@ export async function updateProductProviderPrice(
   if (result.changed) {
     const added = result.history[result.history.length - 1];
     if (added) await appendProductProviderPriceHistory(added);
+  }
+
+  if (orderId && lineIndexRaw !== "") {
+    const lineIndex = Number(lineIndexRaw);
+    if (!Number.isInteger(lineIndex) || lineIndex < 0) {
+      return { ok: false, error: "Invalid order line" };
+    }
+    const order = await getOrderById(orderId);
+    if (!order) return { ok: false, error: "Order not found" };
+    const line = order.lines[lineIndex];
+    if (!line?.matched || line.productId !== productId) {
+      return { ok: false, error: "Order line does not match this product" };
+    }
+    const nextLines = order.lines.map((row, index) =>
+      index === lineIndex
+        ? {
+            ...row,
+            providerId,
+            providerName: current.providerName,
+            purchasePrice,
+          }
+        : row,
+    );
+    await updateOrder({ ...order, lines: nextLines });
+    revalidatePath(`/orders/${orderId}`);
+    revalidatePath("/orders");
   }
 
   revalidatePath(`/products/${productId}`);

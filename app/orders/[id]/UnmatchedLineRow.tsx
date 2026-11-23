@@ -42,7 +42,21 @@ export function UnmatchedLineRow({
         <div className={styles.lineName}>{line.query}</div>
         <ClientMessageLine text={line.raw} />
       </div>
-      <div className={styles.providerPicks}>
+
+      <div className={styles.recordPriceCell}>
+        <button
+          type="button"
+          className={styles.recordPriceButton}
+          disabled
+          title="Add the product and choose a provider first"
+        >
+          Record purchase
+        </button>
+      </div>
+
+      <div
+        className={`${styles.providerPicks} ${styles.providerPicksCentered}`}
+      >
         <button
           type="button"
           className={styles.addProductButton}
