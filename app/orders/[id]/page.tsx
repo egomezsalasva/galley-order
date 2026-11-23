@@ -100,9 +100,15 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   );
   const clientInvoiceCount = clientInvoices.length;
   const clientInvoiceNeeded = 1;
-  const clientInvoicePaid =
-    clientInvoices.length > 0 &&
-    clientInvoices.every((invoice) => invoice.paidAt);
+  const clientInvoicesWaiting = clientInvoices.filter(
+    (invoice) => !invoice.paidAt,
+  ).length;
+  const clientInvoicesPaid = clientInvoices.filter((invoice) =>
+    Boolean(invoice.paidAt),
+  ).length;
+  const pricesNeeded = matchedEntries.filter(
+    ({ line }) => !line.purchaseRecordedAt,
+  ).length;
 
   return (
     <>
@@ -140,6 +146,24 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
             {unmatchedEntries.length} not found
           </Badge>
         </dd>
+        <dt className={styles.metaDt}>Product prices</dt>
+        <dd className={styles.metaDd}>
+          <Badge
+            tone={
+              matchedEntries.length === 0
+                ? "neutral"
+                : pricesNeeded > 0
+                  ? "warn"
+                  : "ok"
+            }
+          >
+            {matchedEntries.length === 0
+              ? "No matched products"
+              : pricesNeeded > 0
+                ? `${pricesNeeded} need record`
+                : "All recorded"}
+          </Badge>
+        </dd>
         <dt className={styles.metaDt}>Invoices</dt>
         <dd className={styles.metaDd}>
           <Badge
@@ -151,9 +175,25 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
             tone={clientInvoiceCount >= clientInvoiceNeeded ? "ok" : "warn"}
           >
             {clientInvoiceCount}/{clientInvoiceNeeded} client
+          </Badge>
+        </dd>
+        <dt className={styles.metaDt}>Invoice payments</dt>
+        <dd className={styles.metaDd}>
+          <Badge
+            tone={
+              clientInvoiceCount === 0
+                ? "neutral"
+                : clientInvoicesWaiting > 0
+                  ? "warn"
+                  : "ok"
+            }
+          >
+            {clientInvoiceCount === 0
+              ? "No client invoice"
+              : `${clientInvoicesWaiting} waiting for payment`}
           </Badge>{" "}
-          <Badge tone={clientInvoicePaid ? "ok" : "warn"}>
-            {clientInvoicePaid ? "Paid" : "Waiting for payment"}
+          <Badge tone={clientInvoicesPaid > 0 ? "ok" : "neutral"}>
+            {clientInvoicesPaid} paid
           </Badge>
         </dd>
       </dl>

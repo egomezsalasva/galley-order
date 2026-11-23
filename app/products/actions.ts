@@ -181,6 +181,7 @@ export async function updateProductProviderPrice(
             providerId,
             providerName: current.providerName,
             purchasePrice,
+            purchaseRecordedAt: new Date().toISOString(),
           }
         : row,
     );

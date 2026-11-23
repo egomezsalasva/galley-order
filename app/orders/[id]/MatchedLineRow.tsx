@@ -72,7 +72,7 @@ export function MatchedLineRow({
             className={styles.recordPriceButton}
             onClick={() => setRecordOpen(true)}
           >
-            Record purchase
+            {line.purchaseRecordedAt ? "Update purchase" : "Record purchase"}
           </button>
           <UpdatePriceModal
             open={recordOpen}

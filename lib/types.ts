@@ -60,8 +60,10 @@ export type IncomingOrderLine = {
   /** Selected purchase provider (null until chosen when multiple). */
   providerId: string | null;
   providerName: string | null;
-  /** Purchase price snapshot at selection time. */
+  /** Purchase price snapshot (last-buy ref until recorded for this order). */
   purchasePrice: string | null;
+  /** ISO timestamp when actual purchase was recorded for this order line. */
+  purchaseRecordedAt: string | null;
 };
 
 export type IncomingOrder = {

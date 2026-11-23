@@ -140,6 +140,7 @@ export async function setOrderLineProvider(formData: FormData): Promise<void> {
           providerId: option.providerId,
           providerName: option.providerName,
           purchasePrice: option.purchasePrice,
+          purchaseRecordedAt: null,
         }
       : row,
   );
@@ -296,6 +297,7 @@ export async function addProductFromOrderLine(
           providerId,
           providerName,
           purchasePrice,
+          purchaseRecordedAt: new Date().toISOString(),
         }
       : row,
   );

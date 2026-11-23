@@ -52,7 +52,11 @@ export function applyDefaultProviders(
         return {
           ...line,
           providerName: current.providerName,
-          purchasePrice: current.purchasePrice,
+          // Keep recorded actual cost; otherwise refresh last-buy ref.
+          purchasePrice: line.purchaseRecordedAt
+            ? line.purchasePrice
+            : current.purchasePrice,
+          purchaseRecordedAt: line.purchaseRecordedAt ?? null,
         };
       }
     }
@@ -64,6 +68,7 @@ export function applyDefaultProviders(
       providerId: cheapest.providerId,
       providerName: cheapest.providerName,
       purchasePrice: cheapest.purchasePrice,
+      purchaseRecordedAt: null,
     };
   });
 }
