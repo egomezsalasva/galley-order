@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import styles from "./AppShell.module.css";
+import { LogoutButton } from "./LogoutButton";
 import { SideNav, SideNavFallback } from "./SideNav";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Suspense fallback={<SideNavFallback />}>
           <SideNav />
         </Suspense>
+        <LogoutButton />
       </aside>
       <main className={styles.main}>{children}</main>
     </div>

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { requireSessionApi } from "@/lib/auth/session";
 import { clientById } from "@/lib/clients-store";
 import { applyDefaultProviders } from "@/lib/order-line-providers";
 import { getOrderById } from "@/lib/orders-store";
@@ -13,6 +14,9 @@ type RouteContext = {
 };
 
 export async function GET(_request: Request, context: RouteContext) {
+  const unauthorized = await requireSessionApi();
+  if (unauthorized) return unauthorized;
+
   try {
     const { orderId } = await context.params;
     const order = await getOrderById(orderId);

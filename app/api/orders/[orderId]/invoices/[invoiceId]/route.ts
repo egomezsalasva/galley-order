@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { requireSessionApi } from "@/lib/auth/session";
 import { readInvoicePdf } from "@/lib/invoice-storage";
 import { getInvoiceById } from "@/lib/order-invoices-store";
 
@@ -7,6 +8,9 @@ type RouteContext = {
 };
 
 export async function GET(_request: Request, context: RouteContext) {
+  const unauthorized = await requireSessionApi();
+  if (unauthorized) return unauthorized;
+
   const { orderId, invoiceId } = await context.params;
   const invoice = await getInvoiceById(invoiceId);
   if (!invoice || invoice.orderId !== orderId) notFound();

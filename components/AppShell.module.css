@@ -35,6 +35,29 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  flex: 1;
+}
+
+.logoutForm {
+  margin-top: auto;
+}
+
+.logoutButton {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+
+.logoutButton:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
 }
 
 .navLink {
@@ -84,9 +107,21 @@
   }
 
   .nav {
+    flex: 0 1 auto;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 0.15rem;
+  }
+
+  .logoutForm {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .logoutButton {
+    width: auto;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
   }
 
   .navLink {

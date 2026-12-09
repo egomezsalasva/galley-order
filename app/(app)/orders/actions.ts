@@ -29,6 +29,7 @@ import {
   getProviders,
   newLocalProviderId,
 } from "@/lib/providers-store";
+import { requireSession } from "@/lib/auth/session";
 import type { IncomingOrder, Product, Provider } from "@/lib/types";
 
 function optionalFormText(formData: FormData, key: string): string | null {
@@ -61,6 +62,7 @@ function optionalFormTime(formData: FormData, key: string): string | null {
 export async function createOrderFromMessage(
   formData: FormData,
 ): Promise<void> {
+  await requireSession();
   const clientId = String(formData.get("clientId") ?? "").trim();
   const rawMessage = String(formData.get("message") ?? "").trim();
   const att = optionalFormText(formData, "att");
@@ -109,6 +111,7 @@ export async function createOrderFromMessage(
 }
 
 export async function setOrderLineProvider(formData: FormData): Promise<void> {
+  await requireSession();
   const orderId = String(formData.get("orderId") ?? "").trim();
   const lineIndex = Number(formData.get("lineIndex"));
   const providerId = String(formData.get("providerId") ?? "").trim();
@@ -157,6 +160,7 @@ export async function setOrderLineProvider(formData: FormData): Promise<void> {
 }
 
 export async function updateOrderMessage(formData: FormData): Promise<void> {
+  await requireSession();
   const orderId = String(formData.get("orderId") ?? "").trim();
   const rawMessage = String(formData.get("message") ?? "").trim();
 
@@ -176,6 +180,7 @@ export async function updateOrderMessage(formData: FormData): Promise<void> {
 }
 
 export async function updateOrderDetails(formData: FormData): Promise<void> {
+  await requireSession();
   const orderId = String(formData.get("orderId") ?? "").trim();
   if (!orderId) throw new Error("Order is required");
 
@@ -201,6 +206,7 @@ export async function updateOrderDetails(formData: FormData): Promise<void> {
 export async function addProductFromOrderLine(
   formData: FormData,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireSession();
   const orderId = String(formData.get("orderId") ?? "").trim();
   const lineIndex = Number(formData.get("lineIndex"));
   const name = String(formData.get("name") ?? "").trim();

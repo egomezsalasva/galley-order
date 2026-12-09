@@ -7,7 +7,7 @@ import { Badge, EditIconButton, Mono } from "@/components/ui";
 import { formatEuroPrice, priceMargin } from "@/lib/format";
 import { sortProvidersByPrice } from "@/lib/order-line-providers";
 import type { IncomingOrderLine, ProductProvider, Provider } from "@/lib/types";
-import { UpdatePriceModal } from "@/app/products/[id]/UpdatePriceModal";
+import { UpdatePriceModal } from "../../products/[id]/UpdatePriceModal";
 import { setOrderLineProvider } from "../actions";
 import styles from "../orders.module.css";
 import { ClientMessageLine } from "./ClientMessageLine";

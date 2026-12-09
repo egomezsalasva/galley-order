@@ -30,9 +30,11 @@ import {
   saveProducts,
 } from "@/lib/products-store";
 import { getProviders } from "@/lib/providers-store";
+import { requireSession } from "@/lib/auth/session";
 import type { ProductProviderLink } from "@/lib/types";
 
 export async function dumpProductsFromHolded(): Promise<void> {
+  await requireSession();
   const [holdedProducts, contacts] = await Promise.all([
     listProducts(),
     listContacts(),
@@ -78,6 +80,7 @@ export async function dumpProductsFromHolded(): Promise<void> {
 }
 
 export async function removeProduct(id: string): Promise<void> {
+  await requireSession();
   // product_providers + price history cascade on product delete
   await removeProductById(id);
   revalidatePath("/products");
@@ -89,6 +92,7 @@ export async function resolveProductDuplicates(
   keeperId: string,
   extraIds: string[],
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireSession();
   const keeper = String(keeperId ?? "").trim();
   const extras = [...new Set(extraIds.map((id) => String(id).trim()))].filter(
     (id) => id && id !== keeper,
@@ -113,6 +117,7 @@ export async function resolveProductDuplicates(
 export async function updateProductProviderPrice(
   formData: FormData,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireSession();
   const productId = String(formData.get("productId") ?? "").trim();
   const providerId = String(formData.get("providerId") ?? "").trim();
   const purchaseRaw = String(formData.get("purchasePrice") ?? "").trim();

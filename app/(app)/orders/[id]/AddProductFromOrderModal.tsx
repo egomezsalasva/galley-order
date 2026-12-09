@@ -12,7 +12,7 @@ import {
   sellingFromMargin,
 } from "@/lib/price-calc";
 import type { IncomingOrderLine, Provider } from "@/lib/types";
-import productStyles from "@/app/products/products.module.css";
+import productStyles from "../../products/products.module.css";
 import { ProviderAutocomplete } from "../ProviderAutocomplete";
 import { addProductFromOrderLine } from "../actions";
 import styles from "../orders.module.css";

@@ -14,11 +14,13 @@ import {
   removeOrderInvoice,
   setOrderInvoicePaid,
 } from "@/lib/order-invoices-store";
+import { requireSession } from "@/lib/auth/session";
 import { getOrderById } from "@/lib/orders-store";
 
 export async function uploadOrderInvoice(
   formData: FormData,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireSession();
   const orderId = String(formData.get("orderId") ?? "").trim();
   const kindRaw = String(formData.get("kind") ?? "").trim();
   const file = formData.get("file");
@@ -69,6 +71,7 @@ export async function uploadOrderInvoice(
 export async function deleteOrderInvoice(
   formData: FormData,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireSession();
   const orderId = String(formData.get("orderId") ?? "").trim();
   const invoiceId = String(formData.get("invoiceId") ?? "").trim();
 
@@ -91,6 +94,7 @@ export async function deleteOrderInvoice(
 export async function markOrderInvoicePaid(
   formData: FormData,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireSession();
   const orderId = String(formData.get("orderId") ?? "").trim();
   const invoiceId = String(formData.get("invoiceId") ?? "").trim();
   const paidRaw = String(formData.get("paid") ?? "").trim();

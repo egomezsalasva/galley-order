@@ -15,7 +15,7 @@ import { pricesEqual } from "@/lib/product-pricing";
 import {
   ProviderAutocomplete,
   type ProviderOption,
-} from "@/app/orders/ProviderAutocomplete";
+} from "../../orders/ProviderAutocomplete";
 import { updateProductProviderPrice } from "../actions";
 import styles from "../products.module.css";
 
