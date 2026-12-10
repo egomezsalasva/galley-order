@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import styles from "./AppShell.module.css";
 import { BreadcrumbProvider } from "./breadcrumb-context";
 import { LogoutButton } from "./LogoutButton";
-import { ShellBreadcrumbs } from "./ShellBreadcrumbs";
+import { ShellWorkspace } from "./ShellWorkspace";
 import { SideNav, SideNavFallback } from "./SideNav";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -27,12 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <LogoutButton />
       </aside>
       <BreadcrumbProvider>
-        <div className={styles.mainColumn}>
-          <Suspense fallback={<div className={styles.topBar} aria-hidden />}>
-            <ShellBreadcrumbs />
-          </Suspense>
-          <main className={styles.main}>{children}</main>
-        </div>
+        <ShellWorkspace>{children}</ShellWorkspace>
       </BreadcrumbProvider>
     </div>
   );
