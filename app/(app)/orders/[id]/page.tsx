@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { BackLink } from "@/components/BackLink";
 import { BreadcrumbLeaf } from "@/components/breadcrumb-context";
-import { Badge, EmptyState, PageHeader } from "@/components/ui";
+import { Badge, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
 import {
   applyDefaultSuppliers,
@@ -11,7 +11,11 @@ import {
 } from "@/lib/order-line-suppliers";
 import { statusFromLines, statusTone } from "@/lib/order-status";
 import { getInvoicesForOrder } from "@/lib/order-invoices-store";
-import { getOrderById, updateOrder } from "@/lib/orders-store";
+import {
+  getDeliveryLocationSuggestions,
+  getOrderById,
+  updateOrder,
+} from "@/lib/orders-store";
 import { getProductSuppliers } from "@/lib/product-suppliers-store";
 import { getSuppliers } from "@/lib/suppliers-store";
 import type { ProductSupplier } from "@/lib/types";
@@ -37,12 +41,14 @@ function formatWhen(iso: string): string {
 async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
-  const [loaded, allSuppliers, catalogSuppliers, invoices] = await Promise.all([
-    getOrderById(id),
-    getProductSuppliers(),
-    getSuppliers(),
-    getInvoicesForOrder(id),
-  ]);
+  const [loaded, allSuppliers, catalogSuppliers, invoices, deliveryLocations] =
+    await Promise.all([
+      getOrderById(id),
+      getProductSuppliers(),
+      getSuppliers(),
+      getInvoicesForOrder(id),
+      getDeliveryLocationSuggestions(),
+    ]);
   if (!loaded) notFound();
 
   // Fill missing supplier picks with cheapest (or the only) option.
@@ -120,81 +126,106 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         actions={<Badge tone={statusTone(order.status)}>{order.status}</Badge>}
       />
 
-      <dl className={styles.meta}>
-        <dt className={styles.metaDt}>Created</dt>
-        <dd className={styles.metaDd}>{formatWhen(order.createdAt)}</dd>
-        <dt className={styles.metaDt}>Products</dt>
-        <dd className={styles.metaDd}>
-          <Badge tone={matchedEntries.length > 0 ? "ok" : "neutral"}>
-            {matchedEntries.length} matched
-          </Badge>{" "}
-          <Badge tone={unmatchedEntries.length > 0 ? "warn" : "neutral"}>
-            {unmatchedEntries.length} not found
-          </Badge>
-        </dd>
-        <dt className={styles.metaDt}>Product prices</dt>
-        <dd className={styles.metaDd}>
-          <Badge
-            tone={
-              matchedEntries.length === 0
-                ? "neutral"
-                : pricesNeeded > 0
-                  ? "warn"
-                  : "ok"
-            }
-          >
-            {matchedEntries.length === 0
-              ? "No matched products"
-              : pricesNeeded > 0
-                ? `${pricesNeeded} need record`
-                : "All recorded"}
-          </Badge>
-        </dd>
-        <dt className={styles.metaDt}>Invoices</dt>
-        <dd className={styles.metaDd}>
-          <Badge
-            tone={supplierInvoiceCount >= supplierInvoiceNeeded ? "ok" : "warn"}
-          >
-            {supplierInvoiceCount}/{supplierInvoiceNeeded} supplier
-          </Badge>{" "}
-          <Badge
-            tone={clientInvoiceCount >= clientInvoiceNeeded ? "ok" : "warn"}
-          >
-            {clientInvoiceCount}/{clientInvoiceNeeded} client
-          </Badge>
-        </dd>
-        <dt className={styles.metaDt}>Invoice payments</dt>
-        <dd className={styles.metaDd}>
-          <Badge
-            tone={
-              clientInvoiceCount === 0
-                ? "neutral"
-                : clientInvoicesWaiting > 0
-                  ? "warn"
-                  : "ok"
-            }
-          >
-            {clientInvoiceCount === 0
-              ? "No client invoice"
-              : `${clientInvoicesWaiting} waiting for payment`}
-          </Badge>{" "}
-          <Badge tone={clientInvoicesPaid > 0 ? "ok" : "neutral"}>
-            {clientInvoicesPaid} paid
-          </Badge>
-        </dd>
-      </dl>
+      <div className={styles.detailTopGrid}>
+        <div className={styles.detailTopMain}>
+          <section className={styles.panel}>
+            <div className={styles.panelTitle}>
+              <SectionTitle>Overview</SectionTitle>
+            </div>
+            <dl className={styles.meta}>
+              <dt className={styles.metaDt}>Created</dt>
+              <dd className={styles.metaDd}>{formatWhen(order.createdAt)}</dd>
+              <dt className={styles.metaDt}>Products</dt>
+              <dd className={styles.metaDd}>
+                <Badge tone={matchedEntries.length > 0 ? "ok" : "neutral"}>
+                  {matchedEntries.length} matched
+                </Badge>{" "}
+                <Badge tone={unmatchedEntries.length > 0 ? "warn" : "neutral"}>
+                  {unmatchedEntries.length} not found
+                </Badge>
+              </dd>
+              <dt className={styles.metaDt}>Product prices</dt>
+              <dd className={styles.metaDd}>
+                <Badge
+                  tone={
+                    matchedEntries.length === 0
+                      ? "neutral"
+                      : pricesNeeded > 0
+                        ? "warn"
+                        : "ok"
+                  }
+                >
+                  {matchedEntries.length === 0
+                    ? "No matched products"
+                    : pricesNeeded > 0
+                      ? `${pricesNeeded} need record`
+                      : "All recorded"}
+                </Badge>
+              </dd>
+              <dt className={styles.metaDt}>Invoices</dt>
+              <dd className={styles.metaDd}>
+                <Badge
+                  tone={
+                    supplierInvoiceCount >= supplierInvoiceNeeded
+                      ? "ok"
+                      : "warn"
+                  }
+                >
+                  {supplierInvoiceCount}/{supplierInvoiceNeeded} supplier
+                </Badge>{" "}
+                <Badge
+                  tone={
+                    clientInvoiceCount >= clientInvoiceNeeded ? "ok" : "warn"
+                  }
+                >
+                  {clientInvoiceCount}/{clientInvoiceNeeded} client
+                </Badge>
+              </dd>
+              <dt className={styles.metaDt}>Invoice payments</dt>
+              <dd className={styles.metaDd}>
+                <Badge
+                  tone={
+                    clientInvoiceCount === 0
+                      ? "neutral"
+                      : clientInvoicesWaiting > 0
+                        ? "warn"
+                        : "ok"
+                  }
+                >
+                  {clientInvoiceCount === 0
+                    ? "No client invoice"
+                    : `${clientInvoicesWaiting} waiting for payment`}
+                </Badge>{" "}
+                <Badge tone={clientInvoicesPaid > 0 ? "ok" : "neutral"}>
+                  {clientInvoicesPaid} paid
+                </Badge>
+              </dd>
+            </dl>
+          </section>
 
-      <OrderDetailsSection
-        orderId={order.id}
-        clientName={client?.name ?? null}
-        att={order.att}
-        deliveryLocation={order.deliveryLocation}
-        deliveryDueDate={order.deliveryDueDate}
-        deliveryDueTime={order.deliveryDueTime}
-        department={order.department}
-      />
+          <OrderDetailsSection
+            orderId={order.id}
+            clientId={order.clientId}
+            clientName={client?.name ?? null}
+            att={order.att}
+            deliveryLocation={order.deliveryLocation}
+            deliveryDueDate={order.deliveryDueDate}
+            deliveryDueTime={order.deliveryDueTime}
+            department={order.department}
+            crewOrGuests={order.crewOrGuests}
+            reference={order.reference}
+            deliveryLocations={deliveryLocations}
+          />
+        </div>
 
-      <ClientMessageSection orderId={order.id} rawMessage={order.rawMessage} />
+        <div className={styles.detailTopMessage}>
+          <ClientMessageSection
+            orderId={order.id}
+            rawMessage={order.rawMessage}
+            clientName={client?.name ?? null}
+          />
+        </div>
+      </div>
 
       <OrderInvoicesSection orderId={order.id} invoices={invoices} />
 

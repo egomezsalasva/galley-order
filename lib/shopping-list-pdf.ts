@@ -159,6 +159,9 @@ export async function buildShoppingListPdf(
   if (order.att?.trim()) drawText(`Attn: ${order.att.trim()}`);
   if (order.department?.trim())
     drawText(`Department: ${order.department.trim()}`);
+  if (order.crewOrGuests === "crew") drawText("For: Crew");
+  if (order.crewOrGuests === "guests") drawText("For: Guests");
+  if (order.reference?.trim()) drawText(`Ref: ${order.reference.trim()}`);
   if (order.deliveryLocation?.trim()) {
     drawText(`Delivery: ${order.deliveryLocation.trim()}`);
   }

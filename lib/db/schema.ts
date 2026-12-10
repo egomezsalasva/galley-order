@@ -86,6 +86,10 @@ export const orders = pgTable("orders", {
   deliveryDueDate: date("delivery_due_date", { mode: "string" }),
   deliveryDueTime: text("delivery_due_time"),
   department: text("department"),
+  /** Who the order is for: crew or guests. */
+  crewOrGuests: text("crew_or_guests").$type<"crew" | "guests">(),
+  /** Client / internal reference. */
+  reference: text("reference"),
 });
 
 export const orderInvoices = pgTable("order_invoices", {

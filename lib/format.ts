@@ -19,6 +19,24 @@ export function displayClientName(name: string): string {
   );
 }
 
+const INITIALS_SKIP =
+  /^(s\.?l\.?u?\.?|s\.?a\.?u?\.?|sl|sa|slu|sau|de|del|la|las|los|y|&)$/i;
+
+/** 1–2 letter initials from a client name for avatars. */
+export function clientInitials(name: string | null | undefined): string {
+  const parts = (name ?? "")
+    .trim()
+    .split(/[\s/-]+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "?";
+  const meaningful = parts.filter((part) => !INITIALS_SKIP.test(part));
+  const words = meaningful.length > 0 ? meaningful : parts;
+  if (words.length === 1) {
+    return words[0]!.slice(0, 2).toLocaleUpperCase("es");
+  }
+  return `${words[0]![0] ?? ""}${words[1]![0] ?? ""}`.toLocaleUpperCase("es");
+}
+
 /** Formats Holded-style price strings (e.g. "24,52" / "24.52") as EUR. */
 export function formatEuroPrice(value: string): string {
   const amount = parseAmount(value);

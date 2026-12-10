@@ -1,7 +1,43 @@
-import { asc, desc, eq, like } from "drizzle-orm";
+import { asc, desc, eq, isNotNull, like } from "drizzle-orm";
 import { getDb } from "./db";
 import { orders } from "./db/schema";
 import type { IncomingOrder } from "./types";
+
+export type DeliveryLocationSuggestion = {
+  location: string;
+  clientId: string;
+};
+
+function normalizeLocationKey(text: string): string {
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+}
+
+/** Unique past delivery locations, most recently used first. */
+export async function getDeliveryLocationSuggestions(): Promise<
+  DeliveryLocationSuggestion[]
+> {
+  const db = getDb();
+  const rows = await db
+    .select({
+      location: orders.deliveryLocation,
+      clientId: orders.clientId,
+    })
+    .from(orders)
+    .where(isNotNull(orders.deliveryLocation))
+    .orderBy(desc(orders.createdAt));
+
+  const seen = new Set<string>();
+  const out: DeliveryLocationSuggestion[] = [];
+  for (const row of rows) {
+    const location = row.location?.trim();
+    if (!location) continue;
+    const key = normalizeLocationKey(location);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ location, clientId: row.clientId });
+  }
+  return out;
+}
 
 const ORDER_ID_PREFIX = "GO";
 
@@ -79,6 +115,8 @@ export async function updateOrder(
       deliveryDueDate: order.deliveryDueDate,
       deliveryDueTime: order.deliveryDueTime,
       department: order.department,
+      crewOrGuests: order.crewOrGuests,
+      reference: order.reference,
     })
     .where(eq(orders.id, order.id))
     .returning();

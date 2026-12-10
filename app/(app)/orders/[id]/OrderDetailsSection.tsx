@@ -3,7 +3,10 @@
 import { useEffect, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { Button, EditIconButton, SectionTitle } from "@/components/ui";
+import type { DeliveryLocationSuggestion } from "@/lib/orders-store";
 import { updateOrderDetails } from "../actions";
+import { CrewOrGuestsToggle } from "../CrewOrGuestsToggle";
+import { DeliveryLocationAutocomplete } from "../DeliveryLocationAutocomplete";
 import styles from "../orders.module.css";
 
 function SaveButton() {
@@ -20,22 +23,36 @@ function formatDueDate(date: string | null, time: string | null): string {
   return time ? `${dateLabel} · ${time}` : dateLabel;
 }
 
+function formatCrewOrGuests(value: "crew" | "guests" | null): string {
+  if (value === "crew") return "Crew";
+  if (value === "guests") return "Guests";
+  return "—";
+}
+
 export function OrderDetailsSection({
   orderId,
+  clientId,
   clientName,
   att,
   deliveryLocation,
   deliveryDueDate,
   deliveryDueTime,
   department,
+  crewOrGuests,
+  reference,
+  deliveryLocations,
 }: {
   orderId: string;
+  clientId: string;
   clientName: string | null;
   att: string | null;
   deliveryLocation: string | null;
   deliveryDueDate: string | null;
   deliveryDueTime: string | null;
   department: string | null;
+  crewOrGuests: "crew" | "guests" | null;
+  reference: string | null;
+  deliveryLocations: DeliveryLocationSuggestion[];
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({
@@ -44,6 +61,8 @@ export function OrderDetailsSection({
     deliveryDueDate: deliveryDueDate ?? "",
     deliveryDueTime: deliveryDueTime ?? "",
     department: department ?? "",
+    crewOrGuests: crewOrGuests ?? "crew",
+    reference: reference ?? "",
   });
   const [, startTransition] = useTransition();
 
@@ -55,6 +74,8 @@ export function OrderDetailsSection({
       deliveryDueDate: deliveryDueDate ?? "",
       deliveryDueTime: deliveryDueTime ?? "",
       department: department ?? "",
+      crewOrGuests: crewOrGuests ?? "crew",
+      reference: reference ?? "",
     });
   }, [
     att,
@@ -62,6 +83,8 @@ export function OrderDetailsSection({
     deliveryDueDate,
     deliveryDueTime,
     department,
+    crewOrGuests,
+    reference,
     editing,
   ]);
 
@@ -123,21 +146,29 @@ export function OrderDetailsSection({
               />
             </label>
           </div>
-          <label className={styles.field}>
+          <CrewOrGuestsToggle
+            value={draft.crewOrGuests === "guests" ? "guests" : "crew"}
+            onChange={(next) =>
+              setDraft((prev) => ({
+                ...prev,
+                crewOrGuests: next,
+              }))
+            }
+          />
+          <div className={styles.field}>
             <span className={styles.fieldLabel}>Delivery location</span>
-            <input
-              name="deliveryLocation"
-              className={styles.fieldSelect}
+            <DeliveryLocationAutocomplete
+              suggestions={deliveryLocations}
+              preferClientId={clientId}
               value={draft.deliveryLocation}
-              onChange={(event) =>
+              onChange={(next) =>
                 setDraft((prev) => ({
                   ...prev,
-                  deliveryLocation: event.target.value,
+                  deliveryLocation: next,
                 }))
               }
-              placeholder="Optional"
             />
-          </label>
+          </div>
           <div className={styles.fieldRow}>
             <label className={styles.field}>
               <span className={styles.fieldLabel}>Delivery due date</span>
@@ -174,6 +205,21 @@ export function OrderDetailsSection({
               />
             </label>
           </div>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>Reference</span>
+            <input
+              name="reference"
+              className={styles.fieldSelect}
+              value={draft.reference}
+              onChange={(event) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  reference: event.target.value,
+                }))
+              }
+              placeholder="Optional"
+            />
+          </label>
           <div className={styles.formActions}>
             <Button type="button" onClick={() => setEditing(false)}>
               Cancel
@@ -189,12 +235,16 @@ export function OrderDetailsSection({
           <dd className={styles.metaDd}>{att?.trim() || "—"}</dd>
           <dt className={styles.metaDt}>Department</dt>
           <dd className={styles.metaDd}>{department?.trim() || "—"}</dd>
+          <dt className={styles.metaDt}>Crew or guests</dt>
+          <dd className={styles.metaDd}>{formatCrewOrGuests(crewOrGuests)}</dd>
           <dt className={styles.metaDt}>Delivery location</dt>
           <dd className={styles.metaDd}>{deliveryLocation?.trim() || "—"}</dd>
           <dt className={styles.metaDt}>Delivery due date</dt>
           <dd className={styles.metaDd}>
             {formatDueDate(deliveryDueDate, deliveryDueTime)}
           </dd>
+          <dt className={styles.metaDt}>Reference</dt>
+          <dd className={styles.metaDd}>{reference?.trim() || "—"}</dd>
         </dl>
       )}
     </section>

@@ -12,7 +12,7 @@ import { getClients } from "@/lib/clients-store";
 import { orderInvoiceProgress } from "@/lib/order-invoice-progress";
 import { getInvoiceKindCountsByOrderId } from "@/lib/order-invoices-store";
 import { statusTone } from "@/lib/order-status";
-import { getOrders } from "@/lib/orders-store";
+import { getDeliveryLocationSuggestions, getOrders } from "@/lib/orders-store";
 import { NewOrderModal } from "./NewOrderModal";
 import styles from "./orders.module.css";
 
@@ -27,11 +27,14 @@ function formatWhen(iso: string): string {
 
 async function OrdersContent() {
   await connection();
-  const [orders, clients, invoiceCounts] = await Promise.all([
-    getOrders(),
-    getClients(),
-    getInvoiceKindCountsByOrderId(),
-  ]);
+  const [orders, clients, invoiceCounts, deliveryLocations] = await Promise.all(
+    [
+      getOrders(),
+      getClients(),
+      getInvoiceKindCountsByOrderId(),
+      getDeliveryLocationSuggestions(),
+    ],
+  );
   const byId = new Map(clients.map((c) => [c.id, c]));
   const sortedClients = [...clients].sort((a, b) =>
     a.name.localeCompare(b.name, "es"),
@@ -47,7 +50,10 @@ async function OrdersContent() {
         actions={
           <>
             <Badge tone="neutral">{countLabel}</Badge>
-            <NewOrderModal clients={sortedClients} />
+            <NewOrderModal
+              clients={sortedClients}
+              deliveryLocations={deliveryLocations}
+            />
           </>
         }
       />

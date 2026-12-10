@@ -59,6 +59,14 @@ function optionalFormTime(formData: FormData, key: string): string | null {
   return `${match[1]}:${match[2]}`;
 }
 
+function optionalCrewOrGuests(formData: FormData): "crew" | "guests" | null {
+  const value = String(formData.get("crewOrGuests") ?? "")
+    .trim()
+    .toLowerCase();
+  if (value === "crew" || value === "guests") return value;
+  return null;
+}
+
 export async function createOrderFromMessage(
   formData: FormData,
 ): Promise<void> {
@@ -72,6 +80,8 @@ export async function createOrderFromMessage(
     ? optionalFormTime(formData, "deliveryDueTime")
     : null;
   const department = optionalFormText(formData, "department");
+  const crewOrGuests = optionalCrewOrGuests(formData);
+  const reference = optionalFormText(formData, "reference");
 
   if (!clientId) throw new Error("Client is required");
   if (!rawMessage) throw new Error("Message is required");
@@ -101,6 +111,8 @@ export async function createOrderFromMessage(
     deliveryDueDate,
     deliveryDueTime,
     department,
+    crewOrGuests,
+    reference,
   };
 
   await addOrder(order);
@@ -197,6 +209,8 @@ export async function updateOrderDetails(formData: FormData): Promise<void> {
       ? optionalFormTime(formData, "deliveryDueTime")
       : null,
     department: optionalFormText(formData, "department"),
+    crewOrGuests: optionalCrewOrGuests(formData),
+    reference: optionalFormText(formData, "reference"),
   });
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");

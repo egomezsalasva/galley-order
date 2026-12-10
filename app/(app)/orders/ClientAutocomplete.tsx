@@ -11,9 +11,11 @@ function normalize(text: string): string {
 export function ClientAutocomplete({
   clients,
   disabled,
+  onSelectedChange,
 }: {
   clients: Client[];
   disabled?: boolean;
+  onSelectedChange?: (client: Client | null) => void;
 }) {
   const listId = useId();
   const inputId = useId();
@@ -53,6 +55,7 @@ export function ClientAutocomplete({
 
   function pick(client: Client) {
     setSelected(client);
+    onSelectedChange?.(client);
     setQuery(client.name);
     setOpen(false);
   }
@@ -116,7 +119,10 @@ export function ClientAutocomplete({
         onChange={(event) => {
           const next = event.target.value;
           setQuery(next);
-          if (selected && next !== selected.name) setSelected(null);
+          if (selected && next !== selected.name) {
+            setSelected(null);
+            onSelectedChange?.(null);
+          }
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}

@@ -85,6 +85,10 @@ export type IncomingOrder = {
   /** Local time HH:MM (optional companion to deliveryDueDate). */
   deliveryDueTime: string | null;
   department: string | null;
+  /** Who the order is for. */
+  crewOrGuests: "crew" | "guests" | null;
+  /** Client / internal reference. */
+  reference: string | null;
 };
 
 export type OrderInvoiceKind = "supplier" | "client" | "other";
