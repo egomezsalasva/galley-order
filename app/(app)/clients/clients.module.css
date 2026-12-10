@@ -12,6 +12,34 @@
   max-width: 1100px;
 }
 
+.historySection {
+  margin-top: 1.5rem;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.historyTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.orderLink {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.orderLink:hover {
+  text-decoration: underline;
+}
+
 .backLink {
   display: inline-flex;
   align-items: center;
@@ -62,12 +90,6 @@
   font-size: 1.05rem;
 }
 
-.heroMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
 .heroFacts {
   display: grid;
   gap: 0.85rem;
@@ -80,6 +102,7 @@
 .cardGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 1rem;
 }
 
@@ -97,12 +120,12 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.35rem 0.55rem 0.35rem 0.35rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid transparent;
   background: #f7fafb;
 }
 
-.cardCollapsed .cardHeader {
-  border-bottom: none;
+.cardOpen .cardHeader {
+  border-bottom-color: var(--border);
 }
 
 .cardToggle {
@@ -148,7 +171,7 @@
 .cardChevron {
   flex-shrink: 0;
   color: var(--text-muted);
-  transition: transform 0.18s ease;
+  transition: transform 0.28s ease;
 }
 
 .cardOpen .cardChevron {
@@ -166,6 +189,21 @@
 .holdedIdLink:hover {
   color: var(--accent);
   text-decoration: underline;
+}
+
+.cardCollapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.cardCollapsed .cardCollapse {
+  grid-template-rows: 0fr;
+}
+
+.cardCollapseInner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .cardBody {

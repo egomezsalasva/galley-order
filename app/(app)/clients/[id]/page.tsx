@@ -2,10 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
-import { Badge, EmptyState, Mono, PageHeader } from "@/components/ui";
+import {
+  Badge,
+  DataTable,
+  EmptyState,
+  Mono,
+  PageHeader,
+} from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
 import { getContactById, type HoldedContact } from "@/lib/holded";
-import { ClientDetailAccordions } from "../ClientDetailAccordions";
+import { orderInvoiceProgress } from "@/lib/order-invoice-progress";
+import { getInvoiceKindCountsByOrderId } from "@/lib/order-invoices-store";
+import { statusTone } from "@/lib/order-status";
+import { getOrdersByClientId } from "@/lib/orders-store";
+import { CollapsiblePanel } from "../CollapsiblePanel";
 import styles from "../clients.module.css";
 
 type PageProps = {
@@ -22,13 +32,6 @@ function asText(value: unknown): string | null {
     return String(value);
   }
   return null;
-}
-
-function formatTypes(type: HoldedContact["type"]): string[] {
-  if (!type) return [];
-  return (Array.isArray(type) ? type : [type])
-    .map((t) => String(t).trim())
-    .filter(Boolean);
 }
 
 function addressLines(value: unknown): string[] {
@@ -111,6 +114,28 @@ function holdedContactUrl(contactId: string): string {
   return `https://app.holded.com/contacts/${encodeURIComponent(contactId)}`;
 }
 
+function formatWhen(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString("es-ES", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function formatDelivery(order: {
+  deliveryDueDate: string | null;
+  deliveryDueTime: string | null;
+  deliveryLocation: string | null;
+}): string | null {
+  const parts = [
+    order.deliveryDueDate,
+    order.deliveryDueTime,
+    order.deliveryLocation,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
 function AddressBlock({
   lines,
   addHref,
@@ -155,7 +180,11 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
   const client = await clientById(id);
   if (!client) notFound();
 
-  const { contact, error } = await loadHoldedContact(client.holdedId);
+  const [{ contact, error }, clientOrders, invoiceCounts] = await Promise.all([
+    loadHoldedContact(client.holdedId),
+    getOrdersByClientId(client.id),
+    getInvoiceKindCountsByOrderId(),
+  ]);
 
   const tradeName = asText(contact?.trade_name) ?? asText(contact?.tradeName);
   const holdedName = asText(contact?.name);
@@ -165,12 +194,10 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
       ? (contact.client_record as { num?: unknown; name?: unknown })
       : null;
   const clientAccount = asText(clientRecord?.num);
-  const types = contact ? formatTypes(contact.type) : [];
   const billLines = contact ? addressLines(contact.bill_address) : [];
-  const tags = Array.isArray(contact?.tags)
-    ? contact.tags.map((t) => String(t)).filter(Boolean)
-    : [];
   const addHref = holdedId ? holdedContactUrl(holdedId) : null;
+  const orderCountLabel =
+    clientOrders.length === 1 ? "1 order" : `${clientOrders.length} orders`;
 
   return (
     <div className={styles.detailPage}>
@@ -197,23 +224,6 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
           {tradeName && tradeName !== client.name ? (
             <p className={styles.heroTradeName}>{tradeName}</p>
           ) : null}
-          <div className={styles.heroMeta}>
-            {types.map((type) => (
-              <Badge key={type} tone="neutral">
-                {type}
-              </Badge>
-            ))}
-            {typeof contact?.is_person === "boolean" ? (
-              <Badge tone="neutral">
-                {contact.is_person ? "Person" : "Company"}
-              </Badge>
-            ) : null}
-            {tags.map((tag) => (
-              <Badge key={tag} tone="neutral">
-                {tag}
-              </Badge>
-            ))}
-          </div>
         </div>
         <dl className={styles.heroFacts}>
           <Field
@@ -236,60 +246,135 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
         </dl>
       </div>
 
-      <ClientDetailAccordions
-        identity={
-          <>
-            {error ? <EmptyState>{error}</EmptyState> : null}
-            <dl className={styles.fieldGrid}>
-              <Field
-                label="Name (legal)"
-                value={holdedName ?? client.name}
-                addHref={addHref}
-              />
-              <Field
-                label="Nombre comercial"
-                value={tradeName}
-                addHref={addHref}
-              />
-              <Field
-                label="Holded ID"
-                value={holdedId}
-                mono
-                href={holdedId ? holdedContactUrl(holdedId) : null}
-                addHref={addHref}
-              />
-              <Field
-                label="Cuenta cliente"
-                value={clientAccount}
-                addHref={addHref}
-              />
-              <Field
-                label="Code / NIF"
-                value={contact ? asText(contact.code) : null}
-                addHref={addHref}
-              />
-              <Field
-                label="VAT number"
-                value={contact ? asText(contact.vat_number) : null}
-                addHref={addHref}
-              />
-              <Field
-                label="IBAN"
-                value={contact ? asText(contact.iban) : null}
-                mono
-                addHref={addHref}
-              />
-              <Field
-                label="SWIFT"
-                value={contact ? asText(contact.swift) : null}
-                mono
-                addHref={addHref}
-              />
-            </dl>
-          </>
-        }
-        billing={<AddressBlock lines={billLines} addHref={addHref} />}
-      />
+      <div className={styles.cardGrid}>
+        <CollapsiblePanel title="Identity">
+          {error ? <EmptyState>{error}</EmptyState> : null}
+          <dl className={styles.fieldGrid}>
+            <Field
+              label="Name (legal)"
+              value={holdedName ?? client.name}
+              addHref={addHref}
+            />
+            <Field
+              label="Nombre comercial"
+              value={tradeName}
+              addHref={addHref}
+            />
+            <Field
+              label="Holded ID"
+              value={holdedId}
+              mono
+              href={holdedId ? holdedContactUrl(holdedId) : null}
+              addHref={addHref}
+            />
+            <Field
+              label="Cuenta cliente"
+              value={clientAccount}
+              addHref={addHref}
+            />
+            <Field
+              label="Code / NIF"
+              value={contact ? asText(contact.code) : null}
+              addHref={addHref}
+            />
+            <Field
+              label="VAT number"
+              value={contact ? asText(contact.vat_number) : null}
+              addHref={addHref}
+            />
+            <Field
+              label="IBAN"
+              value={contact ? asText(contact.iban) : null}
+              mono
+              addHref={addHref}
+            />
+            <Field
+              label="SWIFT"
+              value={contact ? asText(contact.swift) : null}
+              mono
+              addHref={addHref}
+            />
+          </dl>
+        </CollapsiblePanel>
+
+        <CollapsiblePanel title="Billing address">
+          <AddressBlock lines={billLines} addHref={addHref} />
+        </CollapsiblePanel>
+      </div>
+
+      <section className={styles.historySection}>
+        <div className={styles.historyHeader}>
+          <h2 className={styles.historyTitle}>Order history</h2>
+          <Badge tone="neutral">{orderCountLabel}</Badge>
+        </div>
+        {clientOrders.length === 0 ? (
+          <EmptyState>No orders for this client yet.</EmptyState>
+        ) : (
+          <DataTable>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Created</th>
+                <th>Delivery</th>
+                <th>Matched</th>
+                <th>Invoices</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {clientOrders.map((order) => {
+                const matched = order.lines.filter(
+                  (line) => line.matched,
+                ).length;
+                const total = order.lines.length;
+                const counts = invoiceCounts.get(order.id);
+                const progress = orderInvoiceProgress(order.lines, {
+                  supplier: counts?.supplier ?? 0,
+                  client: counts?.client ?? 0,
+                });
+                const delivery = formatDelivery(order);
+                return (
+                  <tr key={order.id}>
+                    <td>
+                      <Link
+                        href={`/orders/${order.id}`}
+                        className={styles.orderLink}
+                      >
+                        <Mono>{order.id}</Mono>
+                      </Link>
+                    </td>
+                    <td>{formatWhen(order.createdAt)}</td>
+                    <td>{delivery ?? "—"}</td>
+                    <td>
+                      <Badge
+                        tone={
+                          total > 0 && matched >= total
+                            ? "ok"
+                            : matched > 0
+                              ? "warn"
+                              : "neutral"
+                        }
+                      >
+                        {matched}/{total}
+                      </Badge>
+                    </td>
+                    <td>
+                      <Badge tone={progress.complete ? "ok" : "warn"}>
+                        {progress.have}/{progress.needed}
+                      </Badge>
+                    </td>
+                    <td>
+                      <Badge tone={statusTone(order.status)}>
+                        {order.status}
+                      </Badge>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </DataTable>
+        )}
+      </section>
     </div>
   );
 }

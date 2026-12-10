@@ -30,6 +30,17 @@ export async function getOrders(): Promise<IncomingOrder[]> {
   return db.select().from(orders).orderBy(desc(orders.createdAt));
 }
 
+export async function getOrdersByClientId(
+  clientId: string,
+): Promise<IncomingOrder[]> {
+  const db = getDb();
+  return db
+    .select()
+    .from(orders)
+    .where(eq(orders.clientId, clientId))
+    .orderBy(desc(orders.createdAt));
+}
+
 export async function getOrderById(
   id: string,
 ): Promise<IncomingOrder | undefined> {
