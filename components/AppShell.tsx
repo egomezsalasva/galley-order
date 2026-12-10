@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import styles from "./AppShell.module.css";
 import { BreadcrumbProvider } from "./breadcrumb-context";
 import { GalleyMark } from "./GalleyMark";
@@ -12,8 +12,17 @@ import { SideNav, SideNavFallback } from "./SideNav";
 
 const SIDEBAR_COLLAPSED_KEY = "galley-orders.sidebar.collapsed";
 
+function persistCollapsed(next: boolean) {
+  try {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
+  const restoreExpandedAfterChatRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -28,14 +37,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   function toggleCollapsed() {
     setCollapsed((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
-      } catch {
-        /* ignore */
-      }
+      persistCollapsed(next);
       return next;
     });
   }
+
+  const handleChatOpen = useCallback(() => {
+    setCollapsed((prev) => {
+      restoreExpandedAfterChatRef.current = !prev;
+      if (prev) return prev;
+      persistCollapsed(true);
+      return true;
+    });
+  }, []);
+
+  const handleChatClose = useCallback(() => {
+    if (!restoreExpandedAfterChatRef.current) return;
+    restoreExpandedAfterChatRef.current = false;
+    setCollapsed(false);
+    persistCollapsed(false);
+  }, []);
 
   return (
     <div
@@ -103,7 +124,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <BreadcrumbProvider>
-        <ShellWorkspace>{children}</ShellWorkspace>
+        <ShellWorkspace
+          onChatOpen={handleChatOpen}
+          onChatClose={handleChatClose}
+        >
+          {children}
+        </ShellWorkspace>
       </BreadcrumbProvider>
     </div>
   );

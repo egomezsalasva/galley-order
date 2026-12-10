@@ -28,10 +28,29 @@ function ShellTopBarFallback({
   );
 }
 
-export function ShellWorkspace({ children }: { children: ReactNode }) {
+export function ShellWorkspace({
+  children,
+  onChatOpen,
+  onChatClose,
+}: {
+  children: ReactNode;
+  onChatOpen?: () => void;
+  onChatClose?: () => void;
+}) {
   const [chatOpen, setChatOpen] = useState(false);
-  const closeChat = useCallback(() => setChatOpen(false), []);
-  const toggleChat = useCallback(() => setChatOpen((open) => !open), []);
+  const closeChat = useCallback(() => {
+    setChatOpen(false);
+    onChatClose?.();
+  }, [onChatClose]);
+  const toggleChat = useCallback(() => {
+    if (chatOpen) {
+      onChatClose?.();
+      setChatOpen(false);
+      return;
+    }
+    onChatOpen?.();
+    setChatOpen(true);
+  }, [chatOpen, onChatOpen, onChatClose]);
 
   return (
     <div className={styles.workspace}>
