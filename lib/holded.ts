@@ -77,10 +77,13 @@ function parseCursorPage<T>(payload: unknown, label: string): CursorPage<T> {
   return { items: [], cursor: null, hasMore: false };
 }
 
-async function holdedGet(path: string, limit: number, cursor: string | null) {
+async function holdedFetch(path: string, searchParams?: URLSearchParams) {
   const url = new URL(`${BASE_URL}${path}`);
-  url.searchParams.set("limit", String(limit));
-  if (cursor) url.searchParams.set("cursor", cursor);
+  if (searchParams) {
+    for (const [key, value] of searchParams.entries()) {
+      url.searchParams.set(key, value);
+    }
+  }
 
   const response = await fetch(url, {
     headers: {
@@ -95,6 +98,13 @@ async function holdedGet(path: string, limit: number, cursor: string | null) {
   }
 
   return response.json();
+}
+
+async function holdedGet(path: string, limit: number, cursor: string | null) {
+  const params = new URLSearchParams();
+  params.set("limit", String(limit));
+  if (cursor) params.set("cursor", cursor);
+  return holdedFetch(path, params);
 }
 
 async function listAllPages<T>(
@@ -129,6 +139,19 @@ export async function listContacts(
   limit = CONTACTS_PAGE_SIZE,
 ): Promise<HoldedContact[]> {
   return listAllPages<HoldedContact>("/contacts", "contacts", limit);
+}
+
+/** Full contact profile (includes trade_name, addresses, persons, etc.). */
+export async function getContactById(
+  contactId: string,
+): Promise<HoldedContact> {
+  const id = contactId.trim();
+  if (!id) throw new Error("Contact id is required");
+  const payload = await holdedFetch(`/contacts/${encodeURIComponent(id)}`);
+  if (!payload || typeof payload !== "object") {
+    throw new Error(`Holded contact ${id} returned unexpected shape`);
+  }
+  return payload as HoldedContact;
 }
 
 /** Fetches every product page (includes stock fields when inventory is enabled). */
@@ -183,7 +206,8 @@ export function contactsToSuppliers(contacts: HoldedContact[]): Supplier[] {
 export function contactToClient(contact: HoldedContact): Client {
   return {
     id: contact.id,
-    name: contactDisplayName(contact),
+    // Local name = Holded legal name (not trade_name / nombre comercial).
+    name: asNullableString(contact.name) || "Untitled",
     email: contact.email ?? null,
     phone: contactPhone(contact),
     city: contactCity(contact),

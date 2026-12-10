@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ListTableToolbar } from "@/components/ListTableToolbar";
 import sticky from "@/components/sticky-list.module.css";
@@ -168,7 +169,16 @@ export function ClientsTable({
                           aria-label={`Select ${client.name}`}
                         />
                       </td>
-                      {show("name") ? <td>{client.name}</td> : null}
+                      {show("name") ? (
+                        <td>
+                          <Link
+                            href={`/clients/${client.id}`}
+                            className={styles.clientLink}
+                          >
+                            {client.name}
+                          </Link>
+                        </td>
+                      ) : null}
                       {show("email") ? (
                         <td>
                           {client.email ? client.email : <Muted>—</Muted>}
