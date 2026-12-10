@@ -19,7 +19,7 @@
   --ok-soft: #ecfdf3;
   --sidebar-width: 204px;
   --radius: 8px;
-  --font-sans: var(--font-plex-sans), "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-sans: var(--font-suisse), "Suisse Int'l", "Segoe UI", sans-serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 }
 

@@ -43,6 +43,9 @@
 }
 
 .logoutButton {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   width: 100%;
   padding: 0.55rem 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -61,8 +64,10 @@
 }
 
 .navLink {
-  display: block;
-  padding: 0.6rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.75rem;
   border-radius: 6px;
   color: #c5d3e3;
   font-size: 0.95rem;
@@ -70,6 +75,11 @@
   transition:
     background 0.15s ease,
     color 0.15s ease;
+}
+
+.navIcon {
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 .navLink:hover {

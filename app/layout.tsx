@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const suisse = localFont({
+  src: "../public/fonts/SuisseIntl-Regular.woff2",
+  weight: "400",
+  style: "normal",
+  variable: "--font-suisse",
+  display: "swap",
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -25,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${suisse.variable} ${plexMono.variable}`}>
       <body>{children}</body>
     </html>
   );
