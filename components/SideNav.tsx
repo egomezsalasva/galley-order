@@ -112,9 +112,10 @@ export function SideNav() {
             key={item.href}
             href={item.href}
             className={`${styles.navLink} ${active ? styles.navLinkActive : ""}`}
+            title={item.label}
           >
             {item.icon}
-            <span>{item.label}</span>
+            <span className={styles.navLabel}>{item.label}</span>
           </Link>
         );
       })}
@@ -126,9 +127,14 @@ export function SideNavFallback() {
   return (
     <nav className={styles.nav}>
       {NAV.map((item) => (
-        <Link key={item.href} href={item.href} className={styles.navLink}>
+        <Link
+          key={item.href}
+          href={item.href}
+          className={styles.navLink}
+          title={item.label}
+        >
           {item.icon}
-          <span>{item.label}</span>
+          <span className={styles.navLabel}>{item.label}</span>
         </Link>
       ))}
     </nav>

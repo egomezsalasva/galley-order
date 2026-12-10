@@ -6,7 +6,12 @@ import styles from "./AppShell.module.css";
 export function LogoutButton() {
   return (
     <form action={logoutAction} className={styles.logoutForm}>
-      <button type="submit" className={styles.logoutButton}>
+      <button
+        type="submit"
+        className={styles.logoutButton}
+        title="Sign out"
+        aria-label="Sign out"
+      >
         <svg
           className={styles.navIcon}
           width="16"
@@ -23,7 +28,7 @@ export function LogoutButton() {
           <polyline points="8 7 3 12 8 17" />
           <line x1="3" y1="12" x2="15" y2="12" />
         </svg>
-        <span>Sign out</span>
+        <span className={styles.navLabel}>Sign out</span>
       </button>
     </form>
   );

@@ -4,12 +4,18 @@
   height: 100vh;
   overflow: hidden;
   background: var(--sidebar-bg);
+  transition: grid-template-columns 220ms ease;
+}
+
+.shellCollapsed {
+  --sidebar-width: 4.25rem;
 }
 
 .sidebar {
   align-self: stretch;
   height: 100%;
   box-sizing: border-box;
+  overflow-x: hidden;
   overflow-y: auto;
   background: var(--sidebar-bg);
   color: var(--sidebar-text);
@@ -17,18 +23,48 @@
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  transition: padding 220ms ease;
+}
+
+.sidebarCollapsed {
+  padding: 1.25rem 0.55rem 1.25rem;
+  align-items: stretch;
+  gap: 1.5rem;
 }
 
 .brand {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   padding: 0 0.35rem;
   line-height: 0;
+  min-height: 2.25rem;
+}
+
+.sidebarCollapsed .brand {
+  justify-content: center;
+  padding: 0;
 }
 
 .brandLogo {
   width: 100%;
   height: auto;
   max-width: 10.5rem;
+}
+
+.brandMark {
+  display: none;
+  width: 1.85rem;
+  height: auto;
+  color: #c1a366;
+}
+
+.sidebarCollapsed .brandLogo {
+  display: none;
+}
+
+.sidebarCollapsed .brandMark {
+  display: block;
 }
 
 .nav {
@@ -38,8 +74,40 @@
   flex: 1;
 }
 
-.logoutForm {
+.sidebarFooter {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.collapseButton {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+
+.collapseButton:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+
+.collapseLabel {
+  white-space: nowrap;
+}
+
+.logoutForm {
+  margin-top: 0;
 }
 
 .logoutButton {
@@ -75,6 +143,31 @@
   transition:
     background 0.15s ease,
     color 0.15s ease;
+}
+
+.navLabel {
+  white-space: nowrap;
+}
+
+.sidebarCollapsed .navLink,
+.sidebarCollapsed .collapseButton,
+.sidebarCollapsed .logoutButton {
+  justify-content: center;
+  padding: 0.55rem;
+  gap: 0;
+}
+
+.sidebarCollapsed .navLabel,
+.sidebarCollapsed .collapseLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .navIcon {
@@ -811,13 +904,16 @@
 }
 
 @media (max-width: 800px) {
-  .shell {
+  .shell,
+  .shellCollapsed {
+    --sidebar-width: auto;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
     height: 100dvh;
   }
 
-  .sidebar {
+  .sidebar,
+  .sidebarCollapsed {
     z-index: 10;
     height: auto;
     flex-direction: row;
@@ -828,7 +924,12 @@
   }
 
   .brandLogo {
+    display: block;
     max-width: 8.5rem;
+  }
+
+  .brandMark {
+    display: none;
   }
 
   .nav {
@@ -836,6 +937,17 @@
     flex-direction: row;
     flex-wrap: wrap;
     gap: 0.15rem;
+  }
+
+  .sidebarFooter {
+    margin-top: 0;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .collapseButton {
+    display: none;
   }
 
   .logoutForm {
@@ -847,6 +959,23 @@
     width: auto;
     padding: 0.4rem 0.6rem;
     font-size: 0.8rem;
+  }
+
+  .sidebarCollapsed .navLink,
+  .sidebarCollapsed .logoutButton {
+    justify-content: flex-start;
+    padding: 0.4rem 0.6rem;
+    gap: 0.55rem;
+  }
+
+  .sidebarCollapsed .navLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: nowrap;
   }
 
   .navLink {
