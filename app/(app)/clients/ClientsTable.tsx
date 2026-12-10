@@ -48,6 +48,7 @@ export function ClientsTable({
   const [hydrated, setHydrated] = useState(false);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
 
   const filteredRows = useMemo(
     () =>
@@ -82,6 +83,15 @@ export function ClientsTable({
     const def = COLUMN_DEFS.find((c) => c.id === id);
     if (!def || def.locked) return;
     setVisible((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
+
+  function toggleSelected(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   const show = (id: ColumnId) => visible[id];
@@ -128,6 +138,9 @@ export function ClientsTable({
             <DataTable className={styles.stickyTable}>
               <thead>
                 <tr>
+                  <th className={styles.selectCell}>
+                    <span className={styles.selectLabel}>Select</span>
+                  </th>
                   {show("name") ? <th>Name</th> : null}
                   {show("email") ? <th>Email</th> : null}
                   {show("phone") ? <th>Phone</th> : null}
@@ -138,33 +151,52 @@ export function ClientsTable({
                 </tr>
               </thead>
               <tbody>
-                {filteredRows.map((client) => (
-                  <tr key={client.id}>
-                    {show("name") ? <td>{client.name}</td> : null}
-                    {show("email") ? (
-                      <td>{client.email ? client.email : <Muted>—</Muted>}</td>
-                    ) : null}
-                    {show("phone") ? (
-                      <td>{client.phone ? client.phone : <Muted>—</Muted>}</td>
-                    ) : null}
-                    {show("holdedId") ? (
-                      <td>
-                        {client.holdedId ? (
-                          <Mono>{client.holdedId}</Mono>
-                        ) : (
-                          <Muted>—</Muted>
-                        )}
+                {filteredRows.map((client) => {
+                  const selected = selectedIds.has(client.id);
+                  return (
+                    <tr
+                      key={client.id}
+                      className={selected ? styles.rowSelected : undefined}
+                    >
+                      <td className={styles.selectCell}>
+                        <input
+                          type="checkbox"
+                          className={styles.rowCheckbox}
+                          checked={selected}
+                          onChange={() => toggleSelected(client.id)}
+                          aria-label={`Select ${client.name}`}
+                        />
                       </td>
-                    ) : null}
-                    {show("actions") ? (
-                      <td className={uiStyles.actionsCell}>
-                        <form action={removeClient.bind(null, client.id)}>
-                          <DeleteIconButton label="Remove client" />
-                        </form>
-                      </td>
-                    ) : null}
-                  </tr>
-                ))}
+                      {show("name") ? <td>{client.name}</td> : null}
+                      {show("email") ? (
+                        <td>
+                          {client.email ? client.email : <Muted>—</Muted>}
+                        </td>
+                      ) : null}
+                      {show("phone") ? (
+                        <td>
+                          {client.phone ? client.phone : <Muted>—</Muted>}
+                        </td>
+                      ) : null}
+                      {show("holdedId") ? (
+                        <td>
+                          {client.holdedId ? (
+                            <Mono>{client.holdedId}</Mono>
+                          ) : (
+                            <Muted>—</Muted>
+                          )}
+                        </td>
+                      ) : null}
+                      {show("actions") ? (
+                        <td className={uiStyles.actionsCell}>
+                          <form action={removeClient.bind(null, client.id)}>
+                            <DeleteIconButton label="Remove client" />
+                          </form>
+                        </td>
+                      ) : null}
+                    </tr>
+                  );
+                })}
               </tbody>
             </DataTable>
           </div>
