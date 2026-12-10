@@ -1,12 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { PendingAction } from "@/lib/ai-action-tools";
+import {
+  AI_MODELS,
+  DEFAULT_AI_MODEL,
+  getAiModel,
+  type AiModelId,
+} from "@/lib/ai-models";
 import styles from "./AppShell.module.css";
 
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
+  pendingActions?: PendingAction[];
 };
 
 export function AiChatPanel({
@@ -19,6 +28,11 @@ export function AiChatPanel({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
+  const [model, setModel] = useState<AiModelId>(DEFAULT_AI_MODEL);
+  const [modelModalOpen, setModelModalOpen] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -28,9 +42,18 @@ export function AiChatPanel({
   ]);
 
   useEffect(() => {
+    setPortalReady(true);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      if (modelModalOpen) {
+        setModelModalOpen(false);
+        return;
+      }
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     const timer = window.setTimeout(() => inputRef.current?.focus(), 220);
@@ -38,7 +61,7 @@ export function AiChatPanel({
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(timer);
     };
-  }, [open, onClose]);
+  }, [open, onClose, modelModalOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -48,23 +71,129 @@ export function AiChatPanel({
     });
   }, [messages, open]);
 
-  function send() {
+  async function send() {
     const text = draft.trim();
-    if (!text) return;
+    if (!text || busy) return;
+
+    const userMessage: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: "user",
+      text,
+    };
+    const pendingId = `a-pending-${Date.now()}`;
     setDraft("");
+    setBusy(true);
     setMessages((prev) => [
       ...prev,
-      {
-        id: `u-${Date.now()}`,
-        role: "user",
-        text,
-      },
-      {
-        id: `a-${Date.now()}`,
-        role: "assistant",
-        text: "AI replies are not wired up yet — this panel is ready for them.",
-      },
+      userMessage,
+      { id: pendingId, role: "assistant", text: "…" },
     ]);
+
+    try {
+      const history = [...messages, userMessage]
+        .filter((m) => m.id !== "welcome")
+        .map((m) => ({ role: m.role, content: m.text }));
+
+      const response = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history, model }),
+      });
+      const payload = (await response.json()) as {
+        reply?: string;
+        pendingActions?: PendingAction[];
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(payload.error || `Request failed (${response.status})`);
+      }
+
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === pendingId
+            ? {
+                id: pendingId,
+                role: "assistant",
+                text: payload.reply?.trim() || "Done.",
+                pendingActions: payload.pendingActions?.length
+                  ? payload.pendingActions
+                  : undefined,
+              }
+            : m,
+        ),
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Something went wrong";
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === pendingId
+            ? { id: pendingId, role: "assistant", text: `Error: ${message}` }
+            : m,
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function decideAction(
+    messageId: string,
+    action: PendingAction,
+    decision: "accept" | "decline",
+  ) {
+    if (actionBusyId) return;
+    setActionBusyId(action.id);
+    try {
+      const response = await fetch("/api/ai/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, decision }),
+      });
+      const payload = (await response.json()) as {
+        message?: string;
+        error?: string;
+      };
+      if (!response.ok) {
+        throw new Error(payload.error || `Action failed (${response.status})`);
+      }
+
+      setMessages((prev) => {
+        const cleared = prev.map((m) =>
+          m.id === messageId
+            ? {
+                ...m,
+                pendingActions: m.pendingActions?.filter(
+                  (a) => a.id !== action.id,
+                ),
+              }
+            : m,
+        );
+        return [
+          ...cleared,
+          {
+            id: `a-result-${Date.now()}`,
+            role: "assistant",
+            text:
+              payload.message ||
+              (decision === "accept" ? "Done." : "Cancelled."),
+          },
+        ];
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Action failed";
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-err-${Date.now()}`,
+          role: "assistant",
+          text: `Error: ${message}`,
+        },
+      ]);
+    } finally {
+      setActionBusyId(null);
+    }
   }
 
   return (
@@ -77,15 +206,58 @@ export function AiChatPanel({
     >
       <div className={styles.aiMessages} ref={listRef}>
         {messages.map((message) => (
-          <div
-            key={message.id}
-            className={
-              message.role === "user"
-                ? styles.aiBubbleUser
-                : styles.aiBubbleAssistant
-            }
-          >
-            {message.text}
+          <div key={message.id} className={styles.aiMessageBlock}>
+            <div
+              className={
+                message.role === "user"
+                  ? styles.aiBubbleUser
+                  : styles.aiBubbleAssistant
+              }
+            >
+              {message.text}
+            </div>
+            {message.pendingActions?.map((action) => (
+              <div
+                key={action.id}
+                className={`${styles.aiConsent} ${
+                  action.affectsHolded
+                    ? styles.aiConsentHolded
+                    : styles.aiConsentDanger
+                }`}
+              >
+                <p className={styles.aiConsentEyebrow}>
+                  {action.affectsHolded
+                    ? "Holded warning — confirmation required"
+                    : "Warning — confirmation required"}
+                </p>
+                <p className={styles.aiConsentSummary}>{action.summary}</p>
+                {action.affectsHolded ? (
+                  <p className={styles.aiConsentHoldedNote}>
+                    This changes Holded permanently (not only Galley Order).
+                    Documents already in Holded may keep the old name for
+                    display, but the contact itself will be removed.
+                  </p>
+                ) : null}
+                <div className={styles.aiConsentActions}>
+                  <button
+                    type="button"
+                    className={styles.aiConsentDecline}
+                    disabled={actionBusyId === action.id}
+                    onClick={() => decideAction(message.id, action, "decline")}
+                  >
+                    Decline
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.aiConsentAccept}
+                    disabled={actionBusyId === action.id}
+                    onClick={() => decideAction(message.id, action, "accept")}
+                  >
+                    {actionBusyId === action.id ? "Working…" : "Accept"}
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         ))}
       </div>
@@ -94,72 +266,184 @@ export function AiChatPanel({
         className={styles.aiComposer}
         onSubmit={(event) => {
           event.preventDefault();
-          send();
+          void send();
         }}
       >
         <div className={styles.aiComposerBox}>
           <textarea
             ref={inputRef}
             className={styles.aiInput}
-            rows={1}
+            rows={2}
             value={draft}
             placeholder="Ask anything…"
+            disabled={busy}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
-                send();
+                void send();
               }
             }}
           />
           <div className={styles.aiComposerActions}>
             <button
               type="button"
-              className={styles.aiVoice}
-              aria-label="Voice input"
-              title="Voice input"
+              className={styles.aiModelSelect}
+              disabled={busy}
+              aria-haspopup="dialog"
+              aria-expanded={modelModalOpen}
+              onClick={() => setModelModalOpen(true)}
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
-                <path d="M19 11a7 7 0 0 1-14 0" />
-                <path d="M12 19v2" />
-              </svg>
+              {getAiModel(model).label}
             </button>
-            <button
-              type="submit"
-              className={styles.aiSend}
-              disabled={!draft.trim()}
-              aria-label="Send message"
-              title="Send"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.25"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            <div className={styles.aiComposerActionsEnd}>
+              <button
+                type="button"
+                className={styles.aiVoice}
+                aria-label="Voice input"
+                title="Voice input"
+                disabled={busy}
               >
-                <path d="M12 19V5" />
-                <path d="M5 12l7-7 7 7" />
-              </svg>
-            </button>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
+                  <path d="M19 11a7 7 0 0 1-14 0" />
+                  <path d="M12 19v2" />
+                </svg>
+              </button>
+              <button
+                type="submit"
+                className={styles.aiSend}
+                disabled={busy || !draft.trim()}
+                aria-label="Send message"
+                title="Send"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.25"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 19V5" />
+                  <path d="M5 12l7-7 7 7" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </form>
+
+      {portalReady && modelModalOpen
+        ? createPortal(
+            <div className={styles.aiModelModalRoot}>
+              <button
+                type="button"
+                className={styles.aiModelModalBackdrop}
+                aria-label="Close model picker"
+                onClick={() => setModelModalOpen(false)}
+              />
+              <div
+                className={styles.aiModelModal}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="ai-model-modal-title"
+              >
+                <div className={styles.aiModelModalHeader}>
+                  <h2
+                    id="ai-model-modal-title"
+                    className={styles.aiModelModalTitle}
+                  >
+                    Choose model
+                  </h2>
+                  <button
+                    type="button"
+                    className={styles.aiModelModalClose}
+                    aria-label="Close"
+                    onClick={() => setModelModalOpen(false)}
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </div>
+                <p className={styles.aiModelModalLead}>
+                  Cheaper models are fine for most ops questions. Pick a
+                  stronger one when the answer needs more care.
+                </p>
+                <ul className={styles.aiModelList}>
+                  {AI_MODELS.map((entry) => {
+                    const selected = entry.id === model;
+                    return (
+                      <li key={entry.id}>
+                        <button
+                          type="button"
+                          className={`${styles.aiModelOption}${
+                            selected ? ` ${styles.aiModelOptionSelected}` : ""
+                          }`}
+                          onClick={() => {
+                            setModel(entry.id);
+                            setModelModalOpen(false);
+                          }}
+                        >
+                          <span className={styles.aiModelOptionTop}>
+                            <span className={styles.aiModelOptionName}>
+                              {entry.label}
+                              {entry.id === DEFAULT_AI_MODEL ? (
+                                <span className={styles.aiModelDefault}>
+                                  Default
+                                </span>
+                              ) : null}
+                            </span>
+                            <span
+                              className={`${styles.aiModelCost} ${
+                                entry.cost === "low"
+                                  ? styles.aiModelCostLow
+                                  : entry.cost === "mid"
+                                    ? styles.aiModelCostMid
+                                    : styles.aiModelCostHigh
+                              }`}
+                            >
+                              {entry.costLabel}
+                            </span>
+                          </span>
+                          <span className={styles.aiModelOptionBlurb}>
+                            {entry.blurb}
+                          </span>
+                          <span className={styles.aiModelOptionGoodFor}>
+                            Good for: {entry.goodFor}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </aside>
   );
 }
@@ -179,9 +463,7 @@ export function AssistantIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {/* Rounder lip silhouette — fills the icon box */}
       <path d="M3.2 12c1.8-4.6 4.2-7.2 6.6-7.2 1.2 0 1.8.8 2.2 1.5.4-.7 1-1.5 2.2-1.5 2.4 0 4.8 2.6 6.6 7.2-1.8 4.6-4.2 7.2-8.8 7.2s-7-2.6-8.8-7.2z" />
-      {/* Mouth crease */}
       <path d="M3.6 12h16.8" />
     </svg>
   );
