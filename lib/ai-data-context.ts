@@ -11,9 +11,62 @@ import { getSuppliers } from "./suppliers-store";
 const RECENT_ORDERS = 30;
 const NAME_CAP = 80;
 const UNPAID_CAP = 25;
+const RECENT_INVOICES = 40;
 
-/** Compact local snapshot for the AI system prompt (no raw messages / PDFs). */
-export async function buildAiDataContext(): Promise<string> {
+export type AiSnapshotClient = {
+  id: string;
+  name: string;
+  holdedId: string | null;
+  email: string | null;
+  phone: string | null;
+  city: string | null;
+};
+
+export type AiSnapshotInvoice = {
+  id: string;
+  orderId: string;
+  clientName: string;
+  originalName: string;
+  uploadedAt: string;
+  kind: string;
+  paidAt: string | null;
+};
+
+export type AiDataSnapshot = {
+  generatedAt: string;
+  counts: {
+    clients: number;
+    suppliers: number;
+    products: number;
+    orders: number;
+    ordersWithUnmatchedLines: number;
+    ordersMissingInvoiceSet: number;
+    unpaidClientInvoices: number;
+  };
+  recentOrders: Array<{
+    id: string;
+    clientId: string;
+    clientName: string;
+    status: string;
+    createdAt: string;
+    deliveryDueDate: string | null;
+    matchedLines: string;
+    invoices: { supplier: number; client: number; other: number };
+  }>;
+  clients: AiSnapshotClient[];
+  clientsTruncated: boolean;
+  suppliers: Array<{ id: string; name: string; holdedId: string | null }>;
+  suppliersTruncated: boolean;
+  products: Array<{ id: string; name: string; holdedId: string | null }>;
+  productsTruncated: boolean;
+  unpaidClientInvoices: AiSnapshotInvoice[];
+  unpaidTruncated: boolean;
+  recentInvoices: AiSnapshotInvoice[];
+  recentInvoicesTruncated: boolean;
+};
+
+/** Structured snapshot used for prompts and entity-link extraction. */
+export async function buildAiDataSnapshot(): Promise<AiDataSnapshot> {
   const [orders, clients, products, suppliers, invoiceCounts, invoices] =
     await Promise.all([
       getOrders(),
@@ -58,7 +111,17 @@ export async function buildAiDataContext(): Promise<string> {
     };
   });
 
-  const snapshot = {
+  const mapInvoice = (inv: (typeof invoices)[number]): AiSnapshotInvoice => ({
+    id: inv.id,
+    orderId: inv.orderId,
+    clientName: inv.clientName,
+    originalName: inv.originalName,
+    uploadedAt: inv.uploadedAt,
+    kind: inv.kind,
+    paidAt: inv.paidAt,
+  });
+
+  return {
     generatedAt: new Date().toISOString(),
     counts: {
       clients: clients.length,
@@ -91,15 +154,14 @@ export async function buildAiDataContext(): Promise<string> {
       holdedId: p.holdedId,
     })),
     productsTruncated: products.length > NAME_CAP,
-    unpaidClientInvoices: unpaid.slice(0, UNPAID_CAP).map((inv) => ({
-      id: inv.id,
-      orderId: inv.orderId,
-      clientName: inv.clientName,
-      originalName: inv.originalName,
-      uploadedAt: inv.uploadedAt,
-    })),
+    unpaidClientInvoices: unpaid.slice(0, UNPAID_CAP).map(mapInvoice),
     unpaidTruncated: unpaid.length > UNPAID_CAP,
+    recentInvoices: invoices.slice(0, RECENT_INVOICES).map(mapInvoice),
+    recentInvoicesTruncated: invoices.length > RECENT_INVOICES,
   };
+}
 
-  return JSON.stringify(snapshot);
+/** Compact local snapshot JSON for the AI system prompt. */
+export async function buildAiDataContext(): Promise<string> {
+  return JSON.stringify(await buildAiDataSnapshot());
 }

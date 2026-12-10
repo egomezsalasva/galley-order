@@ -366,6 +366,60 @@
   border-bottom-left-radius: 4px;
 }
 
+.aiOrderLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.aiOrderLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid rgba(159, 213, 200, 0.4);
+  border-radius: 999px;
+  background: rgba(12, 107, 92, 0.28);
+  color: #b8e7db;
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.aiOrderLink:hover {
+  background: rgba(12, 107, 92, 0.42);
+  color: #e4f3ef;
+}
+
+.aiEntityLinkOrder {
+  border-color: rgba(159, 213, 200, 0.4);
+  background: rgba(12, 107, 92, 0.28);
+  color: #b8e7db;
+}
+
+.aiEntityLinkClient {
+  border-color: rgba(147, 197, 253, 0.45);
+  background: rgba(30, 64, 175, 0.35);
+  color: #bfdbfe;
+}
+
+.aiEntityLinkClient:hover {
+  background: rgba(30, 64, 175, 0.5);
+  color: #dbeafe;
+}
+
+.aiEntityLinkInvoice {
+  border-color: rgba(253, 230, 138, 0.45);
+  background: rgba(120, 53, 15, 0.4);
+  color: #fde68a;
+}
+
+.aiEntityLinkInvoice:hover {
+  background: rgba(120, 53, 15, 0.55);
+  color: #fef3c7;
+}
+
 .aiComposer {
   padding: 0.75rem 1rem 1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);

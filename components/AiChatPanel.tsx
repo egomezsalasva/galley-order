@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PendingAction } from "@/lib/ai-action-tools";
+import type { AiEntityLink } from "@/lib/ai-entity-links";
 import {
   AI_MODELS,
   DEFAULT_AI_MODEL,
@@ -12,13 +14,26 @@ import {
 import styles from "./AppShell.module.css";
 
 const TTS_STORAGE_KEY = "galley-orders.ai.tts";
+const ORDER_ID_RE = /\bGO-\d{4}-\d{4}\b/g;
 
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
   pendingActions?: PendingAction[];
+  links?: AiEntityLink[];
 };
+
+function fallbackOrderLinks(text: string): AiEntityLink[] {
+  const matches = text.match(ORDER_ID_RE);
+  if (!matches?.length) return [];
+  return [...new Set(matches)].map((orderId) => ({
+    kind: "order" as const,
+    id: orderId,
+    label: `Open ${orderId}`,
+    href: `/orders/${orderId}`,
+  }));
+}
 
 export function AiChatPanel({
   open,
@@ -186,6 +201,7 @@ export function AiChatPanel({
       const payload = (await response.json()) as {
         reply?: string;
         pendingActions?: PendingAction[];
+        links?: AiEntityLink[];
         error?: string;
       };
 
@@ -194,6 +210,8 @@ export function AiChatPanel({
       }
 
       const reply = payload.reply?.trim() || "Done.";
+      const links =
+        payload.links?.length ? payload.links : fallbackOrderLinks(reply);
       setMessages((prev) =>
         prev.map((m) =>
           m.id === pendingId
@@ -204,6 +222,7 @@ export function AiChatPanel({
                 pendingActions: payload.pendingActions?.length
                   ? payload.pendingActions
                   : undefined,
+                links: links.length ? links : undefined,
               }
             : m,
         ),
@@ -292,7 +311,12 @@ export function AiChatPanel({
       inert={!open ? true : undefined}
     >
       <div className={styles.aiMessages} ref={listRef}>
-        {messages.map((message) => (
+        {messages.map((message) => {
+          const links =
+            message.role === "assistant"
+              ? (message.links ?? fallbackOrderLinks(message.text))
+              : [];
+          return (
           <div key={message.id} className={styles.aiMessageBlock}>
             <div
               className={
@@ -303,6 +327,25 @@ export function AiChatPanel({
             >
               {message.text}
             </div>
+            {links.length > 0 ? (
+              <div className={styles.aiOrderLinks}>
+                {links.map((link) => (
+                  <Link
+                    key={`${link.kind}:${link.id}`}
+                    href={link.href}
+                    className={`${styles.aiOrderLink} ${
+                      link.kind === "client"
+                        ? styles.aiEntityLinkClient
+                        : link.kind === "invoice"
+                          ? styles.aiEntityLinkInvoice
+                          : styles.aiEntityLinkOrder
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
             {message.pendingActions?.map((action) => (
               <div
                 key={action.id}
@@ -346,7 +389,8 @@ export function AiChatPanel({
               </div>
             ))}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <form

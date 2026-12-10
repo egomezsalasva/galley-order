@@ -4,7 +4,11 @@ import {
   pendingActionsFromToolCalls,
   type PendingAction,
 } from "./ai-action-tools";
-import { buildAiDataContext } from "./ai-data-context";
+import { buildAiDataSnapshot } from "./ai-data-context";
+import {
+  extractEntityLinks,
+  type AiEntityLink,
+} from "./ai-entity-links";
 import { resolveAiModel, type AiModelId } from "./ai-models";
 
 export type ChatTurn = {
@@ -16,6 +20,7 @@ export type AiChatResult = {
   reply: string;
   pendingActions: PendingAction[];
   model: AiModelId;
+  links: AiEntityLink[];
 };
 
 function getClient(): OpenAI {
@@ -35,16 +40,20 @@ Rules:
 - Answer using ONLY the DATA SNAPSHOT JSON below (plus the conversation).
 - If something is not in the snapshot, say you don't have that data.
 - Never invent order ids, client ids, or invoice ids.
+- Prefer order ids (GO-YYYY-NNNN), exact client names from the snapshot, invoice file names (originalName), and dates when referring to invoices.
+- When you mention a client, use their exact name from the snapshot so the UI can link them.
+- When you mention an invoice, use the exact file name from the snapshot (and the related order id when useful).
+- Do NOT mention local invoice database ids (inv_…) unless the user explicitly asks for the DB/invoice id.
 - For ANY delete or edit that would change data (especially Holded), you MUST call the matching tool to propose the action. Do not claim you already deleted or edited anything.
 - Holded deletes are permanent and also remove the local client — always use the delete_client tool when the user asks to delete a client/contact.
-- Prefer concise, practical answers. Use ids when helpful.`;
+- Prefer concise, practical answers. Use order ids when helpful.`;
 
 export async function runAiChat(options: {
   messages: ChatTurn[];
   model?: unknown;
 }): Promise<AiChatResult> {
   const model = resolveAiModel(options.model);
-  const snapshot = await buildAiDataContext();
+  const snapshot = await buildAiDataSnapshot();
   const client = getClient();
 
   const history = options.messages
@@ -62,7 +71,7 @@ export async function runAiChat(options: {
     messages: [
       {
         role: "system",
-        content: `${SYSTEM_RULES}\n\nDATA SNAPSHOT:\n${snapshot}`,
+        content: `${SYSTEM_RULES}\n\nDATA SNAPSHOT:\n${JSON.stringify(snapshot)}`,
       },
       ...history,
     ],
@@ -83,5 +92,7 @@ export async function runAiChat(options: {
     reply = "I couldn't generate a reply. Try again.";
   }
 
-  return { reply, pendingActions, model };
+  const links = extractEntityLinks(reply, snapshot);
+
+  return { reply, pendingActions, model, links };
 }
