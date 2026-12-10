@@ -5,6 +5,7 @@ import {
   getInvoiceKindCountsByOrderId,
 } from "./order-invoices-store";
 import { getOrders } from "./orders-store";
+import { listDuplicateGroups } from "./product-duplicates";
 import { getProducts } from "./products-store";
 import { getSuppliers } from "./suppliers-store";
 
@@ -12,6 +13,7 @@ const RECENT_ORDERS = 30;
 const NAME_CAP = 80;
 const UNPAID_CAP = 25;
 const RECENT_INVOICES = 40;
+const DUP_GROUPS_CAP = 100;
 
 export type AiSnapshotClient = {
   id: string;
@@ -42,7 +44,13 @@ export type AiDataSnapshot = {
     ordersWithUnmatchedLines: number;
     ordersMissingInvoiceSet: number;
     unpaidClientInvoices: number;
+    productDuplicateGroups: number;
   };
+  /** Precomputed near-duplicate product groups (same logic as overview). */
+  productDuplicateGroups: Array<{
+    members: Array<{ id: string; name: string }>;
+  }>;
+  productDuplicateGroupsTruncated: boolean;
   recentOrders: Array<{
     id: string;
     clientId: string;
@@ -92,6 +100,17 @@ export async function buildAiDataSnapshot(): Promise<AiDataSnapshot> {
   });
   const unpaid = invoices.filter((inv) => inv.kind === "client" && !inv.paidAt);
 
+  const productById = new Map(products.map((p) => [p.id, p]));
+  const duplicateIdGroups = listDuplicateGroups(products);
+  const productDuplicateGroups = duplicateIdGroups
+    .slice(0, DUP_GROUPS_CAP)
+    .map((memberIds) => ({
+      members: memberIds.map((id) => ({
+        id,
+        name: productById.get(id)?.name ?? id,
+      })),
+    }));
+
   const recent = orders.slice(0, RECENT_ORDERS).map((order) => {
     const matched = order.lines.filter((l) => l.matched).length;
     const counts = invoiceCounts.get(order.id) ?? {
@@ -131,7 +150,10 @@ export async function buildAiDataSnapshot(): Promise<AiDataSnapshot> {
       ordersWithUnmatchedLines: unmatchedOrders.length,
       ordersMissingInvoiceSet: missingInvoiceOrders.length,
       unpaidClientInvoices: unpaid.length,
+      productDuplicateGroups: duplicateIdGroups.length,
     },
+    productDuplicateGroups,
+    productDuplicateGroupsTruncated: duplicateIdGroups.length > DUP_GROUPS_CAP,
     recentOrders: recent,
     clients: clients.slice(0, NAME_CAP).map((c) => ({
       id: c.id,

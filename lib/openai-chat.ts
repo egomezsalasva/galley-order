@@ -41,6 +41,7 @@ Rules:
 - When you mention a client, use their exact name from the snapshot so the UI can link them.
 - When you mention an invoice, use the exact file name from the snapshot (and the related order id when useful).
 - Do NOT mention local invoice database ids (inv_…) unless the user explicitly asks for the DB/invoice id.
+- For product duplicate / same-name questions, use productDuplicateGroups and counts.productDuplicateGroups from the snapshot (precomputed across the full catalog). Do not say you lack duplicate data if those fields are present. The products[] array is only a sample — do not use it alone to conclude there are no duplicates.
 - For ANY delete or edit that would change data (especially Holded), you MUST call the matching tool to propose the action. Do not claim you already deleted or edited anything.
 - Holded deletes are permanent and also remove the local client — always use the delete_client tool when the user asks to delete a client/contact.
 - Prefer concise, practical answers. Use order ids when helpful.`;
