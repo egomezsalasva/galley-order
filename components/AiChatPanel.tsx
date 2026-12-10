@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import ReactMarkdown from "react-markdown";
 import type { PendingAction } from "@/lib/ai-action-tools";
 import type { AiEntityLink } from "@/lib/ai-entity-links";
 import {
@@ -210,8 +211,9 @@ export function AiChatPanel({
       }
 
       const reply = payload.reply?.trim() || "Done.";
-      const links =
-        payload.links?.length ? payload.links : fallbackOrderLinks(reply);
+      const links = payload.links?.length
+        ? payload.links
+        : fallbackOrderLinks(reply);
       setMessages((prev) =>
         prev.map((m) =>
           m.id === pendingId
@@ -317,78 +319,86 @@ export function AiChatPanel({
               ? (message.links ?? fallbackOrderLinks(message.text))
               : [];
           return (
-          <div key={message.id} className={styles.aiMessageBlock}>
-            <div
-              className={
-                message.role === "user"
-                  ? styles.aiBubbleUser
-                  : styles.aiBubbleAssistant
-              }
-            >
-              {message.text}
-            </div>
-            {links.length > 0 ? (
-              <div className={styles.aiOrderLinks}>
-                {links.map((link) => (
-                  <Link
-                    key={`${link.kind}:${link.id}`}
-                    href={link.href}
-                    className={`${styles.aiOrderLink} ${
-                      link.kind === "client"
-                        ? styles.aiEntityLinkClient
-                        : link.kind === "invoice"
-                          ? styles.aiEntityLinkInvoice
-                          : styles.aiEntityLinkOrder
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-            {message.pendingActions?.map((action) => (
+            <div key={message.id} className={styles.aiMessageBlock}>
               <div
-                key={action.id}
-                className={`${styles.aiConsent} ${
-                  action.affectsHolded
-                    ? styles.aiConsentHolded
-                    : styles.aiConsentDanger
-                }`}
+                className={
+                  message.role === "user"
+                    ? styles.aiBubbleUser
+                    : styles.aiBubbleAssistant
+                }
               >
-                <p className={styles.aiConsentEyebrow}>
-                  {action.affectsHolded
-                    ? "Holded warning — confirmation required"
-                    : "Warning — confirmation required"}
-                </p>
-                <p className={styles.aiConsentSummary}>{action.summary}</p>
-                {action.affectsHolded ? (
-                  <p className={styles.aiConsentHoldedNote}>
-                    This changes Holded permanently (not only Galley Order).
-                    Documents already in Holded may keep the old name for
-                    display, but the contact itself will be removed.
-                  </p>
-                ) : null}
-                <div className={styles.aiConsentActions}>
-                  <button
-                    type="button"
-                    className={styles.aiConsentDecline}
-                    disabled={actionBusyId === action.id}
-                    onClick={() => decideAction(message.id, action, "decline")}
-                  >
-                    Decline
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.aiConsentAccept}
-                    disabled={actionBusyId === action.id}
-                    onClick={() => decideAction(message.id, action, "accept")}
-                  >
-                    {actionBusyId === action.id ? "Working…" : "Accept"}
-                  </button>
-                </div>
+                {message.role === "assistant" ? (
+                  <div className={styles.aiMarkdown}>
+                    <ReactMarkdown>{message.text}</ReactMarkdown>
+                  </div>
+                ) : (
+                  message.text
+                )}
               </div>
-            ))}
-          </div>
+              {links.length > 0 ? (
+                <div className={styles.aiOrderLinks}>
+                  {links.map((link) => (
+                    <Link
+                      key={`${link.kind}:${link.id}`}
+                      href={link.href}
+                      className={`${styles.aiOrderLink} ${
+                        link.kind === "client"
+                          ? styles.aiEntityLinkClient
+                          : link.kind === "invoice"
+                            ? styles.aiEntityLinkInvoice
+                            : styles.aiEntityLinkOrder
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+              {message.pendingActions?.map((action) => (
+                <div
+                  key={action.id}
+                  className={`${styles.aiConsent} ${
+                    action.affectsHolded
+                      ? styles.aiConsentHolded
+                      : styles.aiConsentDanger
+                  }`}
+                >
+                  <p className={styles.aiConsentEyebrow}>
+                    {action.affectsHolded
+                      ? "Holded warning — confirmation required"
+                      : "Warning — confirmation required"}
+                  </p>
+                  <p className={styles.aiConsentSummary}>{action.summary}</p>
+                  {action.affectsHolded ? (
+                    <p className={styles.aiConsentHoldedNote}>
+                      This changes Holded permanently (not only Galley Order).
+                      Documents already in Holded may keep the old name for
+                      display, but the contact itself will be removed.
+                    </p>
+                  ) : null}
+                  <div className={styles.aiConsentActions}>
+                    <button
+                      type="button"
+                      className={styles.aiConsentDecline}
+                      disabled={actionBusyId === action.id}
+                      onClick={() =>
+                        decideAction(message.id, action, "decline")
+                      }
+                    >
+                      Decline
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.aiConsentAccept}
+                      disabled={actionBusyId === action.id}
+                      onClick={() => decideAction(message.id, action, "accept")}
+                    >
+                      {actionBusyId === action.id ? "Working…" : "Accept"}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           );
         })}
       </div>
@@ -437,9 +447,7 @@ export function AiChatPanel({
                     : "Turn on spoken replies"
                 }
                 aria-pressed={ttsEnabled}
-                title={
-                  ttsEnabled ? "Spoken replies on" : "Spoken replies off"
-                }
+                title={ttsEnabled ? "Spoken replies on" : "Spoken replies off"}
                 disabled={busy}
                 onClick={() => setTtsEnabled((value) => !value)}
               >

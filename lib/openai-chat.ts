@@ -5,10 +5,7 @@ import {
   type PendingAction,
 } from "./ai-action-tools";
 import { buildAiDataSnapshot } from "./ai-data-context";
-import {
-  extractEntityLinks,
-  type AiEntityLink,
-} from "./ai-entity-links";
+import { extractEntityLinks, type AiEntityLink } from "./ai-entity-links";
 import { resolveAiModel, type AiModelId } from "./ai-models";
 
 export type ChatTurn = {

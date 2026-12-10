@@ -254,7 +254,70 @@
   border-radius: 12px;
   font-size: 0.9rem;
   line-height: 1.4;
-  white-space: pre-wrap;
+}
+
+.aiMarkdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.aiMarkdown > :first-child {
+  margin-top: 0;
+}
+
+.aiMarkdown > :last-child {
+  margin-bottom: 0;
+}
+
+.aiMarkdown p,
+.aiMarkdown ul,
+.aiMarkdown ol {
+  margin: 0;
+}
+
+.aiMarkdown strong {
+  font-weight: 700;
+  color: inherit;
+}
+
+.aiMarkdown em {
+  font-style: italic;
+}
+
+.aiMarkdown ul,
+.aiMarkdown ol {
+  padding-left: 1.15rem;
+}
+
+.aiMarkdown li {
+  margin: 0.15rem 0;
+}
+
+.aiMarkdown code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+}
+
+.aiMarkdown pre {
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.aiMarkdown pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.aiMarkdown a {
+  color: #9fd5c8;
+  text-decoration: underline;
 }
 
 .aiConsent {
@@ -357,6 +420,7 @@
   background: var(--accent);
   color: #fff;
   border-bottom-right-radius: 4px;
+  white-space: pre-wrap;
 }
 
 .aiBubbleAssistant {
