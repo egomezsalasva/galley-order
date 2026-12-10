@@ -92,12 +92,31 @@
   color: #fff;
 }
 
+.mainColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100vh;
+  padding: 0 1rem 1rem 0;
+  box-sizing: border-box;
+}
+
+.topBar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.35rem;
+  box-sizing: border-box;
+}
+
 .main {
   position: relative;
-  margin: 1rem 1rem 1rem 0;
+  flex: 1;
+  margin: 0;
   padding: 2rem 2.25rem;
   max-width: none;
-  height: calc(100vh - 2rem);
   min-height: 0;
   box-sizing: border-box;
   background: var(--bg);
@@ -149,8 +168,19 @@
     font-size: 0.85rem;
   }
 
+  .mainColumn {
+    height: auto;
+    min-height: 0;
+    padding: 0 1rem 1rem;
+  }
+
+  .topBar {
+    min-height: 2.5rem;
+    padding: 0.15rem 0.15rem 0.35rem;
+  }
+
   .main {
-    margin: 0 1rem 1rem;
+    margin: 0;
     padding: 1.25rem;
     height: auto;
     min-height: 0;

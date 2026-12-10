@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { BackLink } from "@/components/BackLink";
+import { BreadcrumbLeaf } from "@/components/breadcrumb-context";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
 import {
@@ -112,23 +113,8 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href="/orders" className={styles.backLink}>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M15 18l-6-6 6-6" />
-        </svg>
-        Back to orders
-      </Link>
-
+      <BreadcrumbLeaf label={order.id} />
+      <BackLink href="/orders" label="Back to orders" />
       <PageHeader
         title={`${client?.name ?? "Order"} [${order.id}]`}
         actions={<Badge tone={statusTone(order.status)}>{order.status}</Badge>}

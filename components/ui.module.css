@@ -1,3 +1,96 @@
+.breadcrumbs {
+  margin: 0;
+}
+
+.breadcrumbsOnDark .breadcrumbSep {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.breadcrumbsOnDark .breadcrumbLink {
+  color: var(--sidebar-muted);
+}
+
+.breadcrumbsOnDark .breadcrumbLink:hover {
+  color: #fff;
+}
+
+.breadcrumbsOnDark .breadcrumbCurrent {
+  color: #fff;
+}
+
+.breadcrumbList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.breadcrumbSep {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.breadcrumbLink {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.breadcrumbLink:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.breadcrumbCurrent {
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(28rem, 50vw);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.backLink svg {
+  flex-shrink: 0;
+}
+
+.backLink:hover {
+  color: var(--text);
+  background: #eef3f6;
+  border-color: color-mix(in srgb, var(--border) 70%, var(--text-muted));
+}
+
 .pageHeader {
   margin-bottom: 1.5rem;
 }

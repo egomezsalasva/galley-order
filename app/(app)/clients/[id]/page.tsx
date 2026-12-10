@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
+import { BackLink } from "@/components/BackLink";
+import { BreadcrumbLeaf } from "@/components/breadcrumb-context";
 import {
   Badge,
   DataTable,
@@ -201,23 +203,8 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className={styles.detailPage}>
-      <Link href="/clients" className={styles.backLink}>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M15 18l-6-6 6-6" />
-        </svg>
-        Back to clients
-      </Link>
-
+      <BreadcrumbLeaf label={client.name} />
+      <BackLink href="/clients" label="Back to clients" />
       <div className={styles.heroCard}>
         <div className={styles.heroMain}>
           <PageHeader title={client.name} />

@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { BackLink } from "@/components/BackLink";
+import { BreadcrumbLeaf } from "@/components/breadcrumb-context";
 import { EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 import { getPriceHistoryForProduct } from "@/lib/product-suppliers-price-history-store";
 import { getProductSuppliersForProduct } from "@/lib/product-suppliers-store";
@@ -33,23 +34,8 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href="/products" className={styles.backLink}>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M15 18l-6-6 6-6" />
-        </svg>
-        Back to products
-      </Link>
-
+      <BreadcrumbLeaf label={product.name} />
+      <BackLink href="/products" label="Back to products" />
       <PageHeader title={product.name} />
       {product.description ? (
         <p className={styles.productDescription}>{product.description}</p>
