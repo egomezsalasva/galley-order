@@ -11,6 +11,8 @@ import {
 } from "@/lib/ai-models";
 import styles from "./AppShell.module.css";
 
+const TTS_STORAGE_KEY = "galley-orders.ai.tts";
+
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -27,10 +29,16 @@ export function AiChatPanel({
 }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const objectUrlRef = useRef<string | null>(null);
+  const speakGenRef = useRef(0);
+  const ttsEnabledRef = useRef(false);
   const [draft, setDraft] = useState("");
   const [model, setModel] = useState<AiModelId>(DEFAULT_AI_MODEL);
   const [modelModalOpen, setModelModalOpen] = useState(false);
   const [portalReady, setPortalReady] = useState(false);
+  const [ttsEnabled, setTtsEnabled] = useState(false);
+  const [ttsHydrated, setTtsHydrated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -43,7 +51,83 @@ export function AiChatPanel({
 
   useEffect(() => {
     setPortalReady(true);
+    try {
+      const stored = window.localStorage.getItem(TTS_STORAGE_KEY);
+      const enabled = stored === "1";
+      setTtsEnabled(enabled);
+      ttsEnabledRef.current = enabled;
+    } catch {
+      /* ignore */
+    }
+    setTtsHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!ttsHydrated) return;
+    ttsEnabledRef.current = ttsEnabled;
+    try {
+      window.localStorage.setItem(TTS_STORAGE_KEY, ttsEnabled ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+    if (!ttsEnabled) stopSpeech();
+  }, [ttsEnabled, ttsHydrated]);
+
+  function stopSpeech() {
+    speakGenRef.current += 1;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+      audioRef.current.load();
+      audioRef.current = null;
+    }
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+  }
+
+  async function speakText(text: string) {
+    if (!ttsEnabledRef.current) return;
+    const cleaned = text.trim();
+    if (!cleaned || cleaned === "…" || cleaned.startsWith("Error:")) return;
+
+    stopSpeech();
+    const gen = speakGenRef.current;
+
+    try {
+      const response = await fetch("/api/ai/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleaned.slice(0, 4000) }),
+      });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(payload?.error || `TTS failed (${response.status})`);
+      }
+      if (gen !== speakGenRef.current || !ttsEnabledRef.current) return;
+
+      const blob = await response.blob();
+      if (gen !== speakGenRef.current || !ttsEnabledRef.current) return;
+
+      const url = URL.createObjectURL(blob);
+      objectUrlRef.current = url;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.addEventListener("ended", () => {
+        if (objectUrlRef.current === url) {
+          URL.revokeObjectURL(url);
+          objectUrlRef.current = null;
+          audioRef.current = null;
+        }
+      });
+      await audio.play();
+    } catch {
+      /* TTS is best-effort; keep chat usable */
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -109,13 +193,14 @@ export function AiChatPanel({
         throw new Error(payload.error || `Request failed (${response.status})`);
       }
 
+      const reply = payload.reply?.trim() || "Done.";
       setMessages((prev) =>
         prev.map((m) =>
           m.id === pendingId
             ? {
                 id: pendingId,
                 role: "assistant",
-                text: payload.reply?.trim() || "Done.",
+                text: reply,
                 pendingActions: payload.pendingActions?.length
                   ? payload.pendingActions
                   : undefined,
@@ -123,6 +208,7 @@ export function AiChatPanel({
             : m,
         ),
       );
+      void speakText(reply);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Something went wrong";
@@ -159,6 +245,8 @@ export function AiChatPanel({
         throw new Error(payload.error || `Action failed (${response.status})`);
       }
 
+      const resultText =
+        payload.message || (decision === "accept" ? "Done." : "Cancelled.");
       setMessages((prev) => {
         const cleared = prev.map((m) =>
           m.id === messageId
@@ -175,12 +263,11 @@ export function AiChatPanel({
           {
             id: `a-result-${Date.now()}`,
             role: "assistant",
-            text:
-              payload.message ||
-              (decision === "accept" ? "Done." : "Cancelled."),
+            text: resultText,
           },
         ];
       });
+      void speakText(resultText);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Action failed";
       setMessages((prev) => [
@@ -297,6 +384,23 @@ export function AiChatPanel({
               {getAiModel(model).label}
             </button>
             <div className={styles.aiComposerActionsEnd}>
+              <button
+                type="button"
+                className={`${styles.aiTts}${ttsEnabled ? ` ${styles.aiTtsActive}` : ""}`}
+                aria-label={
+                  ttsEnabled
+                    ? "Turn off spoken replies"
+                    : "Turn on spoken replies"
+                }
+                aria-pressed={ttsEnabled}
+                title={
+                  ttsEnabled ? "Spoken replies on" : "Spoken replies off"
+                }
+                disabled={busy}
+                onClick={() => setTtsEnabled((value) => !value)}
+              >
+                <AssistantIcon />
+              </button>
               <button
                 type="button"
                 className={styles.aiVoice}
