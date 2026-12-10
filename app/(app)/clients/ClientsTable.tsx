@@ -4,26 +4,18 @@ import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ListTableToolbar } from "@/components/ListTableToolbar";
 import sticky from "@/components/sticky-list.module.css";
-import {
-  Badge,
-  DataTable,
-  DeleteIconButton,
-  EmptyState,
-  Mono,
-  Muted,
-} from "@/components/ui";
-import uiStyles from "@/components/ui.module.css";
+import { Badge, DataTable, EmptyState, Muted } from "@/components/ui";
+import type { ClientPendingOrder } from "@/lib/client-status";
+import { displayClientName } from "@/lib/format";
 import { loadVisibleColumns, matchesSearch } from "@/lib/list-table";
 import type { Client } from "@/lib/types";
-import { removeClient } from "./actions";
 import styles from "./clients.module.css";
 
 const COLUMN_DEFS = [
   { id: "name", label: "Name", locked: true },
   { id: "email", label: "Email", locked: false },
   { id: "phone", label: "Phone", locked: false },
-  { id: "holdedId", label: "Holded ID", locked: false },
-  { id: "actions", label: "Actions", locked: false },
+  { id: "status", label: "Status", locked: false },
 ] as const;
 
 type ColumnId = (typeof COLUMN_DEFS)[number]["id"];
@@ -34,23 +26,62 @@ const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   name: true,
   email: true,
   phone: true,
-  holdedId: true,
-  actions: true,
+  status: true,
 };
+
+function ClientStatusCell({ orders }: { orders: ClientPendingOrder[] }) {
+  if (orders.length === 0) return null;
+
+  return (
+    <div className={styles.statusBadges}>
+      {orders.map((order) => (
+        <Link
+          key={order.id}
+          href={`/orders/${order.id}`}
+          className={styles.statusLink}
+        >
+          <Badge tone="warn">
+            <span className={styles.statusBadgeContent}>
+              <svg
+                className={styles.statusWarnIcon}
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path d="M9 12h6" />
+                <path d="M9 16h4" />
+              </svg>
+              Order {order.id}
+            </span>
+          </Badge>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export function ClientsTable({
   rows,
   countLabel,
+  pendingOrdersByClientId,
 }: {
   rows: Client[];
   countLabel: string;
+  pendingOrdersByClientId: Record<string, ClientPendingOrder[]>;
 }) {
   const [visible, setVisible] =
     useState<Record<ColumnId, boolean>>(DEFAULT_VISIBLE);
   const [hydrated, setHydrated] = useState(false);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
 
   const filteredRows = useMemo(
     () =>
@@ -85,15 +116,6 @@ export function ClientsTable({
     const def = COLUMN_DEFS.find((c) => c.id === id);
     if (!def || def.locked) return;
     setVisible((prev) => ({ ...prev, [id]: !prev[id] }));
-  }
-
-  function toggleSelected(id: string) {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
   }
 
   const show = (id: ColumnId) => visible[id];
@@ -140,42 +162,26 @@ export function ClientsTable({
             <DataTable className={sticky.stickyTable}>
               <thead>
                 <tr>
-                  <th className={styles.selectCell}>
-                    <span className={styles.selectLabel}>Select</span>
-                  </th>
-                  {show("name") ? <th>Name</th> : null}
+                  {show("name") ? (
+                    <th className={styles.nameCell}>Name</th>
+                  ) : null}
                   {show("email") ? <th>Email</th> : null}
                   {show("phone") ? <th>Phone</th> : null}
-                  {show("holdedId") ? <th>Holded ID</th> : null}
-                  {show("actions") ? (
-                    <th className={uiStyles.actionsCell}>Actions</th>
-                  ) : null}
+                  {show("status") ? <th>Status</th> : null}
                 </tr>
               </thead>
               <tbody>
                 {filteredRows.map((client) => {
-                  const selected = selectedIds.has(client.id);
+                  const pending = pendingOrdersByClientId[client.id] ?? [];
                   return (
-                    <tr
-                      key={client.id}
-                      className={selected ? styles.rowSelected : undefined}
-                    >
-                      <td className={styles.selectCell}>
-                        <input
-                          type="checkbox"
-                          className={styles.rowCheckbox}
-                          checked={selected}
-                          onChange={() => toggleSelected(client.id)}
-                          aria-label={`Select ${client.name}`}
-                        />
-                      </td>
+                    <tr key={client.id}>
                       {show("name") ? (
-                        <td>
+                        <td className={styles.nameCell}>
                           <Link
                             href={`/clients/${client.id}`}
                             className={styles.clientLink}
                           >
-                            {client.name}
+                            {displayClientName(client.name)}
                           </Link>
                         </td>
                       ) : null}
@@ -189,20 +195,9 @@ export function ClientsTable({
                           {client.phone ? client.phone : <Muted>—</Muted>}
                         </td>
                       ) : null}
-                      {show("holdedId") ? (
+                      {show("status") ? (
                         <td>
-                          {client.holdedId ? (
-                            <Mono>{client.holdedId}</Mono>
-                          ) : (
-                            <Muted>—</Muted>
-                          )}
-                        </td>
-                      ) : null}
-                      {show("actions") ? (
-                        <td className={uiStyles.actionsCell}>
-                          <form action={removeClient.bind(null, client.id)}>
-                            <DeleteIconButton label="Remove client" />
-                          </form>
+                          <ClientStatusCell orders={pending} />
                         </td>
                       ) : null}
                     </tr>

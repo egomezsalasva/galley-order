@@ -12,12 +12,14 @@ import {
   PageHeader,
 } from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
+import { displayClientName } from "@/lib/format";
 import { getContactById, type HoldedContact } from "@/lib/holded";
 import { orderInvoiceProgress } from "@/lib/order-invoice-progress";
 import { getInvoiceKindCountsByOrderId } from "@/lib/order-invoices-store";
 import { statusTone } from "@/lib/order-status";
 import { getOrdersByClientId } from "@/lib/orders-store";
 import { CollapsiblePanel } from "../CollapsiblePanel";
+import { DeleteClientSection } from "../DeleteClientSection";
 import styles from "../clients.module.css";
 
 type PageProps = {
@@ -190,6 +192,7 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
 
   const tradeName = asText(contact?.trade_name) ?? asText(contact?.tradeName);
   const holdedName = asText(contact?.name);
+  const legalName = holdedName ?? client.name;
   const holdedId = asText(contact?.id) ?? client.holdedId ?? client.id;
   const clientRecord =
     contact?.client_record && typeof contact.client_record === "object"
@@ -204,10 +207,13 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className={styles.detailPage}>
       <BreadcrumbLeaf label={client.name} />
-      <BackLink href="/clients" label="Back to clients" />
+      <div className={styles.detailToolbar}>
+        <BackLink href="/clients" label="Back to clients" />
+        <DeleteClientSection clientId={client.id} legalName={legalName} />
+      </div>
       <div className={styles.heroCard}>
         <div className={styles.heroMain}>
-          <PageHeader title={client.name} />
+          <PageHeader title={displayClientName(client.name)} />
           {tradeName && tradeName !== client.name ? (
             <p className={styles.heroTradeName}>{tradeName}</p>
           ) : null}
@@ -237,11 +243,7 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
         <CollapsiblePanel title="Identity">
           {error ? <EmptyState>{error}</EmptyState> : null}
           <dl className={styles.fieldGrid}>
-            <Field
-              label="Name (legal)"
-              value={holdedName ?? client.name}
-              addHref={addHref}
-            />
+            <Field label="Name (legal)" value={legalName} addHref={addHref} />
             <Field
               label="Nombre comercial"
               value={tradeName}

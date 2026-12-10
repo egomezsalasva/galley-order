@@ -19,10 +19,7 @@ const BreadcrumbContext = createContext<BreadcrumbContextValue | null>(null);
 
 export function BreadcrumbProvider({ children }: { children: ReactNode }) {
   const [leafLabel, setLeafLabel] = useState<string | null>(null);
-  const value = useMemo(
-    () => ({ leafLabel, setLeafLabel }),
-    [leafLabel],
-  );
+  const value = useMemo(() => ({ leafLabel, setLeafLabel }), [leafLabel]);
   return (
     <BreadcrumbContext.Provider value={value}>
       {children}

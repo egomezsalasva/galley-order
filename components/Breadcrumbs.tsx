@@ -26,7 +26,10 @@ export function Breadcrumbs({
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           return (
-            <li key={`${item.label}-${index}`} className={styles.breadcrumbItem}>
+            <li
+              key={`${item.label}-${index}`}
+              className={styles.breadcrumbItem}
+            >
               {index > 0 ? (
                 <span className={styles.breadcrumbSep} aria-hidden="true">
                   /

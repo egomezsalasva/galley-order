@@ -1,5 +1,24 @@
 import { parseAmount } from "./price-calc";
 
+/**
+ * Spanish company suffixes kept in capitals after title-casing.
+ * Use lookaround instead of \b so trailing dots in "SL." stay in the match.
+ */
+const COMPANY_SUFFIX =
+  /(?<=^|[\s,/(.-])(s\.?\s*l(?:\.\s*u)?\.?|s\.?\s*a(?:\.\s*u)?\.?|s\.?\s*l\.?\s*l\.?)(?=$|[\s,)/.-])/gi;
+
+/** Display-only title case for client names (does not change stored values). */
+export function displayClientName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return name;
+  const titled = trimmed
+    .toLocaleLowerCase("es")
+    .replace(/(^|[\s/-])\S/g, (ch) => ch.toLocaleUpperCase("es"));
+  return titled.replace(COMPANY_SUFFIX, (suffix) =>
+    suffix.toLocaleUpperCase("es"),
+  );
+}
+
 /** Formats Holded-style price strings (e.g. "24,52" / "24.52") as EUR. */
 export function formatEuroPrice(value: string): string {
   const amount = parseAmount(value);

@@ -154,6 +154,35 @@ export async function getContactById(
   return payload as HoldedContact;
 }
 
+/** Permanently deletes a contact in Holded. 404 is treated as already gone. */
+export async function deleteContactById(contactId: string): Promise<void> {
+  const id = contactId.trim();
+  if (!id) throw new Error("Contact id is required");
+
+  const response = await fetch(
+    `${BASE_URL}/contacts/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${getApiKey()}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    },
+  );
+
+  if (response.ok || response.status === 204 || response.status === 404) {
+    return;
+  }
+
+  const detail = await response.text().catch(() => "");
+  throw new Error(
+    `Holded delete contact failed (${response.status})${
+      detail ? `: ${detail}` : ""
+    }`,
+  );
+}
+
 /** Fetches every product page (includes stock fields when inventory is enabled). */
 export async function listProducts(
   limit = PRODUCTS_PAGE_SIZE,
