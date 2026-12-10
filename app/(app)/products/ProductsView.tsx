@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Badge, PageHeader } from "@/components/ui";
+import { Badge } from "@/components/ui";
 import { duplicateGroupKey } from "@/lib/product-duplicates";
 import { DuplicateResolveModal } from "./DuplicateResolveModal";
 import { ProductsTable, type ProductTableRow } from "./ProductsTable";
@@ -109,7 +109,6 @@ export function ProductsView({
     const ids = pendingGroups[groupIndex];
     if (!ids) return;
     const key = duplicateGroupKey(ids);
-    // Stay on the same index; this group drops out and the next slides in.
     if (kind === "ignore") {
       setIgnored((prev) => new Set([...prev, key]));
     } else {
@@ -119,30 +118,24 @@ export function ProductsView({
 
   return (
     <>
-      <PageHeader
-        title="Products"
-        actions={
-          <>
-            {dupLabel ? (
-              <button
-                type="button"
-                className={styles.dupBadgeButton}
-                onClick={() => {
-                  setGroupIndex(0);
-                  setReviewOpen(true);
-                }}
-                aria-label={`Review ${dupLabel}`}
-              >
-                <Badge tone="warn">{dupLabel}</Badge>
-              </button>
-            ) : null}
-            <Badge tone="neutral">{countLabel}</Badge>
-          </>
-        }
-      />
-
       <ProductsTable
         rows={visibleRows}
+        countLabel={countLabel}
+        headerActions={
+          dupLabel ? (
+            <button
+              type="button"
+              className={styles.dupBadgeButton}
+              onClick={() => {
+                setGroupIndex(0);
+                setReviewOpen(true);
+              }}
+              aria-label={`Review ${dupLabel}`}
+            >
+              <Badge tone="warn">{dupLabel}</Badge>
+            </button>
+          ) : null
+        }
         emptyMessage={
           tab === "stock"
             ? "Stock tracking coming later. Products in stock will show up here."

@@ -59,6 +59,13 @@
   max-width: 22rem;
 }
 
+.stickySearch {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  justify-self: stretch;
+}
+
 .searchLabel {
   position: absolute;
   width: 1px;

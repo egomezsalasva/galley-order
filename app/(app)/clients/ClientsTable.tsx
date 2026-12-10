@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ListTableToolbar } from "@/components/ListTableToolbar";
+import sticky from "@/components/sticky-list.module.css";
 import {
   Badge,
   DataTable,
@@ -97,15 +98,15 @@ export function ClientsTable({
   const show = (id: ColumnId) => visible[id];
 
   return (
-    <div className={styles.page}>
-      <div className={styles.stickyHeader}>
-        <div className={styles.stickyRow}>
-          <div className={styles.titleGroup}>
-            <h1 className={styles.title}>Clients</h1>
+    <div className={sticky.page}>
+      <div className={sticky.stickyHeader}>
+        <div className={sticky.stickyRow}>
+          <div className={sticky.titleGroup}>
+            <h1 className={sticky.title}>Clients</h1>
             <Badge tone="neutral">{countLabel}</Badge>
           </div>
           <ListTableToolbar
-            className={styles.inlineToolbar}
+            className={sticky.inlineToolbar}
             searchPlaceholder="Search clients…"
             query={query}
             onQueryChange={setQuery}
@@ -115,7 +116,7 @@ export function ClientsTable({
             showColumns={false}
           />
           <ListTableToolbar
-            className={styles.columnsOnly}
+            className={sticky.columnsOnly}
             columns={COLUMN_DEFS}
             visible={visible}
             onToggle={toggle}
@@ -125,7 +126,7 @@ export function ClientsTable({
       </div>
 
       {filteredRows.length === 0 ? (
-        <div className={styles.empty}>
+        <div className={sticky.empty}>
           <EmptyState>
             {query.trim()
               ? "No clients match that search."
@@ -133,9 +134,9 @@ export function ClientsTable({
           </EmptyState>
         </div>
       ) : (
-        <div className={styles.tableCard}>
-          <div className={styles.tableScroll}>
-            <DataTable className={styles.stickyTable}>
+        <div className={sticky.tableCard}>
+          <div className={sticky.tableScroll}>
+            <DataTable className={sticky.stickyTable}>
               <thead>
                 <tr>
                   <th className={styles.selectCell}>

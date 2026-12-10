@@ -2,8 +2,9 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ListTableToolbar } from "@/components/ListTableToolbar";
-import styles from "@/components/list-table.module.css";
+import sticky from "@/components/sticky-list.module.css";
 import {
+  Badge,
   DataTable,
   DeleteIconButton,
   EmptyState,
@@ -35,7 +36,13 @@ const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   actions: true,
 };
 
-export function SuppliersTable({ rows }: { rows: Supplier[] }) {
+export function SuppliersTable({
+  rows,
+  countLabel,
+}: {
+  rows: Supplier[];
+  countLabel: string;
+}) {
   const [visible, setVisible] =
     useState<Record<ColumnId, boolean>>(DEFAULT_VISIBLE);
   const [hydrated, setHydrated] = useState(false);
@@ -74,65 +81,92 @@ export function SuppliersTable({ rows }: { rows: Supplier[] }) {
   const show = (id: ColumnId) => visible[id];
 
   return (
-    <div className={styles.tableShell}>
-      <ListTableToolbar
-        searchPlaceholder="Search suppliers…"
-        query={query}
-        onQueryChange={setQuery}
-        columns={COLUMN_DEFS}
-        visible={visible}
-        onToggle={toggle}
-      />
+    <div className={sticky.page}>
+      <div className={sticky.stickyHeader}>
+        <div className={sticky.stickyRow}>
+          <div className={sticky.titleGroup}>
+            <h1 className={sticky.title}>Suppliers</h1>
+            <Badge tone="neutral">{countLabel}</Badge>
+          </div>
+          <ListTableToolbar
+            className={sticky.inlineToolbar}
+            searchPlaceholder="Search suppliers…"
+            query={query}
+            onQueryChange={setQuery}
+            columns={COLUMN_DEFS}
+            visible={visible}
+            onToggle={toggle}
+            showColumns={false}
+          />
+          <ListTableToolbar
+            className={sticky.columnsOnly}
+            columns={COLUMN_DEFS}
+            visible={visible}
+            onToggle={toggle}
+            showSearch={false}
+          />
+        </div>
+      </div>
 
       {filteredRows.length === 0 ? (
-        <EmptyState>
-          {query.trim()
-            ? "No suppliers match that search."
-            : "No suppliers to show."}
-        </EmptyState>
+        <div className={sticky.empty}>
+          <EmptyState>
+            {query.trim()
+              ? "No suppliers match that search."
+              : "No suppliers to show."}
+          </EmptyState>
+        </div>
       ) : (
-        <DataTable>
-          <thead>
-            <tr>
-              {show("name") ? <th>Name</th> : null}
-              {show("email") ? <th>Email</th> : null}
-              {show("phone") ? <th>Phone</th> : null}
-              {show("holdedId") ? <th>Holded ID</th> : null}
-              {show("actions") ? (
-                <th className={uiStyles.actionsCell}>Actions</th>
-              ) : null}
-            </tr>
-          </thead>
-          <tbody>
-            {filteredRows.map((supplier) => (
-              <tr key={supplier.id}>
-                {show("name") ? <td>{supplier.name}</td> : null}
-                {show("email") ? (
-                  <td>{supplier.email ? supplier.email : <Muted>—</Muted>}</td>
-                ) : null}
-                {show("phone") ? (
-                  <td>{supplier.phone ? supplier.phone : <Muted>—</Muted>}</td>
-                ) : null}
-                {show("holdedId") ? (
-                  <td>
-                    {supplier.holdedId ? (
-                      <Mono>{supplier.holdedId}</Mono>
-                    ) : (
-                      <Muted>—</Muted>
-                    )}
-                  </td>
-                ) : null}
-                {show("actions") ? (
-                  <td className={uiStyles.actionsCell}>
-                    <form action={removeSupplier.bind(null, supplier.id)}>
-                      <DeleteIconButton label="Remove supplier" />
-                    </form>
-                  </td>
-                ) : null}
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <div className={sticky.tableCard}>
+          <div className={sticky.tableScroll}>
+            <DataTable className={sticky.stickyTable}>
+              <thead>
+                <tr>
+                  {show("name") ? <th>Name</th> : null}
+                  {show("email") ? <th>Email</th> : null}
+                  {show("phone") ? <th>Phone</th> : null}
+                  {show("holdedId") ? <th>Holded ID</th> : null}
+                  {show("actions") ? (
+                    <th className={uiStyles.actionsCell}>Actions</th>
+                  ) : null}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRows.map((supplier) => (
+                  <tr key={supplier.id}>
+                    {show("name") ? <td>{supplier.name}</td> : null}
+                    {show("email") ? (
+                      <td>
+                        {supplier.email ? supplier.email : <Muted>—</Muted>}
+                      </td>
+                    ) : null}
+                    {show("phone") ? (
+                      <td>
+                        {supplier.phone ? supplier.phone : <Muted>—</Muted>}
+                      </td>
+                    ) : null}
+                    {show("holdedId") ? (
+                      <td>
+                        {supplier.holdedId ? (
+                          <Mono>{supplier.holdedId}</Mono>
+                        ) : (
+                          <Muted>—</Muted>
+                        )}
+                      </td>
+                    ) : null}
+                    {show("actions") ? (
+                      <td className={uiStyles.actionsCell}>
+                        <form action={removeSupplier.bind(null, supplier.id)}>
+                          <DeleteIconButton label="Remove supplier" />
+                        </form>
+                      </td>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          </div>
+        </div>
       )}
     </div>
   );
