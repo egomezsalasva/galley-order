@@ -6,7 +6,7 @@ export type InvoiceGroup = {
   invoices: OrderInvoiceWithContext[];
 };
 
-function madridParts(iso: string): { year: string; month: string } {
+export function madridParts(iso: string): { year: string; month: string } {
   const date = new Date(iso);
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Madrid",
@@ -19,13 +19,16 @@ function madridParts(iso: string): { year: string; month: string } {
   };
 }
 
-function monthLabel(year: string, month: string): string {
+/** Same labels as the Invoices page "By month" folders (es-ES). */
+export function monthLabel(year: string, month: string): string {
   const date = new Date(`${year}-${month}-01T12:00:00`);
-  return date.toLocaleDateString("es-ES", {
+  const label = date.toLocaleDateString("es-ES", {
     month: "long",
     year: "numeric",
     timeZone: "Europe/Madrid",
   });
+  // Capitalize first letter for Drive folder readability.
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 export function groupInvoicesByMonth(

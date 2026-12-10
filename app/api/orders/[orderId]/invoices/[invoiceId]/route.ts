@@ -17,7 +17,10 @@ export async function GET(_request: Request, context: RouteContext) {
 
   let bytes: Buffer;
   try {
-    bytes = await readInvoicePdf(invoice.storedPath);
+    bytes = await readInvoicePdf({
+      storedPath: invoice.storedPath,
+      driveFileId: invoice.driveFileId,
+    });
   } catch {
     notFound();
   }

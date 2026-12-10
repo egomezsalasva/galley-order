@@ -15,6 +15,7 @@ import {
   setOrderInvoicePaid,
 } from "@/lib/order-invoices-store";
 import { requireSession } from "@/lib/auth/session";
+import { clientById } from "@/lib/clients-store";
 import { getOrderById } from "@/lib/orders-store";
 
 export async function uploadOrderInvoice(
@@ -35,11 +36,14 @@ export async function uploadOrderInvoice(
 
   const order = await getOrderById(orderId);
   if (!order) return { ok: false, error: "Order not found" };
+  const client = await clientById(order.clientId);
+  const clientName = client?.name?.trim() || "Unknown client";
 
   try {
     const bytes = Buffer.from(await file.arrayBuffer());
     const saved = await saveInvoicePdf({
       orderId,
+      clientName,
       kind: kindRaw,
       originalName: file.name || "invoice.pdf",
       bytes,
@@ -52,6 +56,7 @@ export async function uploadOrderInvoice(
       kind: kindRaw,
       originalName: file.name || "invoice.pdf",
       storedPath: saved.storedPath,
+      driveFileId: saved.driveFileId,
       mimeType: saved.mimeType,
       sizeBytes: saved.sizeBytes,
       uploadedAt: new Date().toISOString(),
@@ -59,7 +64,11 @@ export async function uploadOrderInvoice(
     });
   } catch (error) {
     const message =
-      error instanceof InvoiceStorageError ? error.message : "Upload failed";
+      error instanceof InvoiceStorageError
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : "Upload failed";
     return { ok: false, error: message };
   }
 
@@ -84,7 +93,10 @@ export async function deleteOrderInvoice(
     return { ok: false, error: "Invoice not found" };
   }
 
-  await deleteInvoicePdf(invoice.storedPath);
+  await deleteInvoicePdf({
+    storedPath: invoice.storedPath,
+    driveFileId: invoice.driveFileId,
+  });
   await removeOrderInvoice(invoice.id);
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/invoices");

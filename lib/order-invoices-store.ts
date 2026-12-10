@@ -66,6 +66,7 @@ export async function getAllInvoicesWithContext(): Promise<
       kind: orderInvoices.kind,
       originalName: orderInvoices.originalName,
       storedPath: orderInvoices.storedPath,
+      driveFileId: orderInvoices.driveFileId,
       mimeType: orderInvoices.mimeType,
       sizeBytes: orderInvoices.sizeBytes,
       uploadedAt: orderInvoices.uploadedAt,

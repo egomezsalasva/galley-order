@@ -95,6 +95,8 @@ export type OrderInvoice = {
   kind: OrderInvoiceKind;
   originalName: string;
   storedPath: string;
+  /** Google Drive file id; null for legacy local uploads. */
+  driveFileId: string | null;
   mimeType: string;
   sizeBytes: number;
   uploadedAt: string;

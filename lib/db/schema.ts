@@ -96,6 +96,8 @@ export const orderInvoices = pgTable("order_invoices", {
   kind: text("kind").notNull().$type<OrderInvoiceKind>(),
   originalName: text("original_name").notNull(),
   storedPath: text("stored_path").notNull(),
+  /** Google Drive file id when stored in Drive; null = legacy local file. */
+  driveFileId: text("drive_file_id"),
   mimeType: text("mime_type").notNull(),
   sizeBytes: integer("size_bytes").notNull(),
   uploadedAt: timestamp("uploaded_at", {

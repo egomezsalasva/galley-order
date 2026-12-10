@@ -35,7 +35,6 @@ function LoginShell({ children }: { children: React.ReactNode }) {
           />
         </div>
         <h1 className={styles.title}>Sign in</h1>
-        <p className={styles.subtitle}>Enter the app password to continue.</p>
         {children}
       </div>
     </div>
