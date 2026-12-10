@@ -9,19 +9,19 @@ import {
   listProducts,
 } from "@/lib/holded";
 import { formatStoredAmount, parseAmount } from "@/lib/price-calc";
-import { upsertProductProviderPrice } from "@/lib/product-pricing";
+import { upsertProductSupplierPrice } from "@/lib/product-pricing";
 import {
-  appendProductProviderPriceHistory,
+  appendProductSupplierPriceHistory,
   getPriceHistoryForProduct,
-  getProductProviderPriceHistory,
-  saveProductProviderPriceHistory,
-} from "@/lib/product-providers-price-history-store";
+  getProductSupplierPriceHistory,
+  saveProductSupplierPriceHistory,
+} from "@/lib/product-suppliers-price-history-store";
 import {
-  addProductProviderLink,
-  getProductProviders,
-  getProductProvidersForProduct,
-  saveProductProviders,
-} from "@/lib/product-providers-store";
+  addProductSupplierLink,
+  getProductSuppliers,
+  getProductSuppliersForProduct,
+  saveProductSuppliers,
+} from "@/lib/product-suppliers-store";
 import { mergeDuplicateProducts } from "@/lib/merge-duplicate-products";
 import { getOrderById, updateOrder } from "@/lib/orders-store";
 import {
@@ -29,9 +29,9 @@ import {
   removeProductById,
   saveProducts,
 } from "@/lib/products-store";
-import { getProviders } from "@/lib/providers-store";
+import { getSuppliers } from "@/lib/suppliers-store";
 import { requireSession } from "@/lib/auth/session";
-import type { ProductProviderLink } from "@/lib/types";
+import type { ProductSupplierLink } from "@/lib/types";
 
 export async function dumpProductsFromHolded(): Promise<void> {
   await requireSession();
@@ -42,24 +42,24 @@ export async function dumpProductsFromHolded(): Promise<void> {
   const supplierNames = contactNamesById(contacts);
   const catalog = holdedProductsToProducts(holdedProducts);
 
-  const existing = await getProductProviders();
-  let links: ProductProviderLink[] = existing.map(
-    ({ productId, providerId, providerName }) => ({
+  const existing = await getProductSuppliers();
+  let links: ProductSupplierLink[] = existing.map(
+    ({ productId, supplierId, supplierName }) => ({
       productId,
-      providerId,
-      providerName,
+      supplierId,
+      supplierName,
     }),
   );
-  let history = await getProductProviderPriceHistory();
+  let history = await getProductSupplierPriceHistory();
   let priceChanges = 0;
 
   for (const holded of holdedProducts) {
     const supplier = holdedProductSupplier(holded, supplierNames);
     if (!supplier) continue;
-    const result = upsertProductProviderPrice(links, history, {
+    const result = upsertProductSupplierPrice(links, history, {
       productId: holded.id,
-      providerId: supplier.providerId,
-      providerName: supplier.providerName,
+      supplierId: supplier.supplierId,
+      supplierName: supplier.supplierName,
       purchasePrice: supplier.purchasePrice,
       sellingPrice: supplier.sellingPrice,
     });
@@ -69,11 +69,11 @@ export async function dumpProductsFromHolded(): Promise<void> {
   }
 
   await saveProducts(catalog);
-  await saveProductProviders(links);
-  await saveProductProviderPriceHistory(history);
+  await saveProductSuppliers(links);
+  await saveProductSupplierPriceHistory(history);
 
   console.log(
-    `[holded] dumped ${catalog.length} products; ${links.length} product-providers; ${priceChanges} price upserts/changes`,
+    `[holded] dumped ${catalog.length} products; ${links.length} product-suppliers; ${priceChanges} price upserts/changes`,
   );
   revalidatePath("/products");
   revalidatePath("/");
@@ -81,7 +81,7 @@ export async function dumpProductsFromHolded(): Promise<void> {
 
 export async function removeProduct(id: string): Promise<void> {
   await requireSession();
-  // product_providers + price history cascade on product delete
+  // product_suppliers + price history cascade on product delete
   await removeProductById(id);
   revalidatePath("/products");
   revalidatePath("/");
@@ -114,19 +114,19 @@ export async function resolveProductDuplicates(
   return { ok: true };
 }
 
-export async function updateProductProviderPrice(
+export async function updateProductSupplierPrice(
   formData: FormData,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   await requireSession();
   const productId = String(formData.get("productId") ?? "").trim();
-  const providerId = String(formData.get("providerId") ?? "").trim();
+  const supplierId = String(formData.get("supplierId") ?? "").trim();
   const purchaseRaw = String(formData.get("purchasePrice") ?? "").trim();
   const sellingRaw = String(formData.get("sellingPrice") ?? "").trim();
   const orderId = String(formData.get("orderId") ?? "").trim();
   const lineIndexRaw = String(formData.get("lineIndex") ?? "").trim();
 
   if (!productId) return { ok: false, error: "Product is required" };
-  if (!providerId) return { ok: false, error: "Provider is required" };
+  if (!supplierId) return { ok: false, error: "Supplier is required" };
 
   const purchaseAmount = parseAmount(purchaseRaw);
   const sellingAmount = parseAmount(sellingRaw);
@@ -137,42 +137,42 @@ export async function updateProductProviderPrice(
     return { ok: false, error: "Enter a valid selling price" };
   }
 
-  const [providers, history, catalogProviders] = await Promise.all([
-    getProductProvidersForProduct(productId),
+  const [suppliers, history, catalogSuppliers] = await Promise.all([
+    getProductSuppliersForProduct(productId),
     getPriceHistoryForProduct(productId),
-    getProviders(),
+    getSuppliers(),
   ]);
-  let current = providers.find((row) => row.providerId === providerId);
-  let providerName = current?.providerName ?? null;
+  let current = suppliers.find((row) => row.supplierId === supplierId);
+  let supplierName = current?.supplierName ?? null;
 
   if (!current) {
-    const catalogRow = catalogProviders.find((row) => row.id === providerId);
+    const catalogRow = catalogSuppliers.find((row) => row.id === supplierId);
     if (!catalogRow) {
-      return { ok: false, error: "Provider not found" };
+      return { ok: false, error: "Supplier not found" };
     }
-    providerName = catalogRow.name;
-    await addProductProviderLink({
+    supplierName = catalogRow.name;
+    await addProductSupplierLink({
       productId,
-      providerId,
-      providerName,
+      supplierId,
+      supplierName,
     });
   }
 
   const purchasePrice = formatStoredAmount(purchaseAmount);
   const sellingPrice = formatStoredAmount(sellingAmount);
 
-  const links: ProductProviderLink[] = providers.map(
-    ({ productId: pid, providerId: prid, providerName: pname }) => ({
+  const links: ProductSupplierLink[] = suppliers.map(
+    ({ productId: pid, supplierId: prid, supplierName: pname }) => ({
       productId: pid,
-      providerId: prid,
-      providerName: pname,
+      supplierId: prid,
+      supplierName: pname,
     }),
   );
 
-  const result = upsertProductProviderPrice(links, history, {
+  const result = upsertProductSupplierPrice(links, history, {
     productId,
-    providerId,
-    providerName,
+    supplierId,
+    supplierName,
     purchasePrice,
     sellingPrice,
     orderId: orderId || null,
@@ -180,7 +180,7 @@ export async function updateProductProviderPrice(
 
   if (result.changed) {
     const added = result.history[result.history.length - 1];
-    if (added) await appendProductProviderPriceHistory(added);
+    if (added) await appendProductSupplierPriceHistory(added);
   }
 
   if (orderId && lineIndexRaw !== "") {
@@ -198,8 +198,8 @@ export async function updateProductProviderPrice(
       index === lineIndex
         ? {
             ...row,
-            providerId,
-            providerName,
+            supplierId,
+            supplierName,
             purchasePrice,
             sellingPrice,
             purchaseRecordedAt: new Date().toISOString(),

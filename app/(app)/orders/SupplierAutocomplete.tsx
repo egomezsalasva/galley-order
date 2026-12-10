@@ -7,22 +7,22 @@ function normalize(text: string): string {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 }
 
-export type ProviderOption = {
+export type SupplierOption = {
   id: string;
   name: string;
 };
 
-export function ProviderAutocomplete({
-  providers,
+export function SupplierAutocomplete({
+  suppliers,
   value,
   onChange,
   disabled,
   inputClassName,
-  emptyLabel = "Type to search providers",
+  emptyLabel = "Type to search suppliers",
 }: {
-  providers: ProviderOption[];
+  suppliers: SupplierOption[];
   value: string;
-  onChange: (providerId: string) => void;
+  onChange: (supplierId: string) => void;
   disabled?: boolean;
   inputClassName?: string;
   emptyLabel?: string;
@@ -31,29 +31,29 @@ export function ProviderAutocomplete({
   const inputId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const selected = providers.find((row) => row.id === value) ?? null;
+  const selected = suppliers.find((row) => row.id === value) ?? null;
   const [query, setQuery] = useState(selected?.name ?? "");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
 
   useEffect(() => {
-    const next = providers.find((row) => row.id === value) ?? null;
+    const next = suppliers.find((row) => row.id === value) ?? null;
     setQuery(next?.name ?? "");
-  }, [value, providers]);
+  }, [value, suppliers]);
 
   useEffect(() => {
     inputRef.current?.setCustomValidity(
-      selected ? "" : "Select a provider from the list",
+      selected ? "" : "Select a supplier from the list",
     );
   }, [selected]);
 
   const filtered = useMemo(() => {
     const q = normalize(query);
-    if (!q) return providers.slice(0, 12);
-    return providers
+    if (!q) return suppliers.slice(0, 12);
+    return suppliers
       .filter((row) => normalize(row.name).includes(q))
       .slice(0, 12);
-  }, [providers, query]);
+  }, [suppliers, query]);
 
   useEffect(() => {
     setHighlight(0);
@@ -70,9 +70,9 @@ export function ProviderAutocomplete({
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, [open]);
 
-  function pick(provider: ProviderOption) {
-    onChange(provider.id);
-    setQuery(provider.name);
+  function pick(supplier: SupplierOption) {
+    onChange(supplier.id);
+    setQuery(supplier.name);
     setOpen(false);
   }
 
@@ -106,7 +106,7 @@ export function ProviderAutocomplete({
   }
 
   const placeholder =
-    providers.length === 0 ? "No providers available" : emptyLabel;
+    suppliers.length === 0 ? "No suppliers available" : emptyLabel;
 
   return (
     <div className={styles.autocomplete} ref={rootRef}>
@@ -126,7 +126,7 @@ export function ProviderAutocomplete({
         }
         autoComplete="off"
         placeholder={placeholder}
-        disabled={disabled || providers.length === 0}
+        disabled={disabled || suppliers.length === 0}
         value={query}
         required
         onChange={(event) => {
@@ -141,20 +141,20 @@ export function ProviderAutocomplete({
         onKeyDown={onKeyDown}
       />
 
-      {open && providers.length > 0 ? (
+      {open && suppliers.length > 0 ? (
         <ul id={listId} className={styles.autocompleteList} role="listbox">
           {filtered.length === 0 ? (
             <li className={styles.autocompleteEmpty} role="presentation">
               No matches
             </li>
           ) : (
-            filtered.map((provider, index) => {
+            filtered.map((supplier, index) => {
               const active = index === highlight;
-              const isSelected = selected?.id === provider.id;
+              const isSelected = selected?.id === supplier.id;
               return (
                 <li
-                  key={provider.id}
-                  id={`${listId}-option-${provider.id}`}
+                  key={supplier.id}
+                  id={`${listId}-option-${supplier.id}`}
                   role="option"
                   aria-selected={isSelected}
                   className={`${styles.autocompleteOption}${
@@ -163,10 +163,10 @@ export function ProviderAutocomplete({
                   onMouseEnter={() => setHighlight(index)}
                   onMouseDown={(event) => {
                     event.preventDefault();
-                    pick(provider);
+                    pick(supplier);
                   }}
                 >
-                  {provider.name}
+                  {supplier.name}
                 </li>
               );
             })

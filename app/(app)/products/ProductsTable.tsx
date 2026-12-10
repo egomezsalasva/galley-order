@@ -31,7 +31,7 @@ export type ProductTableRow = {
   sellingPrice: string | null;
   margin: PriceMargin | null;
   holdedId: string | null;
-  providers: { providerId: string; label: string }[];
+  suppliers: { supplierId: string; label: string }[];
 };
 
 const COLUMN_DEFS = [
@@ -39,7 +39,7 @@ const COLUMN_DEFS = [
   { id: "description", label: "Description", locked: false },
   { id: "purchasePrice", label: "Purchase price", locked: false },
   { id: "sellingPrice", label: "Selling price", locked: false },
-  { id: "providers", label: "Providers", locked: false },
+  { id: "suppliers", label: "Suppliers", locked: false },
   { id: "holdedId", label: "Holded ID", locked: false },
   { id: "actions", label: "Actions", locked: false },
 ] as const;
@@ -53,7 +53,7 @@ const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   description: true,
   purchasePrice: true,
   sellingPrice: true,
-  providers: true,
+  suppliers: true,
   holdedId: true,
   actions: true,
 };
@@ -87,7 +87,7 @@ function rowMatches(row: ProductTableRow, query: string): boolean {
     row.purchasePrice ?? "",
     row.sellingPrice ?? "",
     row.holdedId ?? "",
-    ...row.providers.map((p) => p.label),
+    ...row.suppliers.map((p) => p.label),
   ]
     .map(normalize)
     .join(" ");
@@ -233,7 +233,7 @@ export function ProductsTable({
               {show("description") ? <th>Description</th> : null}
               {show("purchasePrice") ? <th>Purchase price</th> : null}
               {show("sellingPrice") ? <th>Selling price</th> : null}
-              {show("providers") ? <th>Providers</th> : null}
+              {show("suppliers") ? <th>Suppliers</th> : null}
               {show("holdedId") ? <th>Holded ID</th> : null}
               {show("actions") ? (
                 <th className={uiStyles.actionsCell}>Actions</th>
@@ -287,19 +287,19 @@ export function ProductsTable({
                     )}
                   </td>
                 ) : null}
-                {show("providers") ? (
+                {show("suppliers") ? (
                   <td>
-                    {product.providers.length === 0 ? (
+                    {product.suppliers.length === 0 ? (
                       <Muted>—</Muted>
                     ) : (
-                      <div className={styles.providerPills}>
-                        {product.providers.map((provider) => (
+                      <div className={styles.supplierPills}>
+                        {product.suppliers.map((supplier) => (
                           <span
-                            key={provider.providerId}
-                            className={styles.providerPill}
-                            title={provider.label}
+                            key={supplier.supplierId}
+                            className={styles.supplierPill}
+                            title={supplier.label}
                           >
-                            {provider.label}
+                            {supplier.label}
                           </span>
                         ))}
                       </div>

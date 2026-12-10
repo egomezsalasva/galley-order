@@ -5,15 +5,15 @@ import { connection } from "next/server";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
 import {
-  applyDefaultProviders,
-  sortProvidersByPrice,
-} from "@/lib/order-line-providers";
+  applyDefaultSuppliers,
+  sortSuppliersByPrice,
+} from "@/lib/order-line-suppliers";
 import { statusFromLines, statusTone } from "@/lib/order-status";
 import { getInvoicesForOrder } from "@/lib/order-invoices-store";
 import { getOrderById, updateOrder } from "@/lib/orders-store";
-import { getProductProviders } from "@/lib/product-providers-store";
-import { getProviders } from "@/lib/providers-store";
-import type { ProductProvider } from "@/lib/types";
+import { getProductSuppliers } from "@/lib/product-suppliers-store";
+import { getSuppliers } from "@/lib/suppliers-store";
+import type { ProductSupplier } from "@/lib/types";
 import styles from "../orders.module.css";
 import { ClientMessageSection } from "./ClientMessageSection";
 import { OrderDetailsSection } from "./OrderDetailsSection";
@@ -36,23 +36,23 @@ function formatWhen(iso: string): string {
 async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
-  const [loaded, allProviders, catalogProviders, invoices] = await Promise.all([
+  const [loaded, allSuppliers, catalogSuppliers, invoices] = await Promise.all([
     getOrderById(id),
-    getProductProviders(),
-    getProviders(),
+    getProductSuppliers(),
+    getSuppliers(),
     getInvoicesForOrder(id),
   ]);
   if (!loaded) notFound();
 
-  // Fill missing provider picks with cheapest (or the only) option.
-  const normalizedLines = applyDefaultProviders(loaded.lines, allProviders);
+  // Fill missing supplier picks with cheapest (or the only) option.
+  const normalizedLines = applyDefaultSuppliers(loaded.lines, allSuppliers);
   const nextStatus = statusFromLines(normalizedLines);
   const needsPersist =
     nextStatus !== loaded.status ||
     normalizedLines.some((line, index) => {
       const prev = loaded.lines[index]!;
       return (
-        line.providerId !== prev.providerId ||
+        line.supplierId !== prev.supplierId ||
         line.purchasePrice !== prev.purchasePrice
       );
     });
@@ -69,14 +69,14 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
     : { ...loaded, lines: normalizedLines, status: nextStatus };
 
   const client = await clientById(order.clientId);
-  const providersByProduct = new Map<string, ProductProvider[]>();
-  for (const row of allProviders) {
-    const list = providersByProduct.get(row.productId) ?? [];
+  const suppliersByProduct = new Map<string, ProductSupplier[]>();
+  for (const row of allSuppliers) {
+    const list = suppliersByProduct.get(row.productId) ?? [];
     list.push(row);
-    providersByProduct.set(row.productId, list);
+    suppliersByProduct.set(row.productId, list);
   }
-  for (const [productId, list] of providersByProduct) {
-    providersByProduct.set(productId, sortProvidersByPrice(list));
+  for (const [productId, list] of suppliersByProduct) {
+    suppliersByProduct.set(productId, sortSuppliersByPrice(list));
   }
 
   const matchedEntries = order.lines
@@ -86,14 +86,14 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
     .map((line, lineIndex) => ({ line, lineIndex }))
     .filter(({ line }) => !line.matched);
 
-  const uniqueProviderIds = new Set(
+  const uniqueSupplierIds = new Set(
     order.lines
-      .map((line) => line.providerId)
+      .map((line) => line.supplierId)
       .filter((id): id is string => Boolean(id)),
   );
-  const providerInvoiceNeeded = uniqueProviderIds.size;
-  const providerInvoiceCount = invoices.filter(
-    (invoice) => invoice.kind === "provider",
+  const supplierInvoiceNeeded = uniqueSupplierIds.size;
+  const supplierInvoiceCount = invoices.filter(
+    (invoice) => invoice.kind === "supplier",
   ).length;
   const clientInvoices = invoices.filter(
     (invoice) => invoice.kind === "client",
@@ -167,9 +167,9 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         <dt className={styles.metaDt}>Invoices</dt>
         <dd className={styles.metaDd}>
           <Badge
-            tone={providerInvoiceCount >= providerInvoiceNeeded ? "ok" : "warn"}
+            tone={supplierInvoiceCount >= supplierInvoiceNeeded ? "ok" : "warn"}
           >
-            {providerInvoiceCount}/{providerInvoiceNeeded} provider
+            {supplierInvoiceCount}/{supplierInvoiceNeeded} supplier
           </Badge>{" "}
           <Badge
             tone={clientInvoiceCount >= clientInvoiceNeeded ? "ok" : "warn"}
@@ -218,12 +218,12 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         matchedEntries={matchedEntries.map(({ line, lineIndex }) => ({
           line,
           lineIndex,
-          providers: line.productId
-            ? (providersByProduct.get(line.productId) ?? [])
+          suppliers: line.productId
+            ? (suppliersByProduct.get(line.productId) ?? [])
             : [],
         }))}
         unmatchedEntries={unmatchedEntries}
-        catalogProviders={catalogProviders}
+        catalogSuppliers={catalogSuppliers}
       />
     </>
   );

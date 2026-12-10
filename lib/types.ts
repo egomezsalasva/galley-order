@@ -7,7 +7,7 @@ export type Client = {
   holdedId: string | null;
 };
 
-export type Provider = {
+export type Supplier = {
   id: string;
   name: string;
   email: string | null;
@@ -15,7 +15,7 @@ export type Provider = {
   holdedId: string | null;
 };
 
-/** Catalog product (pricing lives in product-providers + history). */
+/** Catalog product (pricing lives in product-suppliers + history). */
 export type Product = {
   id: string;
   name: string;
@@ -23,25 +23,25 @@ export type Product = {
   holdedId: string | null;
 };
 
-/** Product↔provider link (prices live in history). */
-export type ProductProviderLink = {
+/** Product↔supplier link (prices live in history). */
+export type ProductSupplierLink = {
   productId: string;
-  providerId: string;
-  providerName: string | null;
+  supplierId: string;
+  supplierName: string | null;
 };
 
 /** Link plus current prices derived from latest history row. */
-export type ProductProvider = ProductProviderLink & {
+export type ProductSupplier = ProductSupplierLink & {
   purchasePrice: string;
   sellingPrice: string | null;
   lastUpdatedAt: string;
 };
 
-/** Append-only price snapshot for a product+provider. */
-export type ProductProviderPriceHistory = {
+/** Append-only price snapshot for a product+supplier. */
+export type ProductSupplierPriceHistory = {
   id: string;
   productId: string;
-  providerId: string;
+  supplierId: string;
   purchasePrice: string;
   sellingPrice: string | null;
   changedAt: string;
@@ -59,9 +59,9 @@ export type IncomingOrderLine = {
   productId: string | null;
   productName: string | null;
   matched: boolean;
-  /** Selected purchase provider (null until chosen when multiple). */
-  providerId: string | null;
-  providerName: string | null;
+  /** Selected purchase supplier (null until chosen when multiple). */
+  supplierId: string | null;
+  supplierName: string | null;
   /** Purchase price snapshot (last-buy ref until recorded for this order). */
   purchasePrice: string | null;
   /** Selling price snapshot after record purchase; null until recorded. */
@@ -87,7 +87,7 @@ export type IncomingOrder = {
   department: string | null;
 };
 
-export type OrderInvoiceKind = "provider" | "client" | "other";
+export type OrderInvoiceKind = "supplier" | "client" | "other";
 
 export type OrderInvoice = {
   id: string;

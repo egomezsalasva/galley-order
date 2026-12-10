@@ -25,7 +25,7 @@ export async function getInvoicesForOrder(
 
 /** Lightweight counts for list views: orderId → invoices by kind. */
 export async function getInvoiceKindCountsByOrderId(): Promise<
-  Map<string, { provider: number; client: number; other: number }>
+  Map<string, { supplier: number; client: number; other: number }>
 > {
   const db = getDb();
   const rows = await db
@@ -37,16 +37,16 @@ export async function getInvoiceKindCountsByOrderId(): Promise<
 
   const byOrder = new Map<
     string,
-    { provider: number; client: number; other: number }
+    { supplier: number; client: number; other: number }
   >();
 
   for (const row of rows) {
     const current = byOrder.get(row.orderId) ?? {
-      provider: 0,
+      supplier: 0,
       client: 0,
       other: 0,
     };
-    if (row.kind === "provider") current.provider += 1;
+    if (row.kind === "supplier") current.supplier += 1;
     else if (row.kind === "client") current.client += 1;
     else current.other += 1;
     byOrder.set(row.orderId, current);
@@ -124,5 +124,5 @@ export async function setOrderInvoicePaid(
 }
 
 export function isOrderInvoiceKind(value: string): value is OrderInvoiceKind {
-  return value === "provider" || value === "client" || value === "other";
+  return value === "supplier" || value === "client" || value === "other";
 }

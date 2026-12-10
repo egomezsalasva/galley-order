@@ -41,7 +41,7 @@ function safeFolderName(name: string): string {
 }
 
 function kindFolderName(kind: OrderInvoiceKind): string {
-  if (kind === "provider") return "Provider";
+  if (kind === "supplier") return "Supplier";
   if (kind === "client") return "Client";
   return "Other";
 }
@@ -81,7 +81,7 @@ function validatePdf(input: {
  * Drive layout mirrors Invoices page (By month → client):
  *   {Month Year}/
  *     {Client}/
- *       {Provider|Client|Other}/
+ *       {Supplier|Client|Other}/
  *         {orderId}-{file}.pdf
  */
 export async function saveInvoicePdf(input: {

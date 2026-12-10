@@ -17,7 +17,7 @@ type ViewMode = "month" | "client";
 function kindTone(
   kind: OrderInvoiceKind,
 ): "ok" | "warn" | "danger" | "neutral" | "accent" {
-  if (kind === "provider") return "ok";
+  if (kind === "supplier") return "ok";
   if (kind === "client") return "accent";
   return "neutral";
 }

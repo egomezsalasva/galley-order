@@ -5,37 +5,37 @@ import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Badge, EditIconButton, Mono } from "@/components/ui";
 import { formatEuroPrice, priceMargin } from "@/lib/format";
-import { sortProvidersByPrice } from "@/lib/order-line-providers";
-import type { IncomingOrderLine, ProductProvider, Provider } from "@/lib/types";
+import { sortSuppliersByPrice } from "@/lib/order-line-suppliers";
+import type { IncomingOrderLine, ProductSupplier, Supplier } from "@/lib/types";
 import { UpdatePriceModal } from "../../products/[id]/UpdatePriceModal";
-import { setOrderLineProvider } from "../actions";
+import { setOrderLineSupplier } from "../actions";
 import styles from "../orders.module.css";
 import { ClientMessageLine } from "./ClientMessageLine";
 
-function ProviderPickButton({
-  provider,
+function SupplierPickButton({
+  supplier,
   selected,
 }: {
-  provider: ProductProvider;
+  supplier: ProductSupplier;
   selected: boolean;
 }) {
   const { pending } = useFormStatus();
-  const label = provider.providerName?.trim() || provider.providerId;
+  const label = supplier.supplierName?.trim() || supplier.supplierId;
 
   return (
     <button
       type="submit"
-      name="providerId"
-      value={provider.providerId}
+      name="supplierId"
+      value={supplier.supplierId}
       disabled={pending || selected}
-      className={`${styles.providerPick}${
-        selected ? ` ${styles.providerPickSelected}` : ""
+      className={`${styles.supplierPick}${
+        selected ? ` ${styles.supplierPickSelected}` : ""
       }`}
       aria-pressed={selected}
       title={selected ? `Selected: ${label}` : `Use ${label}`}
     >
-      <span className={styles.providerPickName}>{label}</span>
-      <Mono>{formatEuroPrice(provider.purchasePrice)}</Mono>
+      <span className={styles.supplierPickName}>{label}</span>
+      <Mono>{formatEuroPrice(supplier.purchasePrice)}</Mono>
     </button>
   );
 }
@@ -44,40 +44,40 @@ export function MatchedLineRow({
   orderId,
   lineIndex,
   line,
-  providers,
-  catalogProviders,
+  suppliers,
+  catalogSuppliers,
 }: {
   orderId: string;
   lineIndex: number;
   line: IncomingOrderLine;
-  providers: ProductProvider[];
-  catalogProviders: Provider[];
+  suppliers: ProductSupplier[];
+  catalogSuppliers: Supplier[];
 }) {
-  const sorted = sortProvidersByPrice(providers);
-  const selected = sorted.find((p) => p.providerId === line.providerId);
+  const sorted = sortSuppliersByPrice(suppliers);
+  const selected = sorted.find((p) => p.supplierId === line.supplierId);
   const [recordOpen, setRecordOpen] = useState(false);
   const recorded = Boolean(line.purchaseRecordedAt);
-  const pricesByProvider = new Map(
-    sorted.map((provider) => [provider.providerId, provider]),
+  const pricesBySupplier = new Map(
+    sorted.map((supplier) => [supplier.supplierId, supplier]),
   );
-  const providerOptions = (() => {
-    const options = catalogProviders.map((provider) => {
-      const linked = pricesByProvider.get(provider.id);
+  const supplierOptions = (() => {
+    const options = catalogSuppliers.map((supplier) => {
+      const linked = pricesBySupplier.get(supplier.id);
       return {
-        id: provider.id,
-        name: provider.name,
+        id: supplier.id,
+        name: supplier.name,
         purchasePrice: linked?.purchasePrice ?? "0",
         sellingPrice: linked?.sellingPrice ?? null,
       };
     });
     const seen = new Set(options.map((row) => row.id));
-    for (const provider of sorted) {
-      if (seen.has(provider.providerId)) continue;
+    for (const supplier of sorted) {
+      if (seen.has(supplier.supplierId)) continue;
       options.push({
-        id: provider.providerId,
-        name: provider.providerName?.trim() || provider.providerId,
-        purchasePrice: provider.purchasePrice,
-        sellingPrice: provider.sellingPrice,
+        id: supplier.supplierId,
+        name: supplier.supplierName?.trim() || supplier.supplierId,
+        purchasePrice: supplier.purchasePrice,
+        sellingPrice: supplier.sellingPrice,
       });
     }
     return options.sort((a, b) => a.name.localeCompare(b.name, "es"));
@@ -86,11 +86,11 @@ export function MatchedLineRow({
     recorded && line.purchasePrice
       ? priceMargin(line.purchasePrice, line.sellingPrice)
       : null;
-  const modalProviderId = line.providerId ?? selected?.providerId ?? "";
-  const modalProviderTitle =
-    line.providerName?.trim() ||
-    selected?.providerName?.trim() ||
-    modalProviderId;
+  const modalSupplierId = line.supplierId ?? selected?.supplierId ?? "";
+  const modalSupplierTitle =
+    line.supplierName?.trim() ||
+    selected?.supplierName?.trim() ||
+    modalSupplierId;
 
   return (
     <li className={styles.lineItem}>
@@ -118,9 +118,9 @@ export function MatchedLineRow({
         <>
           <div className={styles.recordedPrices}>
             <div className={styles.recordedPricesInner}>
-              {line.providerName?.trim() ? (
-                <span className={styles.recordedProvider}>
-                  {line.providerName.trim()}
+              {line.supplierName?.trim() ? (
+                <span className={styles.recordedSupplier}>
+                  {line.supplierName.trim()}
                 </span>
               ) : null}
               <div className={styles.recordedPriceGrid}>
@@ -162,14 +162,14 @@ export function MatchedLineRow({
               open={recordOpen}
               onClose={() => setRecordOpen(false)}
               productId={line.productId}
-              providerId={modalProviderId}
-              providerTitle={modalProviderTitle}
+              supplierId={modalSupplierId}
+              supplierTitle={modalSupplierTitle}
               purchasePrice={line.purchasePrice ?? "0"}
               sellingPrice={line.sellingPrice}
               title="Update purchase"
               orderId={orderId}
               lineIndex={lineIndex}
-              providerOptions={providerOptions}
+              supplierOptions={supplierOptions}
             />
           </div>
           <div className={styles.recordedEditCell}>
@@ -194,16 +194,16 @@ export function MatchedLineRow({
                 open={recordOpen}
                 onClose={() => setRecordOpen(false)}
                 productId={line.productId}
-                providerId={selected.providerId}
-                providerTitle={
-                  selected.providerName?.trim() || selected.providerId
+                supplierId={selected.supplierId}
+                supplierTitle={
+                  selected.supplierName?.trim() || selected.supplierId
                 }
                 purchasePrice={selected.purchasePrice}
                 sellingPrice={selected.sellingPrice}
                 title="Record purchase"
                 orderId={orderId}
                 lineIndex={lineIndex}
-                providerOptions={providerOptions}
+                supplierOptions={supplierOptions}
               />
             </div>
           ) : (
@@ -211,28 +211,28 @@ export function MatchedLineRow({
           )}
 
           {sorted.length > 0 ? (
-            <div className={styles.providerPicks}>
-              <span className={styles.providerPicksLabel}>
+            <div className={styles.supplierPicks}>
+              <span className={styles.supplierPicksLabel}>
                 Last buy (shopping list ref)
               </span>
               <form
-                action={setOrderLineProvider}
-                className={styles.providerPickList}
+                action={setOrderLineSupplier}
+                className={styles.supplierPickList}
               >
                 <input type="hidden" name="orderId" value={orderId} />
                 <input type="hidden" name="lineIndex" value={lineIndex} />
-                {sorted.map((provider) => (
-                  <ProviderPickButton
-                    key={provider.providerId}
-                    provider={provider}
-                    selected={line.providerId === provider.providerId}
+                {sorted.map((supplier) => (
+                  <SupplierPickButton
+                    key={supplier.supplierId}
+                    supplier={supplier}
+                    selected={line.supplierId === supplier.supplierId}
                   />
                 ))}
               </form>
             </div>
           ) : (
-            <p className={`${styles.providerPicks} ${styles.providerHint}`}>
-              No providers linked yet
+            <p className={`${styles.supplierPicks} ${styles.supplierHint}`}>
+              No suppliers linked yet
             </p>
           )}
         </>

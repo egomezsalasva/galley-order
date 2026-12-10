@@ -13,15 +13,15 @@ import {
 } from "@/lib/price-calc";
 import { pricesEqual } from "@/lib/product-pricing";
 import {
-  ProviderAutocomplete,
-  type ProviderOption,
-} from "../../orders/ProviderAutocomplete";
-import { updateProductProviderPrice } from "../actions";
+  SupplierAutocomplete,
+  type SupplierOption,
+} from "../../orders/SupplierAutocomplete";
+import { updateProductSupplierPrice } from "../actions";
 import styles from "../products.module.css";
 
 type SellMode = "price" | "margin";
 
-export type PriceModalProviderOption = ProviderOption & {
+export type PriceModalSupplierOption = SupplierOption & {
   purchasePrice: string;
   sellingPrice?: string | null;
 };
@@ -48,34 +48,34 @@ export function UpdatePriceModal({
   open,
   onClose,
   productId,
-  providerId,
-  providerTitle,
+  supplierId,
+  supplierTitle,
   purchasePrice,
   sellingPrice,
   title,
   orderId,
   lineIndex,
-  providerOptions,
+  supplierOptions,
 }: {
   open: boolean;
   onClose: () => void;
   productId: string;
-  providerId: string;
-  providerTitle: string;
+  supplierId: string;
+  supplierTitle: string;
   purchasePrice: string;
   /** When set, seeds selling/margin instead of default margin. */
   sellingPrice?: string | null;
-  /** Defaults to "Update price · {provider}". */
+  /** Defaults to "Update price · {supplier}". */
   title?: string;
   /** When set with lineIndex, also snapshots purchase on that order line. */
   orderId?: string;
   lineIndex?: number;
-  /** When set, show provider autocomplete (defaults to providerId). */
-  providerOptions?: PriceModalProviderOption[];
+  /** When set, show supplier autocomplete (defaults to supplierId). */
+  supplierOptions?: PriceModalSupplierOption[];
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [selectedProviderId, setSelectedProviderId] = useState(providerId);
+  const [selectedSupplierId, setSelectedSupplierId] = useState(supplierId);
   const [draft, setDraft] = useState(() =>
     initialDraft(purchasePrice, sellingPrice),
   );
@@ -84,10 +84,10 @@ export function UpdatePriceModal({
 
   useEffect(() => {
     if (!open) return;
-    setSelectedProviderId(providerId);
+    setSelectedSupplierId(supplierId);
     setDraft(initialDraft(purchasePrice, sellingPrice));
     setError(null);
-  }, [open, purchasePrice, sellingPrice, providerId]);
+  }, [open, purchasePrice, sellingPrice, supplierId]);
 
   useEffect(() => {
     if (!open) return;
@@ -108,7 +108,7 @@ export function UpdatePriceModal({
 
   const preview = priceMargin(draft.purchase, draft.selling);
   const baselinePurchase =
-    providerOptions?.find((row) => row.id === selectedProviderId)
+    supplierOptions?.find((row) => row.id === selectedSupplierId)
       ?.purchasePrice ?? purchasePrice;
   const purchaseUnchanged = pricesEqual(draft.purchase, baselinePurchase);
   const sellingAmount = parseAmount(draft.selling);
@@ -187,22 +187,22 @@ export function UpdatePriceModal({
     });
   }
 
-  function onProviderChange(nextId: string) {
-    setSelectedProviderId(nextId);
-    const option = providerOptions?.find((row) => row.id === nextId);
+  function onSupplierChange(nextId: string) {
+    setSelectedSupplierId(nextId);
+    const option = supplierOptions?.find((row) => row.id === nextId);
     if (!option) return;
     setDraft(initialDraft(option.purchasePrice, option.sellingPrice));
   }
 
   function onSave() {
     setError(null);
-    if (providerOptions && !selectedProviderId) {
-      setError("Select a provider");
+    if (supplierOptions && !selectedSupplierId) {
+      setError("Select a supplier");
       return;
     }
     const formData = new FormData();
     formData.set("productId", productId);
-    formData.set("providerId", selectedProviderId);
+    formData.set("supplierId", selectedSupplierId);
     formData.set("purchasePrice", draft.purchase);
     formData.set("sellingPrice", draft.selling);
     if (orderId != null && lineIndex != null) {
@@ -210,7 +210,7 @@ export function UpdatePriceModal({
       formData.set("lineIndex", String(lineIndex));
     }
     startTransition(async () => {
-      const result = await updateProductProviderPrice(formData);
+      const result = await updateProductSupplierPrice(formData);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -220,9 +220,9 @@ export function UpdatePriceModal({
   }
 
   const selectedOption =
-    providerOptions?.find((row) => row.id === selectedProviderId) ?? null;
+    supplierOptions?.find((row) => row.id === selectedSupplierId) ?? null;
   const modalTitle =
-    title ?? `Update price · ${selectedOption?.name ?? providerTitle}`;
+    title ?? `Update price · ${selectedOption?.name ?? supplierTitle}`;
 
   return (
     <div className={styles.modalBackdrop} onClick={onClose} role="presentation">
@@ -261,13 +261,13 @@ export function UpdatePriceModal({
         </div>
 
         <div className={styles.priceForm}>
-          {providerOptions && providerOptions.length > 0 ? (
+          {supplierOptions && supplierOptions.length > 0 ? (
             <label className={styles.priceField}>
-              <span className={styles.priceFieldLabel}>Provider</span>
-              <ProviderAutocomplete
-                providers={providerOptions}
-                value={selectedProviderId}
-                onChange={onProviderChange}
+              <span className={styles.priceFieldLabel}>Supplier</span>
+              <SupplierAutocomplete
+                suppliers={supplierOptions}
+                value={selectedSupplierId}
+                onChange={onSupplierChange}
                 disabled={pending}
                 inputClassName={styles.priceFieldInput}
               />

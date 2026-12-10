@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Mono } from "@/components/ui";
-import type { IncomingOrderLine, Provider } from "@/lib/types";
+import type { IncomingOrderLine, Supplier } from "@/lib/types";
 import styles from "../orders.module.css";
 import { AddProductFromOrderModal } from "./AddProductFromOrderModal";
 import { ClientMessageLine } from "./ClientMessageLine";
@@ -11,12 +11,12 @@ export function UnmatchedLineRow({
   orderId,
   lineIndex,
   line,
-  catalogProviders,
+  catalogSuppliers,
 }: {
   orderId: string;
   lineIndex: number;
   line: IncomingOrderLine;
-  catalogProviders: Provider[];
+  catalogSuppliers: Supplier[];
 }) {
   const [open, setOpen] = useState(false);
 
@@ -33,7 +33,7 @@ export function UnmatchedLineRow({
       <div className={styles.recordPriceCell} aria-hidden="true" />
 
       <div
-        className={`${styles.providerPicks} ${styles.providerPicksCentered}`}
+        className={`${styles.supplierPicks} ${styles.supplierPicksCentered}`}
       >
         <button
           type="button"
@@ -51,7 +51,7 @@ export function UnmatchedLineRow({
         orderId={orderId}
         lineIndex={lineIndex}
         line={line}
-        catalogProviders={catalogProviders}
+        catalogSuppliers={catalogSuppliers}
       />
     </li>
   );

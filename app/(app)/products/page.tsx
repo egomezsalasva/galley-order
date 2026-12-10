@@ -2,19 +2,19 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { EmptyState } from "@/components/ui";
 import { formatEuroPrice, priceMargin } from "@/lib/format";
-import { parsePurchasePrice } from "@/lib/order-line-providers";
+import { parsePurchasePrice } from "@/lib/order-line-suppliers";
 import { getOrders } from "@/lib/orders-store";
 import { listDuplicateGroups } from "@/lib/product-duplicates";
-import { getProductProviders } from "@/lib/product-providers-store";
+import { getProductSuppliers } from "@/lib/product-suppliers-store";
 import { getProducts } from "@/lib/products-store";
 import type { ProductTableRow } from "./ProductsTable";
 import { ProductsView } from "./ProductsView";
 
 async function ProductsContent() {
   await connection();
-  const [products, productProviders, orders] = await Promise.all([
+  const [products, productSuppliers, orders] = await Promise.all([
     getProducts(),
-    getProductProviders(),
+    getProductSuppliers(),
     getOrders(),
   ]);
 
@@ -25,21 +25,21 @@ async function ProductsContent() {
     }
   }
 
-  const providersByProduct = new Map<
+  const suppliersByProduct = new Map<
     string,
-    { providerId: string; label: string }[]
+    { supplierId: string; label: string }[]
   >();
   const cheapestByProduct = new Map<
     string,
     { purchasePrice: string; sellingPrice: string | null }
   >();
-  for (const row of productProviders) {
-    const list = providersByProduct.get(row.productId) ?? [];
+  for (const row of productSuppliers) {
+    const list = suppliersByProduct.get(row.productId) ?? [];
     list.push({
-      providerId: row.providerId,
-      label: row.providerName?.trim() || row.providerId,
+      supplierId: row.supplierId,
+      label: row.supplierName?.trim() || row.supplierId,
     });
-    providersByProduct.set(row.productId, list);
+    suppliersByProduct.set(row.productId, list);
     const current = cheapestByProduct.get(row.productId);
     if (
       !current ||
@@ -52,7 +52,7 @@ async function ProductsContent() {
       });
     }
   }
-  for (const [, list] of providersByProduct) {
+  for (const [, list] of suppliersByProduct) {
     list.sort((a, b) => a.label.localeCompare(b.label, "es"));
   }
 
@@ -71,7 +71,7 @@ async function ProductsContent() {
         : null,
       margin,
       holdedId: product.holdedId,
-      providers: providersByProduct.get(product.id) ?? [],
+      suppliers: suppliersByProduct.get(product.id) ?? [],
     };
   });
 

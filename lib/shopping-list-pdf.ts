@@ -7,7 +7,7 @@ const PAGE_HEIGHT = 841.89;
 const MARGIN = 48;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
-type ProviderGroup = {
+type SupplierGroup = {
   key: string;
   label: string;
   lines: IncomingOrderLine[];
@@ -50,16 +50,16 @@ function qtyLabel(line: IncomingOrderLine): string {
   return String(line.quantity);
 }
 
-function groupLinesByProvider(lines: IncomingOrderLine[]): ProviderGroup[] {
-  const groups = new Map<string, ProviderGroup>();
+function groupLinesBySupplier(lines: IncomingOrderLine[]): SupplierGroup[] {
+  const groups = new Map<string, SupplierGroup>();
 
   for (const line of lines) {
     if (!line.matched) continue;
-    const key = line.providerId ?? NO_PROVIDER_KEY;
+    const key = line.supplierId ?? NO_PROVIDER_KEY;
     const label =
       key === NO_PROVIDER_KEY
-        ? "No provider selected"
-        : line.providerName?.trim() || line.providerId || key;
+        ? "No supplier selected"
+        : line.supplierName?.trim() || line.supplierId || key;
     const existing = groups.get(key);
     if (existing) {
       existing.lines.push(line);
@@ -167,7 +167,7 @@ export async function buildShoppingListPdf(
 
   drawGap(14);
 
-  const groups = groupLinesByProvider(order.lines);
+  const groups = groupLinesBySupplier(order.lines);
   if (groups.length === 0) {
     drawText("No matched products to buy.", {
       color: rgb(0.4, 0.45, 0.5),

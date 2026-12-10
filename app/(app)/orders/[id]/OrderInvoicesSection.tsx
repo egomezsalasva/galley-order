@@ -15,7 +15,7 @@ const KINDS: {
   title: string;
   compact?: boolean;
 }[] = [
-  { kind: "provider", title: "Provider invoices" },
+  { kind: "supplier", title: "Supplier invoices" },
   { kind: "client", title: "Client invoices" },
   { kind: "other", title: "Other invoices", compact: true },
 ];

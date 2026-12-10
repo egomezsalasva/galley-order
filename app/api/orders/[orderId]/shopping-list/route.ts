@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { requireSessionApi } from "@/lib/auth/session";
 import { clientById } from "@/lib/clients-store";
-import { applyDefaultProviders } from "@/lib/order-line-providers";
+import { applyDefaultSuppliers } from "@/lib/order-line-suppliers";
 import { getOrderById } from "@/lib/orders-store";
-import { getProductProviders } from "@/lib/product-providers-store";
+import { getProductSuppliers } from "@/lib/product-suppliers-store";
 import {
   buildShoppingListPdf,
   shoppingListFilename,
@@ -22,11 +22,11 @@ export async function GET(_request: Request, context: RouteContext) {
     const order = await getOrderById(orderId);
     if (!order) notFound();
 
-    const [client, productProviders] = await Promise.all([
+    const [client, productSuppliers] = await Promise.all([
       clientById(order.clientId),
-      getProductProviders(),
+      getProductSuppliers(),
     ]);
-    const lines = applyDefaultProviders(order.lines, productProviders);
+    const lines = applyDefaultSuppliers(order.lines, productSuppliers);
     const clientName = client?.name?.trim() || "Unknown client";
     const bytes = await buildShoppingListPdf({
       order: { ...order, lines },

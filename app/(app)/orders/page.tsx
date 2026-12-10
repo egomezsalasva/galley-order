@@ -76,7 +76,7 @@ async function OrdersContent() {
               const total = order.lines.length;
               const counts = invoiceCounts.get(order.id);
               const progress = orderInvoiceProgress(order.lines, {
-                provider: counts?.provider ?? 0,
+                supplier: counts?.supplier ?? 0,
                 client: counts?.client ?? 0,
               });
               return (

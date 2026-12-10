@@ -11,14 +11,14 @@ import {
   parseAmount,
   sellingFromMargin,
 } from "@/lib/price-calc";
-import type { IncomingOrderLine, Provider } from "@/lib/types";
+import type { IncomingOrderLine, Supplier } from "@/lib/types";
 import productStyles from "../../products/products.module.css";
-import { ProviderAutocomplete } from "../ProviderAutocomplete";
+import { SupplierAutocomplete } from "../SupplierAutocomplete";
 import { addProductFromOrderLine } from "../actions";
 import styles from "../orders.module.css";
 
 type SellMode = "price" | "margin";
-type ProviderMode = "existing" | "new";
+type SupplierMode = "existing" | "new";
 
 function initialPriceDraft() {
   return {
@@ -35,25 +35,25 @@ export function AddProductFromOrderModal({
   orderId,
   lineIndex,
   line,
-  catalogProviders,
+  catalogSuppliers,
 }: {
   open: boolean;
   onClose: () => void;
   orderId: string;
   lineIndex: number;
   line: IncomingOrderLine;
-  catalogProviders: Provider[];
+  catalogSuppliers: Supplier[];
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const defaultName = line.query.trim() || line.raw.trim();
   const [name, setName] = useState(defaultName);
   const [description, setDescription] = useState("");
-  const [providerMode, setProviderMode] = useState<ProviderMode>(
-    catalogProviders.length > 0 ? "existing" : "new",
+  const [supplierMode, setSupplierMode] = useState<SupplierMode>(
+    catalogSuppliers.length > 0 ? "existing" : "new",
   );
-  const [providerId, setProviderId] = useState(catalogProviders[0]?.id ?? "");
-  const [newProviderName, setNewProviderName] = useState("");
+  const [supplierId, setSupplierId] = useState(catalogSuppliers[0]?.id ?? "");
+  const [newSupplierName, setNewSupplierName] = useState("");
   const [draft, setDraft] = useState(initialPriceDraft);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -62,12 +62,12 @@ export function AddProductFromOrderModal({
     if (!open) return;
     setName(defaultName);
     setDescription("");
-    setProviderMode(catalogProviders.length > 0 ? "existing" : "new");
-    setProviderId(catalogProviders[0]?.id ?? "");
-    setNewProviderName("");
+    setSupplierMode(catalogSuppliers.length > 0 ? "existing" : "new");
+    setSupplierId(catalogSuppliers[0]?.id ?? "");
+    setNewSupplierName("");
     setDraft(initialPriceDraft());
     setError(null);
-  }, [open, defaultName, catalogProviders]);
+  }, [open, defaultName, catalogSuppliers]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,9 +170,9 @@ export function AddProductFromOrderModal({
     formData.set("lineIndex", String(lineIndex));
     formData.set("name", name);
     formData.set("description", description);
-    formData.set("providerMode", providerMode);
-    formData.set("providerId", providerId);
-    formData.set("newProviderName", newProviderName);
+    formData.set("supplierMode", supplierMode);
+    formData.set("supplierId", supplierId);
+    formData.set("newSupplierName", newSupplierName);
     formData.set("purchasePrice", draft.purchase);
     formData.set("sellingPrice", draft.selling);
     startTransition(async () => {
@@ -248,56 +248,56 @@ export function AddProductFromOrderModal({
           </label>
 
           <div className={styles.field}>
-            <span className={styles.fieldLabel}>Provider</span>
+            <span className={styles.fieldLabel}>Supplier</span>
             <div
               className={productStyles.priceModeToggle}
               role="group"
-              aria-label="Provider mode"
+              aria-label="Supplier mode"
             >
               <button
                 type="button"
                 className={`${productStyles.priceModeButton}${
-                  providerMode === "existing"
+                  supplierMode === "existing"
                     ? ` ${productStyles.priceModeButtonActive}`
                     : ""
                 }`}
-                aria-pressed={providerMode === "existing"}
-                disabled={pending || catalogProviders.length === 0}
-                onClick={() => setProviderMode("existing")}
+                aria-pressed={supplierMode === "existing"}
+                disabled={pending || catalogSuppliers.length === 0}
+                onClick={() => setSupplierMode("existing")}
               >
                 Existing
               </button>
               <button
                 type="button"
                 className={`${productStyles.priceModeButton}${
-                  providerMode === "new"
+                  supplierMode === "new"
                     ? ` ${productStyles.priceModeButtonActive}`
                     : ""
                 }`}
-                aria-pressed={providerMode === "new"}
+                aria-pressed={supplierMode === "new"}
                 disabled={pending}
-                onClick={() => setProviderMode("new")}
+                onClick={() => setSupplierMode("new")}
               >
                 New
               </button>
             </div>
-            {providerMode === "existing" ? (
-              <ProviderAutocomplete
-                providers={catalogProviders.map((provider) => ({
-                  id: provider.id,
-                  name: provider.name,
+            {supplierMode === "existing" ? (
+              <SupplierAutocomplete
+                suppliers={catalogSuppliers.map((supplier) => ({
+                  id: supplier.id,
+                  name: supplier.name,
                 }))}
-                value={providerId}
-                onChange={setProviderId}
-                disabled={pending || catalogProviders.length === 0}
-                emptyLabel="Type to search providers"
+                value={supplierId}
+                onChange={setSupplierId}
+                disabled={pending || catalogSuppliers.length === 0}
+                emptyLabel="Type to search suppliers"
               />
             ) : (
               <input
                 className={styles.fieldSelect}
-                placeholder="Provider name"
-                value={newProviderName}
-                onChange={(event) => setNewProviderName(event.target.value)}
+                placeholder="Supplier name"
+                value={newSupplierName}
+                onChange={(event) => setNewSupplierName(event.target.value)}
                 disabled={pending}
               />
             )}

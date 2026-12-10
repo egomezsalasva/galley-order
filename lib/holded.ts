@@ -1,4 +1,4 @@
-import type { Client, Product, Provider } from "./types";
+import type { Client, Product, Supplier } from "./types";
 
 const BASE_URL = "https://api.holded.com/api/v2";
 const CONTACTS_PAGE_SIZE = 100;
@@ -164,7 +164,7 @@ function contactCity(contact: HoldedContact): string | null {
   return null;
 }
 
-export function contactToProvider(contact: HoldedContact): Provider {
+export function contactToSupplier(contact: HoldedContact): Supplier {
   return {
     id: contact.id,
     name: contactDisplayName(contact),
@@ -174,10 +174,10 @@ export function contactToProvider(contact: HoldedContact): Provider {
   };
 }
 
-export function contactsToProviders(contacts: HoldedContact[]): Provider[] {
+export function contactsToSuppliers(contacts: HoldedContact[]): Supplier[] {
   return contacts
     .filter((c) => contactHasType(c, "supplier"))
-    .map(contactToProvider);
+    .map(contactToSupplier);
 }
 
 export function contactToClient(contact: HoldedContact): Client {
@@ -220,17 +220,17 @@ export function holdedProductSupplier(
   product: HoldedProduct,
   supplierNamesById?: Map<string, string>,
 ): {
-  providerId: string;
-  providerName: string | null;
+  supplierId: string;
+  supplierName: string | null;
   purchasePrice: string;
   sellingPrice: string | null;
 } | null {
-  const providerId = asNullableString(product.supplier_id);
+  const supplierId = asNullableString(product.supplier_id);
   const purchasePrice = asNullableString(product.purchase_price);
-  if (!providerId || !purchasePrice) return null;
+  if (!supplierId || !purchasePrice) return null;
   return {
-    providerId,
-    providerName: supplierNamesById?.get(providerId) ?? null,
+    supplierId,
+    supplierName: supplierNamesById?.get(supplierId) ?? null,
     purchasePrice,
     sellingPrice: asNullableString(product.price),
   };

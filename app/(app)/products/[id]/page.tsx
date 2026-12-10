@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { EmptyState, PageHeader, SectionTitle } from "@/components/ui";
-import { getPriceHistoryForProduct } from "@/lib/product-providers-price-history-store";
-import { getProductProvidersForProduct } from "@/lib/product-providers-store";
+import { getPriceHistoryForProduct } from "@/lib/product-suppliers-price-history-store";
+import { getProductSuppliersForProduct } from "@/lib/product-suppliers-store";
 import { getProductById } from "@/lib/products-store";
 import styles from "../products.module.css";
-import { ProviderCard } from "./ProviderCard";
+import { SupplierCard } from "./SupplierCard";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -19,16 +19,16 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   const product = await getProductById(id);
   if (!product) notFound();
 
-  const [providers, history] = await Promise.all([
-    getProductProvidersForProduct(id),
+  const [suppliers, history] = await Promise.all([
+    getProductSuppliersForProduct(id),
     getPriceHistoryForProduct(id),
   ]);
 
-  const historyByProvider = new Map<string, typeof history>();
+  const historyBySupplier = new Map<string, typeof history>();
   for (const row of history) {
-    const list = historyByProvider.get(row.providerId) ?? [];
+    const list = historyBySupplier.get(row.supplierId) ?? [];
     list.push(row);
-    historyByProvider.set(row.providerId, list);
+    historyBySupplier.set(row.supplierId, list);
   }
 
   return (
@@ -56,24 +56,24 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
       ) : null}
 
       <section className={styles.section}>
-        <SectionTitle>Providers</SectionTitle>
-        {providers.length === 0 ? (
+        <SectionTitle>Suppliers</SectionTitle>
+        {suppliers.length === 0 ? (
           <EmptyState>
-            No providers linked yet. Dump from Holded when a supplier + purchase
+            No suppliers linked yet. Dump from Holded when a supplier + purchase
             price exists, or they will appear as prices are tracked over time.
           </EmptyState>
         ) : (
-          <div className={styles.providerGrid}>
-            {providers.map((row) => (
-              <ProviderCard
-                key={`${row.productId}-${row.providerId}`}
+          <div className={styles.supplierGrid}>
+            {suppliers.map((row) => (
+              <SupplierCard
+                key={`${row.productId}-${row.supplierId}`}
                 productId={row.productId}
-                providerId={row.providerId}
-                providerName={row.providerName}
+                supplierId={row.supplierId}
+                supplierName={row.supplierName}
                 purchasePrice={row.purchasePrice}
                 sellingPrice={row.sellingPrice}
                 lastUpdatedAt={row.lastUpdatedAt}
-                history={historyByProvider.get(row.providerId) ?? []}
+                history={historyBySupplier.get(row.supplierId) ?? []}
               />
             ))}
           </div>

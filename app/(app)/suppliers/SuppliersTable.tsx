@@ -12,8 +12,8 @@ import {
 } from "@/components/ui";
 import uiStyles from "@/components/ui.module.css";
 import { loadVisibleColumns, matchesSearch } from "@/lib/list-table";
-import type { Provider } from "@/lib/types";
-import { removeProvider } from "./actions";
+import type { Supplier } from "@/lib/types";
+import { removeSupplier } from "./actions";
 
 const COLUMN_DEFS = [
   { id: "name", label: "Name", locked: true },
@@ -25,7 +25,7 @@ const COLUMN_DEFS = [
 
 type ColumnId = (typeof COLUMN_DEFS)[number]["id"];
 
-const STORAGE_KEY = "galley-orders.providers.visible-columns";
+const STORAGE_KEY = "galley-orders.suppliers.visible-columns";
 
 const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   name: true,
@@ -35,7 +35,7 @@ const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   actions: true,
 };
 
-export function ProvidersTable({ rows }: { rows: Provider[] }) {
+export function SuppliersTable({ rows }: { rows: Supplier[] }) {
   const [visible, setVisible] =
     useState<Record<ColumnId, boolean>>(DEFAULT_VISIBLE);
   const [hydrated, setHydrated] = useState(false);
@@ -76,7 +76,7 @@ export function ProvidersTable({ rows }: { rows: Provider[] }) {
   return (
     <div className={styles.tableShell}>
       <ListTableToolbar
-        searchPlaceholder="Search providers…"
+        searchPlaceholder="Search suppliers…"
         query={query}
         onQueryChange={setQuery}
         columns={COLUMN_DEFS}
@@ -87,8 +87,8 @@ export function ProvidersTable({ rows }: { rows: Provider[] }) {
       {filteredRows.length === 0 ? (
         <EmptyState>
           {query.trim()
-            ? "No providers match that search."
-            : "No providers to show."}
+            ? "No suppliers match that search."
+            : "No suppliers to show."}
         </EmptyState>
       ) : (
         <DataTable>
@@ -104,19 +104,19 @@ export function ProvidersTable({ rows }: { rows: Provider[] }) {
             </tr>
           </thead>
           <tbody>
-            {filteredRows.map((provider) => (
-              <tr key={provider.id}>
-                {show("name") ? <td>{provider.name}</td> : null}
+            {filteredRows.map((supplier) => (
+              <tr key={supplier.id}>
+                {show("name") ? <td>{supplier.name}</td> : null}
                 {show("email") ? (
-                  <td>{provider.email ? provider.email : <Muted>—</Muted>}</td>
+                  <td>{supplier.email ? supplier.email : <Muted>—</Muted>}</td>
                 ) : null}
                 {show("phone") ? (
-                  <td>{provider.phone ? provider.phone : <Muted>—</Muted>}</td>
+                  <td>{supplier.phone ? supplier.phone : <Muted>—</Muted>}</td>
                 ) : null}
                 {show("holdedId") ? (
                   <td>
-                    {provider.holdedId ? (
-                      <Mono>{provider.holdedId}</Mono>
+                    {supplier.holdedId ? (
+                      <Mono>{supplier.holdedId}</Mono>
                     ) : (
                       <Muted>—</Muted>
                     )}
@@ -124,8 +124,8 @@ export function ProvidersTable({ rows }: { rows: Provider[] }) {
                 ) : null}
                 {show("actions") ? (
                   <td className={uiStyles.actionsCell}>
-                    <form action={removeProvider.bind(null, provider.id)}>
-                      <DeleteIconButton label="Remove provider" />
+                    <form action={removeSupplier.bind(null, supplier.id)}>
+                      <DeleteIconButton label="Remove supplier" />
                     </form>
                   </td>
                 ) : null}

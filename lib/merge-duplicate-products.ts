@@ -1,13 +1,13 @@
 import { inArray } from "drizzle-orm";
 import { getDb } from "./db";
-import { productProviderPriceHistory, productProviders } from "./db/schema";
+import { productSupplierPriceHistory, productSuppliers } from "./db/schema";
 import { getOrders, updateOrder } from "./orders-store";
 import { newHistoryId } from "./product-pricing";
 import { removeProductById } from "./products-store";
 
 /**
  * Merge extras into keeper in the local Neon DB only (no Holded writes):
- * copy missing provider links + price history, remap order lines, delete extras.
+ * copy missing supplier links + price history, remap order lines, delete extras.
  */
 export async function mergeDuplicateProducts(
   keeperId: string,
@@ -20,17 +20,17 @@ export async function mergeDuplicateProducts(
 
   const links = await db
     .select()
-    .from(productProviders)
-    .where(inArray(productProviders.productId, uniqueExtras));
+    .from(productSuppliers)
+    .where(inArray(productSuppliers.productId, uniqueExtras));
 
   if (links.length > 0) {
     await db
-      .insert(productProviders)
+      .insert(productSuppliers)
       .values(
         links.map((row) => ({
           productId: keeperId,
-          providerId: row.providerId,
-          providerName: row.providerName,
+          supplierId: row.supplierId,
+          supplierName: row.supplierName,
         })),
       )
       .onConflictDoNothing();
@@ -38,15 +38,15 @@ export async function mergeDuplicateProducts(
 
   const history = await db
     .select()
-    .from(productProviderPriceHistory)
-    .where(inArray(productProviderPriceHistory.productId, uniqueExtras));
+    .from(productSupplierPriceHistory)
+    .where(inArray(productSupplierPriceHistory.productId, uniqueExtras));
 
   if (history.length > 0) {
-    await db.insert(productProviderPriceHistory).values(
+    await db.insert(productSupplierPriceHistory).values(
       history.map((row) => ({
         id: newHistoryId(),
         productId: keeperId,
-        providerId: row.providerId,
+        supplierId: row.supplierId,
         purchasePrice: row.purchasePrice,
         sellingPrice: row.sellingPrice,
         changedAt: row.changedAt,

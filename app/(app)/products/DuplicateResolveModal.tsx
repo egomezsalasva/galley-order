@@ -92,7 +92,7 @@ export function DuplicateResolveModal({
 
         <p className={styles.dupModalLead}>
           These look like the same product. Pick one to keep — the other is
-          merged into it locally (providers, prices, orders). Holded is not
+          merged into it locally (suppliers, prices, orders). Holded is not
           changed.
         </p>
 
@@ -131,12 +131,12 @@ export function DuplicateResolveModal({
                         </Badge>
                       ) : null}
                     </span>
-                    {row.providers.length > 0 ? (
-                      <span className={styles.dupModalProviders}>
-                        {row.providers.map((p) => p.label).join(", ")}
+                    {row.suppliers.length > 0 ? (
+                      <span className={styles.dupModalSuppliers}>
+                        {row.suppliers.map((p) => p.label).join(", ")}
                       </span>
                     ) : (
-                      <Muted>No providers</Muted>
+                      <Muted>No suppliers</Muted>
                     )}
                   </span>
                 </label>

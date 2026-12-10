@@ -18,7 +18,7 @@ export const clients = pgTable("clients", {
   holdedId: text("holded_id"),
 });
 
-export const providers = pgTable("providers", {
+export const suppliers = pgTable("suppliers", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email"),
@@ -33,30 +33,30 @@ export const products = pgTable("products", {
   holdedId: text("holded_id"),
 });
 
-export const productProviders = pgTable(
-  "product_providers",
+export const productSuppliers = pgTable(
+  "product_suppliers",
   {
     productId: text("product_id")
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
-    providerId: text("provider_id")
+    supplierId: text("supplier_id")
       .notNull()
-      .references(() => providers.id, { onDelete: "cascade" }),
-    providerName: text("provider_name"),
+      .references(() => suppliers.id, { onDelete: "cascade" }),
+    supplierName: text("supplier_name"),
   },
-  (table) => [primaryKey({ columns: [table.productId, table.providerId] })],
+  (table) => [primaryKey({ columns: [table.productId, table.supplierId] })],
 );
 
-export const productProviderPriceHistory = pgTable(
-  "product_provider_price_history",
+export const productSupplierPriceHistory = pgTable(
+  "product_supplier_price_history",
   {
     id: text("id").primaryKey(),
     productId: text("product_id")
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
-    providerId: text("provider_id")
+    supplierId: text("supplier_id")
       .notNull()
-      .references(() => providers.id, { onDelete: "cascade" }),
+      .references(() => suppliers.id, { onDelete: "cascade" }),
     purchasePrice: text("purchase_price").notNull(),
     sellingPrice: text("selling_price"),
     changedAt: timestamp("changed_at", {

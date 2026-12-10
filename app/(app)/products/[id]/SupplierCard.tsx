@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Badge, Button, Mono } from "@/components/ui";
 import { formatEuroPrice, priceMargin } from "@/lib/format";
-import type { ProductProviderPriceHistory } from "@/lib/types";
+import type { ProductSupplierPriceHistory } from "@/lib/types";
 import styles from "../products.module.css";
 import { UpdatePriceModal } from "./UpdatePriceModal";
 
@@ -17,26 +17,26 @@ function formatWhen(iso: string): string {
   });
 }
 
-export function ProviderCard({
+export function SupplierCard({
   productId,
-  providerName,
-  providerId,
+  supplierName,
+  supplierId,
   purchasePrice,
   sellingPrice,
   lastUpdatedAt,
   history,
 }: {
   productId: string;
-  providerName: string | null;
-  providerId: string;
+  supplierName: string | null;
+  supplierId: string;
   purchasePrice: string;
   sellingPrice: string | null;
   lastUpdatedAt: string;
-  history: ProductProviderPriceHistory[];
+  history: ProductSupplierPriceHistory[];
 }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
-  const title = providerName?.trim() || providerId;
+  const title = supplierName?.trim() || supplierId;
   const historyTitleId = useId();
   const historyCloseRef = useRef<HTMLButtonElement>(null);
   const margin = priceMargin(purchasePrice, sellingPrice);
@@ -58,9 +58,9 @@ export function ProviderCard({
 
   return (
     <>
-      <article className={styles.providerCard}>
-        <div className={styles.providerCardHeader}>
-          <h3 className={styles.providerCardTitle}>{title}</h3>
+      <article className={styles.supplierCard}>
+        <div className={styles.supplierCardHeader}>
+          <h3 className={styles.supplierCardTitle}>{title}</h3>
           <button
             type="button"
             className={styles.iconButton}
@@ -85,24 +85,24 @@ export function ProviderCard({
           </button>
         </div>
 
-        <dl className={styles.providerCardMeta}>
-          <div className={styles.providerCardMetaSecondary}>
+        <dl className={styles.supplierCardMeta}>
+          <div className={styles.supplierCardMetaSecondary}>
             <dt>Last updated</dt>
             <dd>{formatWhen(lastUpdatedAt)}</dd>
           </div>
-          <div className={styles.providerCardMetaPrice}>
+          <div className={styles.supplierCardMetaPrice}>
             <dt>Purchase price</dt>
             <dd>
               <Mono>{formatEuroPrice(purchasePrice)}</Mono>
             </dd>
           </div>
-          <div className={styles.providerCardMetaPrice}>
+          <div className={styles.supplierCardMetaPrice}>
             <dt>Selling price</dt>
             <dd>
               <Mono>{sellingPrice ? formatEuroPrice(sellingPrice) : "—"}</Mono>
             </dd>
           </div>
-          <div className={styles.providerCardMetaMargin}>
+          <div className={styles.supplierCardMetaMargin}>
             <dt>Margin</dt>
             <dd>
               {margin ? (
@@ -114,7 +114,7 @@ export function ProviderCard({
           </div>
         </dl>
 
-        <div className={styles.providerCardActions}>
+        <div className={styles.supplierCardActions}>
           <Button type="button" onClick={() => setUpdateOpen(true)}>
             Update price
           </Button>
@@ -162,7 +162,7 @@ export function ProviderCard({
             </div>
 
             {history.length === 0 ? (
-              <p className={styles.providerHistoryEmpty}>No history yet.</p>
+              <p className={styles.supplierHistoryEmpty}>No history yet.</p>
             ) : (
               <ul className={styles.historyList}>
                 {history.map((row) => {
@@ -228,8 +228,8 @@ export function ProviderCard({
         open={updateOpen}
         onClose={() => setUpdateOpen(false)}
         productId={productId}
-        providerId={providerId}
-        providerTitle={title}
+        supplierId={supplierId}
+        supplierTitle={title}
         purchasePrice={purchasePrice}
         sellingPrice={sellingPrice}
       />

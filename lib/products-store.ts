@@ -44,7 +44,7 @@ export async function saveProducts(rows: Product[]): Promise<void> {
       });
   }
 
-  // Cascade removes product_providers + price history for dropped catalog ids.
+  // Cascade removes product_suppliers + price history for dropped catalog ids.
   await db.execute(sql`
     DELETE FROM products
     WHERE id NOT IN (${sql.join(

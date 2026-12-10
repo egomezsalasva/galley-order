@@ -1,13 +1,13 @@
-import type { IncomingOrderLine, ProductProvider } from "./types";
+import type { IncomingOrderLine, ProductSupplier } from "./types";
 
 export function parsePurchasePrice(value: string): number {
   const amount = Number(value.trim().replace(/\s/g, "").replace(",", "."));
   return Number.isFinite(amount) ? amount : Number.POSITIVE_INFINITY;
 }
 
-export function pickCheapestProvider(
-  options: ProductProvider[],
-): ProductProvider | null {
+export function pickCheapestSupplier(
+  options: ProductSupplier[],
+): ProductSupplier | null {
   if (options.length === 0) return null;
   let best = options[0]!;
   let bestPrice = parsePurchasePrice(best.purchasePrice);
@@ -22,21 +22,21 @@ export function pickCheapestProvider(
   return best;
 }
 
-export function sortProvidersByPrice(
-  options: ProductProvider[],
-): ProductProvider[] {
+export function sortSuppliersByPrice(
+  options: ProductSupplier[],
+): ProductSupplier[] {
   return [...options].sort(
     (a, b) =>
       parsePurchasePrice(a.purchasePrice) - parsePurchasePrice(b.purchasePrice),
   );
 }
 
-export function applyDefaultProviders(
+export function applyDefaultSuppliers(
   lines: IncomingOrderLine[],
-  providers: ProductProvider[],
+  suppliers: ProductSupplier[],
 ): IncomingOrderLine[] {
-  const byProduct = new Map<string, ProductProvider[]>();
-  for (const row of providers) {
+  const byProduct = new Map<string, ProductSupplier[]>();
+  for (const row of suppliers) {
     const list = byProduct.get(row.productId) ?? [];
     list.push(row);
     byProduct.set(row.productId, list);
@@ -46,12 +46,12 @@ export function applyDefaultProviders(
     if (!line.matched || !line.productId) return line;
     // Keep an existing pick if it still exists for this product.
     const options = byProduct.get(line.productId) ?? [];
-    if (line.providerId) {
-      const current = options.find((row) => row.providerId === line.providerId);
+    if (line.supplierId) {
+      const current = options.find((row) => row.supplierId === line.supplierId);
       if (current) {
         return {
           ...line,
-          providerName: current.providerName,
+          supplierName: current.supplierName,
           // Keep recorded actual cost; otherwise refresh last-buy ref.
           purchasePrice: line.purchaseRecordedAt
             ? line.purchasePrice
@@ -63,13 +63,13 @@ export function applyDefaultProviders(
         };
       }
     }
-    // Default: only provider, or cheapest when several.
-    const cheapest = pickCheapestProvider(options);
+    // Default: only supplier, or cheapest when several.
+    const cheapest = pickCheapestSupplier(options);
     if (!cheapest) return line;
     return {
       ...line,
-      providerId: cheapest.providerId,
-      providerName: cheapest.providerName,
+      supplierId: cheapest.supplierId,
+      supplierName: cheapest.supplierName,
       purchasePrice: cheapest.purchasePrice,
       sellingPrice: null,
       purchaseRecordedAt: null,

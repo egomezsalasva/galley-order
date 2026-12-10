@@ -51,7 +51,7 @@ async function OverviewStats() {
 
   const missingInvoices = orders.filter((order) => {
     const counts = invoiceCounts.get(order.id) ?? {
-      provider: 0,
+      supplier: 0,
       client: 0,
       other: 0,
     };
@@ -84,7 +84,7 @@ async function OverviewStats() {
         tone={actionTone(missingInvoices)}
         hint={
           missingInvoices > 0
-            ? "Orders short provider or client PDFs"
+            ? "Orders short supplier or client PDFs"
             : "Invoice sets complete"
         }
       />

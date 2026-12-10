@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
-import type { IncomingOrderLine, ProductProvider, Provider } from "@/lib/types";
+import type { IncomingOrderLine, ProductSupplier, Supplier } from "@/lib/types";
 import styles from "../orders.module.css";
 import { MatchedLineRow } from "./MatchedLineRow";
 import { UnmatchedLineRow } from "./UnmatchedLineRow";
@@ -13,25 +13,25 @@ type LineEntry = {
 };
 
 type MatchedEntry = LineEntry & {
-  providers: ProductProvider[];
+  suppliers: ProductSupplier[];
 };
 
-type ViewMode = "match" | "provider";
+type ViewMode = "match" | "supplier";
 
 const NO_PROVIDER_KEY = "__none__";
 
-function groupMatchedByProvider(entries: MatchedEntry[]) {
+function groupMatchedBySupplier(entries: MatchedEntry[]) {
   const groups = new Map<
     string,
     { key: string; label: string; entries: MatchedEntry[] }
   >();
 
   for (const entry of entries) {
-    const key = entry.line.providerId ?? NO_PROVIDER_KEY;
+    const key = entry.line.supplierId ?? NO_PROVIDER_KEY;
     const label =
       key === NO_PROVIDER_KEY
-        ? "No provider selected"
-        : entry.line.providerName?.trim() || entry.line.providerId || key;
+        ? "No supplier selected"
+        : entry.line.supplierName?.trim() || entry.line.supplierId || key;
     const existing = groups.get(key);
     if (existing) {
       existing.entries.push(entry);
@@ -61,19 +61,19 @@ export function OrderLinesView({
   clientName,
   matchedEntries,
   unmatchedEntries,
-  catalogProviders,
+  catalogSuppliers,
 }: {
   orderId: string;
   clientName: string;
   matchedEntries: MatchedEntry[];
   unmatchedEntries: LineEntry[];
-  catalogProviders: Provider[];
+  catalogSuppliers: Supplier[];
 }) {
   const [view, setView] = useState<ViewMode>("match");
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const providerGroups = useMemo(
-    () => groupMatchedByProvider(matchedEntries),
+  const supplierGroups = useMemo(
+    () => groupMatchedBySupplier(matchedEntries),
     [matchedEntries],
   );
   const pdfName = `${shoppingListSlug(clientName, orderId)}.pdf`;
@@ -162,12 +162,12 @@ export function OrderLinesView({
             <button
               type="button"
               className={`${styles.viewToggleButton}${
-                view === "provider" ? ` ${styles.viewToggleButtonActive}` : ""
+                view === "supplier" ? ` ${styles.viewToggleButtonActive}` : ""
               }`}
-              aria-pressed={view === "provider"}
-              onClick={() => setView("provider")}
+              aria-pressed={view === "supplier"}
+              onClick={() => setView("supplier")}
             >
-              By provider
+              By supplier
             </button>
           </div>
         </div>
@@ -186,14 +186,14 @@ export function OrderLinesView({
               <EmptyState>No lines matched the catalog.</EmptyState>
             ) : (
               <ul className={styles.lineList}>
-                {matchedEntries.map(({ line, lineIndex, providers }) => (
+                {matchedEntries.map(({ line, lineIndex, suppliers }) => (
                   <MatchedLineRow
                     key={`${line.raw}-${lineIndex}`}
                     orderId={orderId}
                     lineIndex={lineIndex}
                     line={line}
-                    providers={providers}
-                    catalogProviders={catalogProviders}
+                    suppliers={suppliers}
+                    catalogSuppliers={catalogSuppliers}
                   />
                 ))}
               </ul>
@@ -217,7 +217,7 @@ export function OrderLinesView({
                     orderId={orderId}
                     lineIndex={lineIndex}
                     line={line}
-                    catalogProviders={catalogProviders}
+                    catalogSuppliers={catalogSuppliers}
                   />
                 ))}
               </ul>
@@ -227,23 +227,23 @@ export function OrderLinesView({
       ) : (
         <>
           {matchedEntries.length === 0 ? (
-            <EmptyState>No matched lines to group by provider.</EmptyState>
+            <EmptyState>No matched lines to group by supplier.</EmptyState>
           ) : (
-            providerGroups.map((group) => (
+            supplierGroups.map((group) => (
               <div key={group.key} className={styles.groupBlock}>
                 <h3 className={styles.groupTitle}>
                   {group.label}{" "}
                   <Badge tone="neutral">{group.entries.length}</Badge>
                 </h3>
                 <ul className={styles.lineList}>
-                  {group.entries.map(({ line, lineIndex, providers }) => (
+                  {group.entries.map(({ line, lineIndex, suppliers }) => (
                     <MatchedLineRow
                       key={`${line.raw}-${lineIndex}`}
                       orderId={orderId}
                       lineIndex={lineIndex}
                       line={line}
-                      providers={providers}
-                      catalogProviders={catalogProviders}
+                      suppliers={suppliers}
+                      catalogSuppliers={catalogSuppliers}
                     />
                   ))}
                 </ul>
@@ -263,7 +263,7 @@ export function OrderLinesView({
                     orderId={orderId}
                     lineIndex={lineIndex}
                     line={line}
-                    catalogProviders={catalogProviders}
+                    catalogSuppliers={catalogSuppliers}
                   />
                 ))}
               </ul>
