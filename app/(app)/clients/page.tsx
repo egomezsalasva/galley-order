@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Badge, EmptyState, PageHeader } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
 import { getClients } from "@/lib/clients-store";
 import { ClientsTable } from "./ClientsTable";
 
@@ -10,20 +10,11 @@ async function ClientsContent() {
   const countLabel =
     clients.length === 1 ? "1 client" : `${clients.length} clients`;
 
-  return (
-    <>
-      <PageHeader
-        title="Clients"
-        actions={<Badge tone="neutral">{countLabel}</Badge>}
-      />
+  if (clients.length === 0) {
+    return <EmptyState>No local clients yet.</EmptyState>;
+  }
 
-      {clients.length === 0 ? (
-        <EmptyState>No local clients yet.</EmptyState>
-      ) : (
-        <ClientsTable rows={clients} />
-      )}
-    </>
-  );
+  return <ClientsTable rows={clients} countLabel={countLabel} />;
 }
 
 export default function ClientsPage() {

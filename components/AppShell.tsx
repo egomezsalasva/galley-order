@@ -13,8 +13,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Image
             src="/galley-order-logo-white.png"
             alt="Galley Order"
-            width={190}
-            height={42}
+            width={174}
+            height={38}
             className={styles.brandLogo}
             priority
           />

@@ -2,8 +2,8 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ListTableToolbar } from "@/components/ListTableToolbar";
-import styles from "@/components/list-table.module.css";
 import {
+  Badge,
   DataTable,
   DeleteIconButton,
   EmptyState,
@@ -14,6 +14,7 @@ import uiStyles from "@/components/ui.module.css";
 import { loadVisibleColumns, matchesSearch } from "@/lib/list-table";
 import type { Client } from "@/lib/types";
 import { removeClient } from "./actions";
+import styles from "./clients.module.css";
 
 const COLUMN_DEFS = [
   { id: "name", label: "Name", locked: true },
@@ -35,7 +36,13 @@ const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   actions: true,
 };
 
-export function ClientsTable({ rows }: { rows: Client[] }) {
+export function ClientsTable({
+  rows,
+  countLabel,
+}: {
+  rows: Client[];
+  countLabel: string;
+}) {
   const [visible, setVisible] =
     useState<Record<ColumnId, boolean>>(DEFAULT_VISIBLE);
   const [hydrated, setHydrated] = useState(false);
@@ -80,65 +87,88 @@ export function ClientsTable({ rows }: { rows: Client[] }) {
   const show = (id: ColumnId) => visible[id];
 
   return (
-    <div className={styles.tableShell}>
-      <ListTableToolbar
-        searchPlaceholder="Search clients…"
-        query={query}
-        onQueryChange={setQuery}
-        columns={COLUMN_DEFS}
-        visible={visible}
-        onToggle={toggle}
-      />
+    <div className={styles.page}>
+      <div className={styles.stickyHeader}>
+        <div className={styles.stickyRow}>
+          <div className={styles.titleGroup}>
+            <h1 className={styles.title}>Clients</h1>
+            <Badge tone="neutral">{countLabel}</Badge>
+          </div>
+          <ListTableToolbar
+            className={styles.inlineToolbar}
+            searchPlaceholder="Search clients…"
+            query={query}
+            onQueryChange={setQuery}
+            columns={COLUMN_DEFS}
+            visible={visible}
+            onToggle={toggle}
+            showColumns={false}
+          />
+          <ListTableToolbar
+            className={styles.columnsOnly}
+            columns={COLUMN_DEFS}
+            visible={visible}
+            onToggle={toggle}
+            showSearch={false}
+          />
+        </div>
+      </div>
 
       {filteredRows.length === 0 ? (
-        <EmptyState>
-          {query.trim()
-            ? "No clients match that search."
-            : "No clients to show."}
-        </EmptyState>
+        <div className={styles.empty}>
+          <EmptyState>
+            {query.trim()
+              ? "No clients match that search."
+              : "No clients to show."}
+          </EmptyState>
+        </div>
       ) : (
-        <DataTable>
-          <thead>
-            <tr>
-              {show("name") ? <th>Name</th> : null}
-              {show("email") ? <th>Email</th> : null}
-              {show("phone") ? <th>Phone</th> : null}
-              {show("holdedId") ? <th>Holded ID</th> : null}
-              {show("actions") ? (
-                <th className={uiStyles.actionsCell}>Actions</th>
-              ) : null}
-            </tr>
-          </thead>
-          <tbody>
-            {filteredRows.map((client) => (
-              <tr key={client.id}>
-                {show("name") ? <td>{client.name}</td> : null}
-                {show("email") ? (
-                  <td>{client.email ? client.email : <Muted>—</Muted>}</td>
-                ) : null}
-                {show("phone") ? (
-                  <td>{client.phone ? client.phone : <Muted>—</Muted>}</td>
-                ) : null}
-                {show("holdedId") ? (
-                  <td>
-                    {client.holdedId ? (
-                      <Mono>{client.holdedId}</Mono>
-                    ) : (
-                      <Muted>—</Muted>
-                    )}
-                  </td>
-                ) : null}
-                {show("actions") ? (
-                  <td className={uiStyles.actionsCell}>
-                    <form action={removeClient.bind(null, client.id)}>
-                      <DeleteIconButton label="Remove client" />
-                    </form>
-                  </td>
-                ) : null}
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <div className={styles.tableCard}>
+          <div className={styles.tableScroll}>
+            <DataTable className={styles.stickyTable}>
+              <thead>
+                <tr>
+                  {show("name") ? <th>Name</th> : null}
+                  {show("email") ? <th>Email</th> : null}
+                  {show("phone") ? <th>Phone</th> : null}
+                  {show("holdedId") ? <th>Holded ID</th> : null}
+                  {show("actions") ? (
+                    <th className={uiStyles.actionsCell}>Actions</th>
+                  ) : null}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRows.map((client) => (
+                  <tr key={client.id}>
+                    {show("name") ? <td>{client.name}</td> : null}
+                    {show("email") ? (
+                      <td>{client.email ? client.email : <Muted>—</Muted>}</td>
+                    ) : null}
+                    {show("phone") ? (
+                      <td>{client.phone ? client.phone : <Muted>—</Muted>}</td>
+                    ) : null}
+                    {show("holdedId") ? (
+                      <td>
+                        {client.holdedId ? (
+                          <Mono>{client.holdedId}</Mono>
+                        ) : (
+                          <Muted>—</Muted>
+                        )}
+                      </td>
+                    ) : null}
+                    {show("actions") ? (
+                      <td className={uiStyles.actionsCell}>
+                        <form action={removeClient.bind(null, client.id)}>
+                          <DeleteIconButton label="Remove client" />
+                        </form>
+                      </td>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          </div>
+        </div>
       )}
     </div>
   );

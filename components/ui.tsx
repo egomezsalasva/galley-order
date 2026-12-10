@@ -158,9 +158,19 @@ export function SectionTitle({ children }: { children: React.ReactNode }) {
   return <h2 className={styles.sectionTitle}>{children}</h2>;
 }
 
-export function DataTable({ children }: { children: React.ReactNode }) {
+export function DataTable({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className={styles.tableWrap}>
+    <div
+      className={
+        className ? `${styles.tableWrap} ${className}` : styles.tableWrap
+      }
+    >
       <table className={styles.table}>{children}</table>
     </div>
   );

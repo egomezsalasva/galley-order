@@ -16,13 +16,19 @@ export function ListTableToolbar<Id extends string>({
   columns,
   visible,
   onToggle,
+  className,
+  showSearch = true,
+  showColumns = true,
 }: {
-  searchPlaceholder: string;
-  query: string;
-  onQueryChange: (value: string) => void;
+  searchPlaceholder?: string;
+  query?: string;
+  onQueryChange?: (value: string) => void;
   columns: readonly ListColumnDef<Id>[];
   visible: Record<Id, boolean>;
   onToggle: (id: Id) => void;
+  className?: string;
+  showSearch?: boolean;
+  showColumns?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
@@ -48,66 +54,76 @@ export function ListTableToolbar<Id extends string>({
   }, [menuOpen]);
 
   return (
-    <div className={styles.tableToolbar}>
-      <label className={styles.searchField} htmlFor={searchId}>
-        <span className={styles.searchLabel}>Search</span>
-        <input
-          id={searchId}
-          type="search"
-          className={styles.searchInput}
-          placeholder={searchPlaceholder}
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          autoComplete="off"
-        />
-      </label>
-      <div className={styles.columnsControl} ref={controlRef}>
-        <button
-          type="button"
-          className={styles.columnsButton}
-          aria-expanded={menuOpen}
-          aria-controls={menuId}
-          aria-label="Columns"
-          title="Columns"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+    <div
+      className={
+        className ? `${styles.tableToolbar} ${className}` : styles.tableToolbar
+      }
+    >
+      {showSearch ? (
+        <label className={styles.searchField} htmlFor={searchId}>
+          <span className={styles.searchLabel}>Search</span>
+          <input
+            id={searchId}
+            type="search"
+            className={styles.searchInput}
+            placeholder={searchPlaceholder}
+            value={query ?? ""}
+            onChange={(event) => onQueryChange?.(event.target.value)}
+            autoComplete="off"
+          />
+        </label>
+      ) : (
+        <span />
+      )}
+      {showColumns ? (
+        <div className={styles.columnsControl} ref={controlRef}>
+          <button
+            type="button"
+            className={styles.columnsButton}
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            aria-label="Columns"
+            title="Columns"
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            <rect x="3" y="4" width="5" height="16" rx="1" />
-            <rect x="10" y="4" width="5" height="16" rx="1" />
-            <rect x="17" y="4" width="4" height="16" rx="1" />
-          </svg>
-        </button>
-        {menuOpen ? (
-          <div
-            id={menuId}
-            className={styles.columnsMenu}
-            role="group"
-            aria-label="Visible columns"
-          >
-            {columns.map((column) => (
-              <label key={column.id} className={styles.columnsMenuItem}>
-                <input
-                  type="checkbox"
-                  checked={visible[column.id]}
-                  disabled={Boolean(column.locked)}
-                  onChange={() => onToggle(column.id)}
-                />
-                <span>{column.label}</span>
-              </label>
-            ))}
-          </div>
-        ) : null}
-      </div>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="5" height="16" rx="1" />
+              <rect x="10" y="4" width="5" height="16" rx="1" />
+              <rect x="17" y="4" width="4" height="16" rx="1" />
+            </svg>
+          </button>
+          {menuOpen ? (
+            <div
+              id={menuId}
+              className={styles.columnsMenu}
+              role="group"
+              aria-label="Visible columns"
+            >
+              {columns.map((column) => (
+                <label key={column.id} className={styles.columnsMenuItem}>
+                  <input
+                    type="checkbox"
+                    checked={visible[column.id]}
+                    disabled={Boolean(column.locked)}
+                    onChange={() => onToggle(column.id)}
+                  />
+                  <span>{column.label}</span>
+                </label>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
