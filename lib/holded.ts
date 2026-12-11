@@ -177,6 +177,13 @@ export type CreateHoldedBillAddress = {
   countryCode?: string | null;
 };
 
+export type CreateHoldedDefaults = {
+  language?: string | null;
+  currency?: string | null;
+  paymentMethod?: string | null;
+  dueDays?: number | null;
+};
+
 export type CreateHoldedContactInput = {
   name: string;
   /** true = person, false = company (Holded `is_person`). */
@@ -191,14 +198,51 @@ export type CreateHoldedContactInput = {
   iban?: string | null;
   swift?: string | null;
   billAddress?: CreateHoldedBillAddress | null;
+  defaults?: CreateHoldedDefaults | null;
 };
+
+export type HoldedPaymentMethod = {
+  id: string;
+  name: string;
+  type?: string;
+  status?: string;
+  isDefault?: boolean;
+  dueDays?: number | null;
+};
+
+const PAYMENT_METHODS_PAGE_SIZE = 100;
+
+/** Lists payment methods configured in Holded (for contact defaults). */
+export async function listPaymentMethods(
+  limit = PAYMENT_METHODS_PAGE_SIZE,
+): Promise<HoldedPaymentMethod[]> {
+  const rows = await listAllPages<HoldedPaymentMethod>(
+    "/payment-methods",
+    "payment-methods",
+    limit,
+  );
+  return rows
+    .filter((row) => Boolean(asNullableString(row.id)))
+    .map((row) => ({
+      id: String(row.id).trim(),
+      name: asNullableString(row.name) || "Untitled",
+      type: asNullableString(row.type) ?? undefined,
+      status: asNullableString(row.status) ?? undefined,
+      isDefault: Boolean(row.isDefault),
+      dueDays:
+        typeof row.dueDays === "number" && Number.isFinite(row.dueDays)
+          ? row.dueDays
+          : null,
+    }));
+}
 
 /**
  * Creates a client contact in Holded.
  * Local↔Holded field map (only place that renames):
  * isPerson→is_person, tradeName→trade_name, taxId→code, vatNumber→vat_number,
  * clientAccount→client_record, iban→iban, swift→swift,
- * billAddress→bill_address (address, city, postal_code, province, country, country_code).
+ * billAddress→bill_address (address, city, postal_code, province, country, country_code),
+ * defaults→defaults (language, currency, payment_method, due_days).
  */
 export async function createContact(
   input: CreateHoldedContactInput,
@@ -262,6 +306,26 @@ export async function createContact(
     if (countryCode) billAddress.country_code = countryCode;
     if (Object.keys(billAddress).length > 0) {
       body.bill_address = billAddress;
+    }
+  }
+
+  const defaultsInput = input.defaults;
+  if (defaultsInput) {
+    const defaults: Record<string, unknown> = {};
+    const language = asNullableString(defaultsInput.language);
+    if (language) defaults.language = language;
+    const currency = asNullableString(defaultsInput.currency);
+    if (currency) defaults.currency = currency;
+    const paymentMethod = asNullableString(defaultsInput.paymentMethod);
+    if (paymentMethod) defaults.payment_method = paymentMethod;
+    if (
+      typeof defaultsInput.dueDays === "number" &&
+      Number.isFinite(defaultsInput.dueDays)
+    ) {
+      defaults.due_days = Math.trunc(defaultsInput.dueDays);
+    }
+    if (Object.keys(defaults).length > 0) {
+      body.defaults = defaults;
     }
   }
 
@@ -460,13 +524,57 @@ function contactIsPerson(contact: HoldedContact): boolean | null {
   return null;
 }
 
+type HoldedDefaults = {
+  language?: unknown;
+  currency?: unknown;
+  payment_method?: unknown;
+  paymentMethod?: unknown;
+  due_days?: unknown;
+  dueDays?: unknown;
+};
+
+function contactDefaults(contact: HoldedContact): HoldedDefaults | null {
+  const defaults = contact.defaults;
+  if (!defaults || typeof defaults !== "object") return null;
+  return defaults as HoldedDefaults;
+}
+
+function contactLanguage(contact: HoldedContact): string | null {
+  return asNullableString(contactDefaults(contact)?.language);
+}
+
+function contactCurrency(contact: HoldedContact): string | null {
+  return asNullableString(contactDefaults(contact)?.currency);
+}
+
+function contactPaymentMethod(contact: HoldedContact): string | null {
+  const defaults = contactDefaults(contact);
+  return (
+    asNullableString(defaults?.payment_method) ??
+    asNullableString(defaults?.paymentMethod)
+  );
+}
+
+function contactDueDays(contact: HoldedContact): number | null {
+  const defaults = contactDefaults(contact);
+  const raw = defaults?.due_days ?? defaults?.dueDays;
+  if (typeof raw === "number" && Number.isFinite(raw)) return Math.trunc(raw);
+  if (typeof raw === "string" && raw.trim()) {
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? Math.trunc(parsed) : null;
+  }
+  return null;
+}
+
 /**
  * Map Holded contact → local Client.
  * Field rename table (only here + createContact):
  * is_person→isPerson, trade_name→tradeName, code→taxId, vat_number→vatNumber,
  * client_record→clientAccount, iban→iban, swift→swift,
  * bill_address.{address,city,postalCode,province,country,countryCode}
- * → address, city, postalCode, province, country, countryCode.
+ * → address, city, postalCode, province, country, countryCode,
+ * defaults.{language,currency,payment_method,due_days}
+ * → language, currency, paymentMethod, dueDays.
  */
 export function contactToClient(contact: HoldedContact): Client {
   return {
@@ -492,6 +600,10 @@ export function contactToClient(contact: HoldedContact): Client {
     clientAccount: contactClientAccount(contact),
     iban: asNullableString(contact.iban),
     swift: asNullableString(contact.swift),
+    language: contactLanguage(contact),
+    currency: contactCurrency(contact),
+    paymentMethod: contactPaymentMethod(contact),
+    dueDays: contactDueDays(contact),
   };
 }
 

@@ -16,6 +16,8 @@ import {
   deleteContactById,
   getContactById,
   listContacts,
+  listPaymentMethods,
+  type HoldedPaymentMethod,
 } from "@/lib/holded";
 import {
   DEFAULT_HOLDED_COUNTRY,
@@ -27,6 +29,33 @@ function formText(formData: FormData, key: string): string | null {
   if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function formInt(formData: FormData, key: string): number | null {
+  const raw = formText(formData, key);
+  if (!raw) return null;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) return null;
+  return Math.trunc(parsed);
+}
+
+export async function getPaymentMethods(): Promise<
+  { ok: true; methods: HoldedPaymentMethod[] } | { ok: false; error: string }
+> {
+  await requireSession();
+  try {
+    const methods = await listPaymentMethods();
+    return { ok: true, methods };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to load payment methods";
+    return {
+      ok: false,
+      error: /403|Forbidden|payment/i.test(message)
+        ? "Holded API key needs payment-methods read to load payment methods."
+        : message,
+    };
+  }
 }
 
 export async function dumpClientsFromHolded(): Promise<
@@ -83,6 +112,11 @@ export async function createClient(
   const country = countryOption?.name ?? null;
   const countryCode = countryOption?.code ?? null;
 
+  const language = formText(formData, "language");
+  const currency = formText(formData, "currency");
+  const paymentMethod = formText(formData, "paymentMethod");
+  const dueDays = formInt(formData, "dueDays");
+
   const payload = {
     name,
     isPerson,
@@ -102,6 +136,12 @@ export async function createClient(
       province,
       country,
       countryCode,
+    },
+    defaults: {
+      language,
+      currency,
+      paymentMethod,
+      dueDays,
     },
   };
 
@@ -146,6 +186,10 @@ export async function createClient(
       clientAccount: payload.clientAccount,
       iban: payload.iban,
       swift: payload.swift,
+      language,
+      currency,
+      paymentMethod,
+      dueDays,
     };
   }
 

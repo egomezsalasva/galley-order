@@ -40,6 +40,14 @@ export const clients = pgTable("clients", {
   clientAccount: text("client_account"),
   iban: text("iban"),
   swift: text("swift"),
+  /** Holded `defaults.language`. */
+  language: text("language"),
+  /** Holded `defaults.currency`. */
+  currency: text("currency"),
+  /** Holded `defaults.payment_method` (payment method id). */
+  paymentMethod: text("payment_method"),
+  /** Holded `defaults.due_days`. */
+  dueDays: integer("due_days"),
 });
 
 export const suppliers = pgTable("suppliers", {

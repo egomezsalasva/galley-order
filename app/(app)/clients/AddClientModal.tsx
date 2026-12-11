@@ -4,8 +4,9 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import toolbar from "@/components/list-table.module.css";
+import type { HoldedPaymentMethod } from "@/lib/holded";
 import { CountryAutocomplete } from "./CountryAutocomplete";
-import { createClient } from "./actions";
+import { createClient, getPaymentMethods } from "./actions";
 import styles from "./clients.module.css";
 
 const STEPS = [
@@ -13,6 +14,24 @@ const STEPS = [
   { id: "address", label: "Address" },
   { id: "contact", label: "Contact" },
   { id: "bank", label: "Bank" },
+  { id: "preferences", label: "Prefs" },
+] as const;
+
+const LANGUAGE_OPTIONS = [
+  { value: "es", label: "Spanish" },
+  { value: "en", label: "English" },
+  { value: "ca", label: "Catalan" },
+  { value: "fr", label: "French" },
+  { value: "de", label: "German" },
+  { value: "it", label: "Italian" },
+  { value: "eu", label: "Basque" },
+] as const;
+
+const CURRENCY_OPTIONS = [
+  { value: "EUR", label: "EUR" },
+  { value: "USD", label: "USD" },
+  { value: "GBP", label: "GBP" },
+  { value: "CHF", label: "CHF" },
 ] as const;
 
 export function AddClientModal() {
@@ -24,6 +43,12 @@ export function AddClientModal() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [formKey, setFormKey] = useState(0);
+  const [paymentMethods, setPaymentMethods] = useState<HoldedPaymentMethod[]>(
+    [],
+  );
+  const [paymentMethodsError, setPaymentMethodsError] = useState<string | null>(
+    null,
+  );
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -34,6 +59,7 @@ export function AddClientModal() {
     setIsPerson(false);
     setError(null);
     setNameError(null);
+    setPaymentMethodsError(null);
     setFormKey((key) => key + 1);
   }
 
@@ -51,6 +77,25 @@ export function AddClientModal() {
       document.body.style.overflow = previousOverflow;
     };
   }, [open, pending]);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void (async () => {
+      const result = await getPaymentMethods();
+      if (cancelled) return;
+      if (!result.ok) {
+        setPaymentMethods([]);
+        setPaymentMethodsError(result.error);
+        return;
+      }
+      setPaymentMethods(result.methods);
+      setPaymentMethodsError(null);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   function goNext() {
     if (step === 0) {
@@ -72,6 +117,27 @@ export function AddClientModal() {
     setError(null);
     setNameError(null);
     setStep((current) => Math.max(current - 1, 0));
+  }
+
+  function submitCreate(form: HTMLFormElement) {
+    const formData = new FormData(form);
+    setError(null);
+    startTransition(async () => {
+      try {
+        const result = await createClient(formData);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        reset();
+        router.push(`/clients/${result.id}`);
+        router.refresh();
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to create client",
+        );
+      }
+    });
   }
 
   const isLast = step === STEPS.length - 1;
@@ -170,30 +236,12 @@ export function AddClientModal() {
               noValidate
               onSubmit={(event) => {
                 event.preventDefault();
+                // Enter in inputs: advance steps; only create on the last step.
                 if (!isLast) {
                   goNext();
                   return;
                 }
-                const formData = new FormData(event.currentTarget);
-                setError(null);
-                startTransition(async () => {
-                  try {
-                    const result = await createClient(formData);
-                    if (!result.ok) {
-                      setError(result.error);
-                      return;
-                    }
-                    reset();
-                    router.push(`/clients/${result.id}`);
-                    router.refresh();
-                  } catch (err) {
-                    setError(
-                      err instanceof Error
-                        ? err.message
-                        : "Failed to create client",
-                    );
-                  }
-                });
+                submitCreate(event.currentTarget);
               }}
             >
               <div
@@ -423,6 +471,82 @@ export function AddClientModal() {
                 </div>
               </div>
 
+              <div
+                className={styles.modalStepPanel}
+                hidden={step !== 4}
+                aria-hidden={step !== 4}
+              >
+                <div className={styles.fieldRow}>
+                  <label className={styles.field}>
+                    <span className={styles.fieldLabel}>Language</span>
+                    <select
+                      className={styles.fieldInput}
+                      name="language"
+                      defaultValue="es"
+                      disabled={pending}
+                    >
+                      {LANGUAGE_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={styles.field}>
+                    <span className={styles.fieldLabel}>Currency</span>
+                    <select
+                      className={styles.fieldInput}
+                      name="currency"
+                      defaultValue="EUR"
+                      disabled={pending}
+                    >
+                      {CURRENCY_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Payment method</span>
+                  <select
+                    className={styles.fieldInput}
+                    name="paymentMethod"
+                    defaultValue=""
+                    disabled={pending || paymentMethods.length === 0}
+                  >
+                    <option value="">
+                      {paymentMethods.length === 0
+                        ? "No payment methods loaded"
+                        : "Select payment method"}
+                    </option>
+                    {paymentMethods.map((method) => (
+                      <option key={method.id} value={method.id}>
+                        {method.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {paymentMethodsError ? (
+                  <p className={styles.modalError}>{paymentMethodsError}</p>
+                ) : null}
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Due days</span>
+                  <input
+                    className={styles.fieldInput}
+                    name="dueDays"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step={1}
+                    placeholder="e.g. 30"
+                    autoComplete="off"
+                    disabled={pending}
+                  />
+                </label>
+              </div>
+
               {error ? <p className={styles.modalError}>{error}</p> : null}
 
               <div
@@ -436,7 +560,13 @@ export function AddClientModal() {
                   </Button>
                 ) : null}
                 {isLast ? (
-                  <Button type="submit" disabled={pending}>
+                  <Button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      if (formRef.current) submitCreate(formRef.current);
+                    }}
+                  >
                     {pending ? "Creating…" : "Create in Holded"}
                   </Button>
                 ) : (

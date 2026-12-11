@@ -70,6 +70,10 @@ export async function saveClients(
             clientAccount: sql`excluded.client_account`,
             iban: sql`excluded.iban`,
             swift: sql`excluded.swift`,
+            language: sql`excluded.language`,
+            currency: sql`excluded.currency`,
+            paymentMethod: sql`excluded.payment_method`,
+            dueDays: sql`excluded.due_days`,
           },
         });
     }

@@ -28,6 +28,14 @@ export type Client = {
   clientAccount: string | null;
   iban: string | null;
   swift: string | null;
+  /** Holded `defaults.language`. */
+  language: string | null;
+  /** Holded `defaults.currency`. */
+  currency: string | null;
+  /** Holded `defaults.payment_method` (payment method id). */
+  paymentMethod: string | null;
+  /** Holded `defaults.due_days`. */
+  dueDays: number | null;
 };
 
 export type Supplier = {
