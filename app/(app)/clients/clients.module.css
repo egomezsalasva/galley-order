@@ -750,6 +750,10 @@
   gap: 0.5rem;
 }
 
+.modalActionsSplit {
+  justify-content: space-between;
+}
+
 @media (max-width: 860px) {
   .heroCard {
     grid-template-columns: 1fr;

@@ -425,16 +425,16 @@ export function AddClientModal() {
 
               {error ? <p className={styles.modalError}>{error}</p> : null}
 
-              <div className={styles.modalActions}>
-                {step === 0 ? (
-                  <Button type="button" onClick={reset} disabled={pending}>
-                    Cancel
-                  </Button>
-                ) : (
+              <div
+                className={`${styles.modalActions}${
+                  step > 0 ? ` ${styles.modalActionsSplit}` : ""
+                }`}
+              >
+                {step > 0 ? (
                   <Button type="button" onClick={goBack} disabled={pending}>
                     Back
                   </Button>
-                )}
+                ) : null}
                 {isLast ? (
                   <Button type="submit" disabled={pending}>
                     {pending ? "Creating…" : "Create in Holded"}
