@@ -3,12 +3,31 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { clientById, removeClientById, saveClients } from "@/lib/clients-store";
 import {
+  clientById,
+  insertClient,
+  removeClientById,
+  saveClients,
+} from "@/lib/clients-store";
+import {
+  contactToClient,
   contactsToClients,
+  createContact,
   deleteContactById,
+  getContactById,
   listContacts,
 } from "@/lib/holded";
+import {
+  DEFAULT_HOLDED_COUNTRY,
+  findHoldedCountry,
+} from "@/lib/holded-countries";
+
+function formText(formData: FormData, key: string): string | null {
+  const raw = formData.get(key);
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
 
 export async function dumpClientsFromHolded(): Promise<void> {
   await requireSession();
@@ -19,6 +38,115 @@ export async function dumpClientsFromHolded(): Promise<void> {
   revalidatePath("/clients");
   revalidatePath("/");
   revalidatePath("/orders");
+}
+
+/**
+ * Create in Holded first; only insert locally after success.
+ * On Holded failure, nothing is written to Neon.
+ */
+export async function createClient(
+  formData: FormData,
+): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  await requireSession();
+
+  const name = formText(formData, "name");
+  if (!name) {
+    return { ok: false, error: "Name is required." };
+  }
+
+  const isPerson = formText(formData, "isPerson") === "true";
+
+  const address = formText(formData, "address");
+  const city = formText(formData, "city");
+  const postalCode = formText(formData, "postalCode");
+  const province = formText(formData, "province");
+  const countryValue = formText(formData, "country") ?? DEFAULT_HOLDED_COUNTRY;
+  const countryOption = findHoldedCountry(countryValue);
+  const country = countryOption?.name ?? null;
+  const countryCode = countryOption?.code ?? null;
+
+  const payload = {
+    name,
+    isPerson,
+    tradeName: formText(formData, "tradeName"),
+    taxId: formText(formData, "taxId"),
+    vatNumber: formText(formData, "vatNumber"),
+    clientAccount: formText(formData, "clientAccount"),
+    email: formText(formData, "email"),
+    phone: formText(formData, "phone"),
+    website: formText(formData, "website"),
+    iban: formText(formData, "iban"),
+    swift: formText(formData, "swift"),
+    billAddress: {
+      address,
+      city,
+      postalCode,
+      province,
+      country,
+      countryCode,
+    },
+  };
+
+  let holdedId: string;
+  try {
+    const created = await createContact(payload);
+    holdedId = created.id;
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to create Holded contact";
+    return { ok: false, error: message };
+  }
+
+  let client;
+  try {
+    const contact = await getContactById(holdedId);
+    client = contactToClient(contact);
+  } catch (error) {
+    // Holded created the contact; hydrate from the form so we still persist.
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch Holded contact";
+    console.error(`[holded] get after create failed: ${message}`);
+    client = {
+      id: holdedId,
+      name,
+      email: payload.email,
+      phone: payload.phone,
+      city,
+      website: payload.website,
+      address,
+      postalCode,
+      province,
+      country,
+      countryCode,
+      holdedId,
+      isPerson: payload.isPerson,
+      tradeName: payload.tradeName,
+      taxId: payload.taxId,
+      vatNumber: payload.vatNumber,
+      clientAccount: payload.clientAccount,
+      iban: payload.iban,
+      swift: payload.swift,
+    };
+  }
+
+  try {
+    await insertClient(client);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to save local client";
+    return {
+      ok: false,
+      error: `${message} (Holded contact ${holdedId} was created — dump clients to sync.)`,
+    };
+  }
+
+  revalidatePath("/clients");
+  revalidatePath(`/clients/${client.id}`);
+  revalidatePath("/");
+  revalidatePath("/orders");
+  return { ok: true, id: client.id };
 }
 
 export async function removeClient(id: string): Promise<void> {

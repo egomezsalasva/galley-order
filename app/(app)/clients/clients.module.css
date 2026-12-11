@@ -368,12 +368,21 @@
 .modal {
   width: min(520px, 100%);
   max-height: min(90vh, 720px);
-  overflow: auto;
-  background: color-mix(in srgb, var(--danger-soft) 55%, var(--surface));
-  border: 1px solid #fecdca;
+  overflow: visible;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.25rem 1.35rem;
   box-shadow: 0 12px 40px rgba(14, 28, 44, 0.18);
+}
+
+.modalDanger {
+  background: color-mix(in srgb, var(--danger-soft) 55%, var(--surface));
+  border-color: #fecdca;
+}
+
+.modalTitleDanger {
+  color: var(--danger);
 }
 
 .modalHeader {
@@ -389,7 +398,224 @@
   font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--danger);
+  color: var(--text);
+}
+
+.modalStepCaption {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.modalSteps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0 0 0.85rem;
+  padding: 0;
+}
+
+.modalStep {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 55%, #fff);
+  color: var(--text-muted);
+}
+
+.modalStepCurrent {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  color: var(--text);
+}
+
+.modalStepDone {
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
+  color: var(--text);
+}
+
+.modalStepIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, #fff);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.modalStepCurrent .modalStepIndex {
+  background: color-mix(in srgb, var(--accent) 18%, #fff);
+  color: var(--accent);
+}
+
+.modalStepDone .modalStepIndex {
+  background: color-mix(in srgb, var(--accent) 14%, #fff);
+}
+
+.modalStepLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.modalStepPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.modalStepPanel[hidden] {
+  display: none;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.typeToggleWrap {
+  display: flex;
+  justify-content: center;
+}
+
+.typeToggle {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  gap: 0.2rem;
+}
+
+.typeToggleButton {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  padding: 0.45rem 0.95rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.typeToggleButton:hover:not(:disabled) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 70%, #fff);
+}
+
+.typeToggleButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.typeToggleButtonActive {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.fieldInput {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.fieldInput:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 1px;
+}
+
+.fieldInput:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.autocomplete {
+  position: relative;
+}
+
+.autocompleteList {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 0.25rem);
+  top: auto;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  max-height: 12rem;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(14, 28, 44, 0.12);
+}
+
+.autocompleteOption {
+  padding: 0.45rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.autocompleteOptionActive {
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+}
+
+.autocompleteEmpty {
+  padding: 0.55rem 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
 }
 
 .modalClose {

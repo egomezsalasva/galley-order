@@ -243,12 +243,8 @@ async function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
         <CollapsiblePanel title="Identity">
           {error ? <EmptyState>{error}</EmptyState> : null}
           <dl className={styles.fieldGrid}>
-            <Field label="Name (legal)" value={legalName} addHref={addHref} />
-            <Field
-              label="Nombre comercial"
-              value={tradeName}
-              addHref={addHref}
-            />
+            <Field label="Name" value={legalName} addHref={addHref} />
+            <Field label="Trade name" value={tradeName} addHref={addHref} />
             <Field
               label="Holded ID"
               value={holdedId}

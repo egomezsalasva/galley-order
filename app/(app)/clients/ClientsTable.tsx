@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { ListTableToolbar } from "@/components/ListTableToolbar";
 import sticky from "@/components/sticky-list.module.css";
 import { Badge, DataTable, EmptyState, Muted } from "@/components/ui";
@@ -73,10 +79,12 @@ export function ClientsTable({
   rows,
   countLabel,
   pendingOrdersByClientId,
+  headerActions,
 }: {
   rows: Client[];
   countLabel: string;
   pendingOrdersByClientId: Record<string, ClientPendingOrder[]>;
+  headerActions?: ReactNode;
 }) {
   const [visible, setVisible] =
     useState<Record<ColumnId, boolean>>(DEFAULT_VISIBLE);
@@ -95,6 +103,7 @@ export function ClientsTable({
           row.email ?? "",
           row.phone ?? "",
           row.city ?? "",
+          row.website ?? "",
           row.holdedId ?? "",
         ],
         deferredQuery,
@@ -140,13 +149,16 @@ export function ClientsTable({
             onToggle={toggle}
             showColumns={false}
           />
-          <ListTableToolbar
-            className={sticky.columnsOnly}
-            columns={COLUMN_DEFS}
-            visible={visible}
-            onToggle={toggle}
-            showSearch={false}
-          />
+          <div className={sticky.headerEnd}>
+            {headerActions}
+            <ListTableToolbar
+              className={sticky.columnsOnly}
+              columns={COLUMN_DEFS}
+              visible={visible}
+              onToggle={toggle}
+              showSearch={false}
+            />
+          </div>
         </div>
       </div>
 

@@ -4,6 +4,22 @@ const BASE_URL = "https://api.holded.com/api/v2";
 const CONTACTS_PAGE_SIZE = 100;
 const PRODUCTS_PAGE_SIZE = 200;
 
+export class HoldedHttpError extends Error {
+  readonly status: number;
+  readonly path: string;
+
+  constructor(path: string, status: number, detail?: string) {
+    super(`Holded ${path} failed (${status})${detail ? `: ${detail}` : ""}`);
+    this.name = "HoldedHttpError";
+    this.path = path;
+    this.status = status;
+  }
+}
+
+export function isHoldedNotFoundError(error: unknown): boolean {
+  return error instanceof HoldedHttpError && error.status === 404;
+}
+
 export type HoldedContact = {
   id: string;
   name?: string;
@@ -85,16 +101,26 @@ async function holdedFetch(path: string, searchParams?: URLSearchParams) {
     }
   }
 
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${getApiKey()}`,
-      Accept: "application/json",
-    },
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${getApiKey()}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error(`Holded ${path} timed out after 30s`);
+    }
+    throw error instanceof Error ? error : new Error(`Holded ${path} failed`);
+  }
 
   if (!response.ok) {
-    throw new Error(`Holded ${path} failed (${response.status})`);
+    const detail = await response.text().catch(() => "");
+    throw new HoldedHttpError(path, response.status, detail || undefined);
   }
 
   return response.json();
@@ -154,6 +180,153 @@ export async function getContactById(
   return payload as HoldedContact;
 }
 
+export type CreateHoldedBillAddress = {
+  address?: string | null;
+  city?: string | null;
+  postalCode?: string | null;
+  province?: string | null;
+  country?: string | null;
+  countryCode?: string | null;
+};
+
+export type CreateHoldedContactInput = {
+  name: string;
+  /** true = person, false = company (Holded `is_person`). */
+  isPerson?: boolean;
+  tradeName?: string | null;
+  taxId?: string | null;
+  vatNumber?: string | null;
+  clientAccount?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  iban?: string | null;
+  swift?: string | null;
+  billAddress?: CreateHoldedBillAddress | null;
+};
+
+/**
+ * Creates a client contact in Holded.
+ * Local↔Holded field map (only place that renames):
+ * isPerson→is_person, tradeName→trade_name, taxId→code, vatNumber→vat_number,
+ * clientAccount→client_record, iban→iban, swift→swift,
+ * billAddress→bill_address (address, city, postal_code, province, country, country_code).
+ */
+export async function createContact(
+  input: CreateHoldedContactInput,
+): Promise<{ id: string }> {
+  const name = input.name.trim();
+  if (!name) throw new Error("Contact name is required");
+
+  const isPerson = Boolean(input.isPerson);
+  const body: Record<string, unknown> = {
+    name,
+    type: "client",
+    is_person: isPerson,
+  };
+
+  const tradeName = asNullableString(input.tradeName);
+  if (tradeName) body.trade_name = tradeName;
+
+  const taxId = asNullableString(input.taxId);
+  if (taxId) body.code = taxId;
+
+  const vatNumber = asNullableString(input.vatNumber);
+  if (vatNumber) body.vat_number = vatNumber;
+
+  const email = asNullableString(input.email);
+  if (email) body.email = email;
+
+  const phone = asNullableString(input.phone);
+  if (phone) body.phone = phone;
+
+  const website = asNullableString(input.website);
+  if (website && website !== "https://" && website !== "http://") {
+    body.website = website;
+  }
+
+  const iban = asNullableString(input.iban);
+  if (iban) body.iban = iban;
+
+  const swift = asNullableString(input.swift);
+  if (swift) body.swift = swift;
+
+  const clientAccount = asNullableString(input.clientAccount);
+  if (clientAccount) {
+    const asNumber = Number(clientAccount);
+    body.client_record = Number.isFinite(asNumber) ? asNumber : clientAccount;
+  }
+
+  const bill = input.billAddress;
+  if (bill) {
+    const billAddress: Record<string, string> = {};
+    const address = asNullableString(bill.address);
+    if (address) billAddress.address = address;
+    const city = asNullableString(bill.city);
+    if (city) billAddress.city = city;
+    const postalCode = asNullableString(bill.postalCode);
+    if (postalCode) billAddress.postal_code = postalCode;
+    const province = asNullableString(bill.province);
+    if (province) billAddress.province = province;
+    const country = asNullableString(bill.country);
+    if (country) billAddress.country = country;
+    const countryCode = asNullableString(bill.countryCode);
+    if (countryCode) billAddress.country_code = countryCode;
+    if (Object.keys(billAddress).length > 0) {
+      body.bill_address = billAddress;
+    }
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}/contacts`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${getApiKey()}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error("Holded create contact timed out after 30s");
+    }
+    throw error instanceof Error
+      ? error
+      : new Error("Holded create contact failed");
+  }
+
+  const detail = await response.text().catch(() => "");
+  if (!response.ok) {
+    throw new Error(
+      `Holded create contact failed (${response.status})${
+        detail ? `: ${detail}` : ""
+      }`,
+    );
+  }
+
+  let payload: unknown = null;
+  if (detail.trim()) {
+    try {
+      payload = JSON.parse(detail) as unknown;
+    } catch {
+      payload = null;
+    }
+  }
+
+  const id =
+    payload && typeof payload === "object" && "id" in payload
+      ? asNullableString((payload as { id?: unknown }).id)
+      : null;
+  if (!id) {
+    throw new Error("Holded create contact returned no id");
+  }
+  return { id };
+}
+
 /** Permanently deletes a contact in Holded. 404 is treated as already gone. */
 export async function deleteContactById(contactId: string): Promise<void> {
   const id = contactId.trim();
@@ -207,13 +380,51 @@ function contactPhone(contact: HoldedContact): string | null {
   return contact.phone || contact.mobile || null;
 }
 
-function contactCity(contact: HoldedContact): string | null {
+type HoldedBillAddress = {
+  address?: unknown;
+  city?: unknown;
+  postalCode?: unknown;
+  postal_code?: unknown;
+  province?: unknown;
+  country?: unknown;
+  countryCode?: unknown;
+  country_code?: unknown;
+};
+
+function contactBillAddress(contact: HoldedContact): HoldedBillAddress | null {
   const bill = contact.bill_address;
-  if (bill && typeof bill === "object" && "city" in bill) {
-    const city = (bill as { city?: unknown }).city;
-    return typeof city === "string" && city.length > 0 ? city : null;
-  }
-  return null;
+  if (!bill || typeof bill !== "object") return null;
+  return bill as HoldedBillAddress;
+}
+
+function contactCity(contact: HoldedContact): string | null {
+  return asNullableString(contactBillAddress(contact)?.city);
+}
+
+function contactAddressField(contact: HoldedContact): string | null {
+  return asNullableString(contactBillAddress(contact)?.address);
+}
+
+function contactPostalCode(contact: HoldedContact): string | null {
+  const bill = contactBillAddress(contact);
+  return (
+    asNullableString(bill?.postalCode) ?? asNullableString(bill?.postal_code)
+  );
+}
+
+function contactProvince(contact: HoldedContact): string | null {
+  return asNullableString(contactBillAddress(contact)?.province);
+}
+
+function contactCountry(contact: HoldedContact): string | null {
+  return asNullableString(contactBillAddress(contact)?.country);
+}
+
+function contactCountryCode(contact: HoldedContact): string | null {
+  const bill = contactBillAddress(contact);
+  return (
+    asNullableString(bill?.countryCode) ?? asNullableString(bill?.country_code)
+  );
 }
 
 export function contactToSupplier(contact: HoldedContact): Supplier {
@@ -232,15 +443,57 @@ export function contactsToSuppliers(contacts: HoldedContact[]): Supplier[] {
     .map(contactToSupplier);
 }
 
+/** Holded client_record may be a number or `{ num }`. */
+function contactClientAccount(contact: HoldedContact): string | null {
+  const record = contact.client_record;
+  if (record == null) return null;
+  if (typeof record === "number" || typeof record === "string") {
+    return asNullableString(record);
+  }
+  if (typeof record === "object" && "num" in record) {
+    return asNullableString((record as { num?: unknown }).num);
+  }
+  return null;
+}
+
+function contactIsPerson(contact: HoldedContact): boolean | null {
+  if (typeof contact.is_person === "boolean") return contact.is_person;
+  if (typeof contact.isperson === "boolean") return contact.isperson;
+  return null;
+}
+
+/**
+ * Map Holded contact → local Client.
+ * Field rename table (only here + createContact):
+ * is_person→isPerson, trade_name→tradeName, code→taxId, vat_number→vatNumber,
+ * client_record→clientAccount, iban→iban, swift→swift,
+ * bill_address.{address,city,postalCode,province,country,countryCode}
+ * → address, city, postalCode, province, country, countryCode.
+ */
 export function contactToClient(contact: HoldedContact): Client {
   return {
     id: contact.id,
     // Local name = Holded legal name (not trade_name / nombre comercial).
     name: asNullableString(contact.name) || "Untitled",
-    email: contact.email ?? null,
+    email: asNullableString(contact.email),
     phone: contactPhone(contact),
     city: contactCity(contact),
+    website: asNullableString(contact.website),
+    address: contactAddressField(contact),
+    postalCode: contactPostalCode(contact),
+    province: contactProvince(contact),
+    country: contactCountry(contact),
+    countryCode: contactCountryCode(contact),
     holdedId: contact.id,
+    isPerson: contactIsPerson(contact),
+    tradeName:
+      asNullableString(contact.trade_name) ??
+      asNullableString(contact.tradeName),
+    taxId: asNullableString(contact.code),
+    vatNumber: asNullableString(contact.vat_number),
+    clientAccount: contactClientAccount(contact),
+    iban: asNullableString(contact.iban),
+    swift: asNullableString(contact.swift),
   };
 }
 

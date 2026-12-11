@@ -59,14 +59,17 @@ export function DeleteClientSection({
           role="presentation"
         >
           <div
-            className={styles.modal}
+            className={`${styles.modal} ${styles.modalDanger}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
             onClick={(event) => event.stopPropagation()}
           >
             <div className={styles.modalHeader}>
-              <h2 id={titleId} className={styles.modalTitle}>
+              <h2
+                id={titleId}
+                className={`${styles.modalTitle} ${styles.modalTitleDanger}`}
+              >
                 Delete client?
               </h2>
               <button

@@ -1,4 +1,5 @@
 import {
+  boolean,
   date,
   integer,
   jsonb,
@@ -15,7 +16,30 @@ export const clients = pgTable("clients", {
   email: text("email"),
   phone: text("phone"),
   city: text("city"),
+  website: text("website"),
+  /** Billing street — Holded `bill_address.address`. */
+  address: text("address"),
+  /** Holded `bill_address.postalCode`. */
+  postalCode: text("postal_code"),
+  /** Holded `bill_address.province`. */
+  province: text("province"),
+  /** Holded `bill_address.country` (English name). */
+  country: text("country"),
+  /** Holded `bill_address.countryCode` (ISO alpha-2). */
+  countryCode: text("country_code"),
   holdedId: text("holded_id"),
+  /** Holded `is_person` — true = person, false = company. */
+  isPerson: boolean("is_person"),
+  /** Trade name — Holded `trade_name` (companies). */
+  tradeName: text("trade_name"),
+  /** NIF/CIF — Holded `code`. */
+  taxId: text("tax_id"),
+  /** Holded `vat_number`. */
+  vatNumber: text("vat_number"),
+  /** Cuenta cliente — Holded `client_record`. */
+  clientAccount: text("client_account"),
+  iban: text("iban"),
+  swift: text("swift"),
 });
 
 export const suppliers = pgTable("suppliers", {
