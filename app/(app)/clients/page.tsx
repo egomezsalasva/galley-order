@@ -6,6 +6,7 @@ import { getClients } from "@/lib/clients-store";
 import { getOrders } from "@/lib/orders-store";
 import { AddClientModal } from "./AddClientModal";
 import { ClientsTable } from "./ClientsTable";
+import { DumpClientsButton } from "./DumpClientsButton";
 
 async function ClientsContent() {
   await connection();
@@ -22,7 +23,12 @@ async function ClientsContent() {
       rows={clients}
       countLabel={countLabel}
       pendingOrdersByClientId={pendingOrdersByClientId}
-      headerActions={<AddClientModal />}
+      headerActions={
+        <>
+          <DumpClientsButton />
+          <AddClientModal />
+        </>
+      }
     />
   );
 }

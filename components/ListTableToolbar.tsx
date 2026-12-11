@@ -60,21 +60,47 @@ export function ListTableToolbar<Id extends string>({
       }
     >
       {showSearch ? (
-        <label className={styles.searchField} htmlFor={searchId}>
-          <span className={styles.searchLabel}>Search</span>
+        <div className={styles.searchField}>
+          <label className={styles.searchLabel} htmlFor={searchId}>
+            Search
+          </label>
           <input
             id={searchId}
             type="search"
-            className={styles.searchInput}
+            className={`${styles.searchInput}${
+              (query ?? "").trim().length > 0
+                ? ` ${styles.searchInputClearable}`
+                : ""
+            }`}
             placeholder={searchPlaceholder}
             value={query ?? ""}
             onChange={(event) => onQueryChange?.(event.target.value)}
             autoComplete="off"
           />
-        </label>
-      ) : (
-        <span />
-      )}
+          {(query ?? "").length > 0 ? (
+            <button
+              type="button"
+              className={styles.searchClear}
+              aria-label="Clear search"
+              title="Clear search"
+              onClick={() => onQueryChange?.("")}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {showColumns ? (
         <div className={styles.columnsControl} ref={controlRef}>
           <button

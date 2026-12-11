@@ -4,22 +4,6 @@ const BASE_URL = "https://api.holded.com/api/v2";
 const CONTACTS_PAGE_SIZE = 100;
 const PRODUCTS_PAGE_SIZE = 200;
 
-export class HoldedHttpError extends Error {
-  readonly status: number;
-  readonly path: string;
-
-  constructor(path: string, status: number, detail?: string) {
-    super(`Holded ${path} failed (${status})${detail ? `: ${detail}` : ""}`);
-    this.name = "HoldedHttpError";
-    this.path = path;
-    this.status = status;
-  }
-}
-
-export function isHoldedNotFoundError(error: unknown): boolean {
-  return error instanceof HoldedHttpError && error.status === 404;
-}
-
 export type HoldedContact = {
   id: string;
   name?: string;
@@ -120,7 +104,11 @@ async function holdedFetch(path: string, searchParams?: URLSearchParams) {
 
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new HoldedHttpError(path, response.status, detail || undefined);
+    throw new Error(
+      `Holded ${path} failed (${response.status})${
+        detail ? `: ${detail}` : ""
+      }`,
+    );
   }
 
   return response.json();
@@ -372,6 +360,16 @@ function contactHasType(contact: HoldedContact, wanted: string): boolean {
   return types.includes(wanted.toLowerCase());
 }
 
+/** Holded list includes archived contacts; treat them as gone for local sync. */
+function contactIsArchived(contact: HoldedContact): boolean {
+  if (contact.archived === true) return true;
+  if (contact.is_archived === true) return true;
+  if (typeof contact.status === "string") {
+    return contact.status.toLowerCase() === "archived";
+  }
+  return false;
+}
+
 function contactDisplayName(contact: HoldedContact): string {
   return contact.name || contact.trade_name || contact.tradeName || "Untitled";
 }
@@ -499,7 +497,10 @@ export function contactToClient(contact: HoldedContact): Client {
 
 export function contactsToClients(contacts: HoldedContact[]): Client[] {
   return contacts
-    .filter((c) => contactHasType(c, "client"))
+    .filter(
+      (c) =>
+        contactHasType(c, "client") && !contactIsArchived(c) && Boolean(c.id),
+    )
     .map(contactToClient);
 }
 

@@ -80,7 +80,7 @@ export function AddClientModal() {
     <>
       <button
         type="button"
-        className={toolbar.columnsButton}
+        className={`${toolbar.columnsButton} ${styles.expandActionButton}`}
         aria-label="Add client"
         title="Add client"
         onClick={() => setOpen(true)}
@@ -97,6 +97,7 @@ export function AddClientModal() {
         >
           <path d="M12 5v14M5 12h14" />
         </svg>
+        <span className={styles.expandActionLabel}>Add Client</span>
       </button>
       {open ? (
         <div

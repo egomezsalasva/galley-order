@@ -29,15 +29,33 @@ function formText(formData: FormData, key: string): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-export async function dumpClientsFromHolded(): Promise<void> {
+export async function dumpClientsFromHolded(): Promise<
+  { ok: true; synced: number; removed: number } | { ok: false; error: string }
+> {
   await requireSession();
-  const contacts = await listContacts();
-  const clients = contactsToClients(contacts);
-  await saveClients(clients);
-  console.log(`[holded] dumped ${clients.length} clients → neon`);
-  revalidatePath("/clients");
-  revalidatePath("/");
-  revalidatePath("/orders");
+  try {
+    const contacts = await listContacts();
+    const clients = contactsToClients(contacts);
+    const { removed } = await saveClients(clients);
+    console.log(
+      `[holded] dumped ${clients.length} clients → neon (removed ${removed})`,
+    );
+    revalidatePath("/clients");
+    revalidatePath("/");
+    revalidatePath("/orders");
+    return { ok: true, synced: clients.length, removed };
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to sync clients from Holded";
+    return {
+      ok: false,
+      error: /contacts:contacts\.read|403|Forbidden/i.test(message)
+        ? "Holded API key needs contacts:contacts.read (and write) to sync."
+        : message,
+    };
+  }
 }
 
 /**
