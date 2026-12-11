@@ -1,5 +1,7 @@
 "use client";
 
+"use client";
+
 import { useEffect, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { Button, EditIconButton, SectionTitle } from "@/components/ui";
