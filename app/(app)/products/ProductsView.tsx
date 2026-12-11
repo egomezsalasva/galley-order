@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui";
 import { duplicateGroupKey } from "@/lib/product-duplicates";
+import { useListSearchQuery } from "@/lib/use-list-search-query";
 import { DuplicateResolveModal } from "./DuplicateResolveModal";
 import { ProductsTable, type ProductTableRow } from "./ProductsTable";
 import styles from "./products.module.css";
@@ -10,6 +11,11 @@ import styles from "./products.module.css";
 const IGNORE_KEY = "galley-orders.products.ignored-duplicate-groups";
 
 type ProductsTab = "order" | "all" | "stock";
+
+function parseProductsTab(raw: string | null): ProductsTab | null {
+  if (raw === "order" || raw === "all" || raw === "stock") return raw;
+  return null;
+}
 
 function loadIgnored(): Set<string> {
   if (typeof window === "undefined") return new Set();
@@ -33,7 +39,16 @@ export function ProductsView({
   /** Each entry is the product ids in one near-duplicate group */
   duplicateGroups: string[][];
 }) {
-  const [tab, setTab] = useState<ProductsTab>("order");
+  const { idFilter, clearIdFilter, searchParams, replaceParams } =
+    useListSearchQuery();
+  const urlTab = searchParams.get("tab");
+  const hasAiFilter = idFilter.size > 0;
+
+  const [tab, setTabState] = useState<ProductsTab>(() => {
+    const fromUrl = parseProductsTab(urlTab);
+    if (fromUrl) return fromUrl;
+    return hasAiFilter ? "all" : "order";
+  });
   const [ignored, setIgnored] = useState<Set<string>>(new Set());
   const [resolved, setResolved] = useState<Set<string>>(new Set());
   const [hydrated, setHydrated] = useState(false);
@@ -41,6 +56,23 @@ export function ProductsView({
   const [groupIndex, setGroupIndex] = useState(0);
 
   const orderIdSet = useMemo(() => new Set(orderProductIds), [orderProductIds]);
+
+  useEffect(() => {
+    const fromUrl = parseProductsTab(urlTab);
+    if (fromUrl) {
+      setTabState(fromUrl);
+      return;
+    }
+    // AI pin without tab → All products (matched rows may not be in Order list).
+    if (hasAiFilter) setTabState("all");
+  }, [urlTab, hasAiFilter]);
+
+  function setTab(next: ProductsTab) {
+    setTabState(next);
+    replaceParams((params) => {
+      params.set("tab", next);
+    });
+  }
 
   const visibleRows = useMemo(() => {
     if (tab === "all") return rows;
@@ -144,44 +176,71 @@ export function ProductsView({
               : "No local products yet."
         }
         toolbarExtra={
-          <div
-            className={styles.viewToggle}
-            role="tablist"
-            aria-label="Product lists"
-          >
-            <button
-              type="button"
-              role="tab"
-              className={`${styles.viewToggleButton}${
-                tab === "order" ? ` ${styles.viewToggleButtonActive}` : ""
-              }`}
-              aria-selected={tab === "order"}
-              onClick={() => setTab("order")}
+          <div className={styles.viewToggleRow}>
+            <div
+              className={styles.viewToggle}
+              role="tablist"
+              aria-label="Product lists"
             >
-              Order products
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className={`${styles.viewToggleButton}${
-                tab === "all" ? ` ${styles.viewToggleButtonActive}` : ""
-              }`}
-              aria-selected={tab === "all"}
-              onClick={() => setTab("all")}
-            >
-              All products
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className={`${styles.viewToggleButton}${
-                tab === "stock" ? ` ${styles.viewToggleButtonActive}` : ""
-              }`}
-              aria-selected={tab === "stock"}
-              onClick={() => setTab("stock")}
-            >
-              Stock products
-            </button>
+              <button
+                type="button"
+                role="tab"
+                className={`${styles.viewToggleButton}${
+                  tab === "order" ? ` ${styles.viewToggleButtonActive}` : ""
+                }`}
+                aria-selected={tab === "order"}
+                onClick={() => setTab("order")}
+              >
+                Order products
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className={`${styles.viewToggleButton}${
+                  tab === "all" ? ` ${styles.viewToggleButtonActive}` : ""
+                }`}
+                aria-selected={tab === "all"}
+                onClick={() => setTab("all")}
+              >
+                All products
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className={`${styles.viewToggleButton}${
+                  tab === "stock" ? ` ${styles.viewToggleButtonActive}` : ""
+                }`}
+                aria-selected={tab === "stock"}
+                onClick={() => setTab("stock")}
+              >
+                Stock products
+              </button>
+            </div>
+            {hasAiFilter ? (
+              <span className={styles.aiFilterPill}>
+                AI filter
+                <button
+                  type="button"
+                  className={styles.aiFilterClear}
+                  aria-label="Clear AI filter"
+                  title="Clear AI filter"
+                  onClick={clearIdFilter}
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </span>
+            ) : null}
           </div>
         }
       />

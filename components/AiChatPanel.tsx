@@ -36,6 +36,23 @@ function fallbackOrderLinks(text: string): AiEntityLink[] {
   }));
 }
 
+function entityLinkClass(kind: AiEntityLink["kind"]): string {
+  switch (kind) {
+    case "client":
+      return styles.aiEntityLinkClient;
+    case "invoice":
+      return styles.aiEntityLinkInvoice;
+    case "product":
+      return styles.aiEntityLinkProduct;
+    case "supplier":
+      return styles.aiEntityLinkSupplier;
+    case "filter":
+      return styles.aiEntityLinkFilter;
+    default:
+      return styles.aiEntityLinkOrder;
+  }
+}
+
 export function AiChatPanel({
   open,
   onClose,
@@ -341,13 +358,9 @@ export function AiChatPanel({
                     <Link
                       key={`${link.kind}:${link.id}`}
                       href={link.href}
-                      className={`${styles.aiOrderLink} ${
-                        link.kind === "client"
-                          ? styles.aiEntityLinkClient
-                          : link.kind === "invoice"
-                            ? styles.aiEntityLinkInvoice
-                            : styles.aiEntityLinkOrder
-                      }`}
+                      className={`${styles.aiOrderLink} ${entityLinkClass(
+                        link.kind,
+                      )}`}
                     >
                       {link.label}
                     </Link>

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui";
 import uiStyles from "@/components/ui.module.css";
 import type { PriceMargin } from "@/lib/format";
+import { useListSearchQuery } from "@/lib/use-list-search-query";
 import { removeProduct } from "./actions";
 import styles from "./products.module.css";
 
@@ -112,16 +113,18 @@ export function ProductsTable({
     useState<Record<ColumnId, boolean>>(DEFAULT_VISIBLE);
   const [hydrated, setHydrated] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const { query, setQuery, idFilter } = useListSearchQuery();
   const deferredQuery = useDeferredValue(query);
   const menuId = useId();
   const searchId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const filteredRows = useMemo(
-    () => rows.filter((row) => rowMatches(row, deferredQuery)),
-    [rows, deferredQuery],
-  );
+  const filteredRows = useMemo(() => {
+    if (idFilter.size > 0) {
+      return rows.filter((row) => idFilter.has(row.id));
+    }
+    return rows.filter((row) => rowMatches(row, deferredQuery));
+  }, [rows, deferredQuery, idFilter]);
 
   useEffect(() => {
     setVisible(loadVisible());

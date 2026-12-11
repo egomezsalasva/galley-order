@@ -577,6 +577,39 @@
   color: #fef3c7;
 }
 
+.aiEntityLinkProduct {
+  border-color: rgba(251, 146, 60, 0.45);
+  background: rgba(154, 52, 18, 0.38);
+  color: #fdba74;
+}
+
+.aiEntityLinkProduct:hover {
+  background: rgba(154, 52, 18, 0.52);
+  color: #ffedd5;
+}
+
+.aiEntityLinkSupplier {
+  border-color: rgba(110, 231, 183, 0.4);
+  background: rgba(6, 78, 59, 0.35);
+  color: #a7f3d0;
+}
+
+.aiEntityLinkSupplier:hover {
+  background: rgba(6, 78, 59, 0.5);
+  color: #d1fae5;
+}
+
+.aiEntityLinkFilter {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #e5e7eb;
+}
+
+.aiEntityLinkFilter:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #f9fafb;
+}
+
 .aiComposer {
   padding: 0.75rem 1rem 1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);

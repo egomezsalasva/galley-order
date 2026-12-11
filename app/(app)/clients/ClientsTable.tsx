@@ -9,6 +9,7 @@ import type { ClientPendingOrder } from "@/lib/client-status";
 import { displayClientName } from "@/lib/format";
 import { loadVisibleColumns, matchesSearch } from "@/lib/list-table";
 import type { Client } from "@/lib/types";
+import { useListSearchQuery } from "@/lib/use-list-search-query";
 import styles from "./clients.module.css";
 
 const COLUMN_DEFS = [
@@ -80,25 +81,26 @@ export function ClientsTable({
   const [visible, setVisible] =
     useState<Record<ColumnId, boolean>>(DEFAULT_VISIBLE);
   const [hydrated, setHydrated] = useState(false);
-  const [query, setQuery] = useState("");
+  const { query, setQuery, idFilter } = useListSearchQuery();
   const deferredQuery = useDeferredValue(query);
 
-  const filteredRows = useMemo(
-    () =>
-      rows.filter((row) =>
-        matchesSearch(
-          [
-            row.name,
-            row.email ?? "",
-            row.phone ?? "",
-            row.city ?? "",
-            row.holdedId ?? "",
-          ],
-          deferredQuery,
-        ),
+  const filteredRows = useMemo(() => {
+    if (idFilter.size > 0) {
+      return rows.filter((row) => idFilter.has(row.id));
+    }
+    return rows.filter((row) =>
+      matchesSearch(
+        [
+          row.name,
+          row.email ?? "",
+          row.phone ?? "",
+          row.city ?? "",
+          row.holdedId ?? "",
+        ],
+        deferredQuery,
       ),
-    [rows, deferredQuery],
-  );
+    );
+  }, [rows, deferredQuery, idFilter]);
 
   useEffect(() => {
     setVisible(
