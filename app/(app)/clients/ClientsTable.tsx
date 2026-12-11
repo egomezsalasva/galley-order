@@ -23,6 +23,7 @@ const COLUMN_DEFS = [
   { id: "email", label: "Email", locked: false },
   { id: "phone", label: "Phone", locked: false },
   { id: "status", label: "Status", locked: false },
+  { id: "holdedId", label: "Holded ID", locked: false },
 ] as const;
 
 type ColumnId = (typeof COLUMN_DEFS)[number]["id"];
@@ -34,6 +35,7 @@ const DEFAULT_VISIBLE: Record<ColumnId, boolean> = {
   email: true,
   phone: true,
   status: true,
+  holdedId: false,
 };
 
 function ClientStatusCell({ orders }: { orders: ClientPendingOrder[] }) {
@@ -182,6 +184,7 @@ export function ClientsTable({
                   {show("email") ? <th>Email</th> : null}
                   {show("phone") ? <th>Phone</th> : null}
                   {show("status") ? <th>Status</th> : null}
+                  {show("holdedId") ? <th>Holded ID</th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -212,6 +215,23 @@ export function ClientsTable({
                       {show("status") ? (
                         <td>
                           <ClientStatusCell orders={pending} />
+                        </td>
+                      ) : null}
+                      {show("holdedId") ? (
+                        <td>
+                          {client.holdedId ? (
+                            <a
+                              className={styles.holdedIdLink}
+                              href={`https://app.holded.com/contacts/${encodeURIComponent(client.holdedId)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="Open in Holded"
+                            >
+                              {client.holdedId}
+                            </a>
+                          ) : (
+                            <Muted>—</Muted>
+                          )}
                         </td>
                       ) : null}
                     </tr>
