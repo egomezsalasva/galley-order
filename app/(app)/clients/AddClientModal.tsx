@@ -163,7 +163,9 @@ export function AddClientModal() {
         >
           <path d="M12 5v14M5 12h14" />
         </svg>
-        <span className={styles.expandActionLabel}>Add Client</span>
+        <span className={styles.expandActionLabel}>
+          <span className={styles.expandActionLabelInner}>Add Client</span>
+        </span>
       </button>
       {open ? (
         <div

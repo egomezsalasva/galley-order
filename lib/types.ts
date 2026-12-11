@@ -43,7 +43,39 @@ export type Supplier = {
   name: string;
   email: string | null;
   phone: string | null;
+  city: string | null;
+  website: string | null;
+  /** Billing street — Holded `bill_address.address`. */
+  address: string | null;
+  /** Holded `bill_address.postalCode`. */
+  postalCode: string | null;
+  /** Holded `bill_address.province`. */
+  province: string | null;
+  /** Holded `bill_address.country` (English name). */
+  country: string | null;
+  /** Holded `bill_address.countryCode` (ISO alpha-2). */
+  countryCode: string | null;
   holdedId: string | null;
+  /** Holded `is_person` — true = person, false = company. */
+  isPerson: boolean | null;
+  /** Trade name — Holded `trade_name` (companies). */
+  tradeName: string | null;
+  /** NIF/CIF — Holded `code`. */
+  taxId: string | null;
+  /** Holded `vat_number`. */
+  vatNumber: string | null;
+  /** Cuenta proveedor — Holded `supplier_record`. */
+  supplierAccount: string | null;
+  iban: string | null;
+  swift: string | null;
+  /** Holded `defaults.language`. */
+  language: string | null;
+  /** Holded `defaults.currency`. */
+  currency: string | null;
+  /** Holded `defaults.payment_method` (payment method id). */
+  paymentMethod: string | null;
+  /** Holded `defaults.due_days`. */
+  dueDays: number | null;
 };
 
 /** Catalog product (pricing lives in product-suppliers + history). */

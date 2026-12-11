@@ -186,12 +186,16 @@ export type CreateHoldedDefaults = {
 
 export type CreateHoldedContactInput = {
   name: string;
+  /** Holded contact `type` — defaults to `client`. */
+  type?: "client" | "supplier";
   /** true = person, false = company (Holded `is_person`). */
   isPerson?: boolean;
   tradeName?: string | null;
   taxId?: string | null;
   vatNumber?: string | null;
   clientAccount?: string | null;
+  /** Holded `supplier_record` (chart of accounts number). */
+  supplierAccount?: string | null;
   email?: string | null;
   phone?: string | null;
   website?: string | null;
@@ -237,10 +241,11 @@ export async function listPaymentMethods(
 }
 
 /**
- * Creates a client contact in Holded.
+ * Creates a contact in Holded (client or supplier).
  * Local↔Holded field map (only place that renames):
  * isPerson→is_person, tradeName→trade_name, taxId→code, vatNumber→vat_number,
- * clientAccount→client_record, iban→iban, swift→swift,
+ * clientAccount→client_record, supplierAccount→supplier_record,
+ * iban→iban, swift→swift,
  * billAddress→bill_address (address, city, postal_code, province, country, country_code),
  * defaults→defaults (language, currency, payment_method, due_days).
  */
@@ -251,9 +256,10 @@ export async function createContact(
   if (!name) throw new Error("Contact name is required");
 
   const isPerson = Boolean(input.isPerson);
+  const contactType = input.type === "supplier" ? "supplier" : "client";
   const body: Record<string, unknown> = {
     name,
-    type: "client",
+    type: contactType,
     is_person: isPerson,
   };
 
@@ -287,6 +293,14 @@ export async function createContact(
   if (clientAccount) {
     const asNumber = Number(clientAccount);
     body.client_record = Number.isFinite(asNumber) ? asNumber : clientAccount;
+  }
+
+  const supplierAccount = asNullableString(input.supplierAccount);
+  if (supplierAccount) {
+    const asNumber = Number(supplierAccount);
+    body.supplier_record = Number.isFinite(asNumber)
+      ? asNumber
+      : supplierAccount;
   }
 
   const bill = input.billAddress;
@@ -489,25 +503,8 @@ function contactCountryCode(contact: HoldedContact): string | null {
   );
 }
 
-export function contactToSupplier(contact: HoldedContact): Supplier {
-  return {
-    id: contact.id,
-    name: contactDisplayName(contact),
-    email: contact.email ?? null,
-    phone: contactPhone(contact),
-    holdedId: contact.id,
-  };
-}
-
-export function contactsToSuppliers(contacts: HoldedContact[]): Supplier[] {
-  return contacts
-    .filter((c) => contactHasType(c, "supplier"))
-    .map(contactToSupplier);
-}
-
-/** Holded client_record may be a number or `{ num }`. */
-function contactClientAccount(contact: HoldedContact): string | null {
-  const record = contact.client_record;
+/** Holded client_record / supplier_record may be a number or `{ num }`. */
+function contactAccountRecord(record: unknown): string | null {
   if (record == null) return null;
   if (typeof record === "number" || typeof record === "string") {
     return asNullableString(record);
@@ -516,6 +513,59 @@ function contactClientAccount(contact: HoldedContact): string | null {
     return asNullableString((record as { num?: unknown }).num);
   }
   return null;
+}
+
+/** Holded client_record may be a number or `{ num }`. */
+function contactClientAccount(contact: HoldedContact): string | null {
+  return contactAccountRecord(contact.client_record);
+}
+
+function contactSupplierAccount(contact: HoldedContact): string | null {
+  return contactAccountRecord(contact.supplier_record);
+}
+
+/**
+ * Map Holded supplier contact → local Supplier.
+ * Same field rename table as contactToClient, plus supplier_record→supplierAccount.
+ */
+export function contactToSupplier(contact: HoldedContact): Supplier {
+  return {
+    id: contact.id,
+    // Local name = Holded legal name (not trade_name / nombre comercial).
+    name: asNullableString(contact.name) || "Untitled",
+    email: asNullableString(contact.email),
+    phone: contactPhone(contact),
+    city: contactCity(contact),
+    website: asNullableString(contact.website),
+    address: contactAddressField(contact),
+    postalCode: contactPostalCode(contact),
+    province: contactProvince(contact),
+    country: contactCountry(contact),
+    countryCode: contactCountryCode(contact),
+    holdedId: contact.id,
+    isPerson: contactIsPerson(contact),
+    tradeName:
+      asNullableString(contact.trade_name) ??
+      asNullableString(contact.tradeName),
+    taxId: asNullableString(contact.code),
+    vatNumber: asNullableString(contact.vat_number),
+    supplierAccount: contactSupplierAccount(contact),
+    iban: asNullableString(contact.iban),
+    swift: asNullableString(contact.swift),
+    language: contactLanguage(contact),
+    currency: contactCurrency(contact),
+    paymentMethod: contactPaymentMethod(contact),
+    dueDays: contactDueDays(contact),
+  };
+}
+
+export function contactsToSuppliers(contacts: HoldedContact[]): Supplier[] {
+  return contacts
+    .filter(
+      (c) =>
+        contactHasType(c, "supplier") && !contactIsArchived(c) && Boolean(c.id),
+    )
+    .map(contactToSupplier);
 }
 
 function contactIsPerson(contact: HoldedContact): boolean | null {

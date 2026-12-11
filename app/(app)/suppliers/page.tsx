@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { EmptyState } from "@/components/ui";
 import { getSuppliers } from "@/lib/suppliers-store";
+import { AddSupplierModal } from "./AddSupplierModal";
+import { DumpSuppliersButton } from "./DumpSuppliersButton";
 import { SuppliersTable } from "./SuppliersTable";
 
 async function SuppliersContent() {
@@ -10,11 +12,18 @@ async function SuppliersContent() {
   const countLabel =
     suppliers.length === 1 ? "1 supplier" : `${suppliers.length} suppliers`;
 
-  if (suppliers.length === 0) {
-    return <EmptyState>No local suppliers yet.</EmptyState>;
-  }
-
-  return <SuppliersTable rows={suppliers} countLabel={countLabel} />;
+  return (
+    <SuppliersTable
+      rows={suppliers}
+      countLabel={countLabel}
+      headerActions={
+        <>
+          <DumpSuppliersButton />
+          <AddSupplierModal />
+        </>
+      }
+    />
+  );
 }
 
 export default function SuppliersPage() {

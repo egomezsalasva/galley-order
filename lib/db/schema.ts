@@ -55,7 +55,39 @@ export const suppliers = pgTable("suppliers", {
   name: text("name").notNull(),
   email: text("email"),
   phone: text("phone"),
+  city: text("city"),
+  website: text("website"),
+  /** Billing street — Holded `bill_address.address`. */
+  address: text("address"),
+  /** Holded `bill_address.postalCode`. */
+  postalCode: text("postal_code"),
+  /** Holded `bill_address.province`. */
+  province: text("province"),
+  /** Holded `bill_address.country` (English name). */
+  country: text("country"),
+  /** Holded `bill_address.countryCode` (ISO alpha-2). */
+  countryCode: text("country_code"),
   holdedId: text("holded_id"),
+  /** Holded `is_person` — true = person, false = company. */
+  isPerson: boolean("is_person"),
+  /** Trade name — Holded `trade_name` (companies). */
+  tradeName: text("trade_name"),
+  /** NIF/CIF — Holded `code`. */
+  taxId: text("tax_id"),
+  /** Holded `vat_number`. */
+  vatNumber: text("vat_number"),
+  /** Cuenta proveedor — Holded `supplier_record`. */
+  supplierAccount: text("supplier_account"),
+  iban: text("iban"),
+  swift: text("swift"),
+  /** Holded `defaults.language`. */
+  language: text("language"),
+  /** Holded `defaults.currency`. */
+  currency: text("currency"),
+  /** Holded `defaults.payment_method` (payment method id). */
+  paymentMethod: text("payment_method"),
+  /** Holded `defaults.due_days`. */
+  dueDays: integer("due_days"),
 });
 
 export const products = pgTable("products", {

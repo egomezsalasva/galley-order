@@ -1,0 +1,779 @@
+:global(table) th.nameCell,
+:global(table) td.nameCell {
+  padding-left: 1.5rem;
+}
+
+.expandActionButton {
+  width: auto;
+  min-width: 2.1rem;
+  padding-inline: 0.45rem;
+  gap: 0;
+  overflow: hidden;
+  transition:
+    background 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.expandActionLabel {
+  display: grid;
+  grid-template-columns: 0fr;
+  margin-left: 0;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-left 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.expandActionLabelInner {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.expandActionButton:hover .expandActionLabel,
+.expandActionButton:focus-visible .expandActionLabel,
+.expandActionButtonOpen .expandActionLabel {
+  grid-template-columns: 1fr;
+  margin-left: 0.4rem;
+  opacity: 1;
+  transition:
+    grid-template-columns 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-left 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.12s;
+}
+
+.syncHoldedWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.syncHoldedError {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  max-width: min(22rem, 70vw);
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #fecdca;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--danger-soft) 70%, var(--surface));
+  color: var(--danger);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 20px rgba(14, 28, 44, 0.12);
+}
+
+.clientLink {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.clientLink:hover {
+  text-decoration: underline;
+}
+
+.statusBadges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.statusLink {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.statusLink:hover {
+  opacity: 0.85;
+}
+
+.statusBadgeContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.statusWarnIcon {
+  flex-shrink: 0;
+}
+
+.detailPage {
+  width: 100%;
+  max-width: none;
+}
+
+.detailToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.detailToolbar > :first-child {
+  margin-bottom: 0;
+}
+
+.deleteLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.2rem 0.5rem 0.2rem 0.45rem;
+  border: 1px solid #fecdca;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--danger-soft) 55%, var(--surface));
+  color: var(--danger);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.deleteLink:hover {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, #fecdca 60%, var(--danger));
+}
+
+.historySection {
+  margin-top: 1.5rem;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.historyTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.orderLink {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.orderLink:hover {
+  text-decoration: underline;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  padding: 0.4rem 0.7rem 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.backLink svg {
+  flex-shrink: 0;
+}
+
+.backLink:hover {
+  color: var(--text);
+  background: #eef3f6;
+  border-color: color-mix(in srgb, var(--border) 70%, var(--text-muted));
+}
+
+.heroCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(14rem, 0.9fr);
+  gap: 1.5rem;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin-bottom: 1.25rem;
+}
+
+.heroMain :global(header) {
+  margin-bottom: 0.35rem;
+}
+
+.heroTradeName {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.heroFacts {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0.15rem 0;
+  border-left: 1px solid var(--border);
+  padding-left: 1.35rem;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.55rem 0.35rem 0.35rem;
+  border-bottom: 1px solid transparent;
+  background: #f7fafb;
+}
+
+.cardOpen .cardHeader {
+  border-bottom-color: var(--border);
+}
+
+.cardToggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardToggle:hover {
+  background: color-mix(in srgb, var(--surface) 70%, #e8eef2);
+}
+
+.cardToggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cardHeaderMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.cardChevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.28s ease;
+}
+
+.cardOpen .cardChevron {
+  transform: rotate(180deg);
+}
+
+.holdedIdLink {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.holdedIdLink:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.cardCollapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.cardCollapsed .cardCollapse {
+  grid-template-rows: 0fr;
+}
+
+.cardCollapseInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.cardBody {
+  padding: 1rem 1.15rem 1.15rem;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.85rem 1.1rem;
+  margin: 0;
+}
+
+.field {
+  margin: 0;
+}
+
+.fieldLabel {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.fieldValue {
+  margin: 0;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  border: 1px dashed color-mix(in srgb, var(--border) 70%, var(--text-muted));
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.addButton:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+
+.addressBlock {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.dangerInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #fecdca;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.dangerInput:focus {
+  outline: 2px solid var(--danger);
+  outline-offset: 1px;
+}
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(14, 28, 44, 0.45);
+}
+
+.modal {
+  width: min(520px, 100%);
+  max-height: min(90vh, 720px);
+  overflow: visible;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 12px 40px rgba(14, 28, 44, 0.18);
+}
+
+.modalDanger {
+  background: color-mix(in srgb, var(--danger-soft) 55%, var(--surface));
+  border-color: #fecdca;
+}
+
+.modalTitleDanger {
+  color: var(--danger);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.modalStepCaption {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.modalSteps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0 0 0.85rem;
+  padding: 0;
+}
+
+.modalStep {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 55%, #fff);
+  color: var(--text-muted);
+}
+
+.modalStepCurrent {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  color: var(--text);
+}
+
+.modalStepDone {
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
+  color: var(--text);
+}
+
+.modalStepIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, #fff);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.modalStepCurrent .modalStepIndex {
+  background: color-mix(in srgb, var(--accent) 18%, #fff);
+  color: var(--accent);
+}
+
+.modalStepDone .modalStepIndex {
+  background: color-mix(in srgb, var(--accent) 14%, #fff);
+}
+
+.modalStepLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.modalStepPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.modalStepPanel[hidden] {
+  display: none;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.typeToggleWrap {
+  display: flex;
+  justify-content: center;
+}
+
+.typeToggle {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  gap: 0.2rem;
+}
+
+.typeToggleButton {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  padding: 0.45rem 0.95rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.typeToggleButton:hover:not(:disabled) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 70%, #fff);
+}
+
+.typeToggleButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.typeToggleButtonActive {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.fieldInput {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.fieldInput:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 1px;
+}
+
+.fieldInput:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.autocomplete {
+  position: relative;
+}
+
+.autocompleteList {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 0.25rem);
+  top: auto;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  max-height: 12rem;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(14, 28, 44, 0.12);
+}
+
+.autocompleteOption {
+  padding: 0.45rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.autocompleteOptionActive {
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+}
+
+.autocompleteEmpty {
+  padding: 0.55rem 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.modalClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.modalClose:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger-soft) 80%, var(--surface));
+}
+
+.modalClose:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.modalLead {
+  margin: 0 0 0.75rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.modalHint {
+  margin: 0 0 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.modalHint strong,
+.modalLead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.modalField {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.modalFieldLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.modalError {
+  margin: 0 0 0.85rem;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.modalActionsSplit {
+  justify-content: space-between;
+}
+
+@media (max-width: 860px) {
+  .heroCard {
+    grid-template-columns: 1fr;
+  }
+
+  .heroFacts {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding-left: 0;
+    padding-top: 1rem;
+  }
+
+  .cardGrid {
+    grid-template-columns: 1fr;
+  }
+}

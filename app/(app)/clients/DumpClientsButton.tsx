@@ -78,7 +78,9 @@ export function DumpClientsButton() {
         }}
       >
         <HoldedMark />
-        <span className={styles.expandActionLabel}>{label}</span>
+        <span className={styles.expandActionLabel}>
+          <span className={styles.expandActionLabelInner}>{label}</span>
+        </span>
       </button>
       {error ? <p className={styles.syncHoldedError}>{error}</p> : null}
     </div>
