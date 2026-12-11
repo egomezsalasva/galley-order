@@ -6,6 +6,7 @@ import {
 } from "./order-invoices-store";
 import { getOrders } from "./orders-store";
 import { listDuplicateGroups } from "./product-duplicates";
+import { getProductSuppliers } from "./product-suppliers-store";
 import { getProducts } from "./products-store";
 import { getSuppliers } from "./suppliers-store";
 
@@ -32,6 +33,21 @@ export type AiSnapshotInvoice = {
   uploadedAt: string;
   kind: string;
   paidAt: string | null;
+};
+
+export type AiSnapshotProductSupplier = {
+  supplierId: string;
+  supplierName: string | null;
+  purchasePrice: string;
+  sellingPrice: string | null;
+};
+
+export type AiSnapshotProduct = {
+  id: string;
+  name: string;
+  description: string | null;
+  holdedId: string | null;
+  suppliers: AiSnapshotProductSupplier[];
 };
 
 export type AiDataSnapshot = {
@@ -65,7 +81,7 @@ export type AiDataSnapshot = {
   clientsTruncated: boolean;
   suppliers: Array<{ id: string; name: string; holdedId: string | null }>;
   suppliersTruncated: boolean;
-  products: Array<{ id: string; name: string; holdedId: string | null }>;
+  products: AiSnapshotProduct[];
   productsTruncated: boolean;
   unpaidClientInvoices: AiSnapshotInvoice[];
   unpaidTruncated: boolean;
@@ -75,15 +91,23 @@ export type AiDataSnapshot = {
 
 /** Structured snapshot used for prompts and entity-link extraction. */
 export async function buildAiDataSnapshot(): Promise<AiDataSnapshot> {
-  const [orders, clients, products, suppliers, invoiceCounts, invoices] =
-    await Promise.all([
-      getOrders(),
-      getClients(),
-      getProducts(),
-      getSuppliers(),
-      getInvoiceKindCountsByOrderId(),
-      getAllInvoicesWithContext(),
-    ]);
+  const [
+    orders,
+    clients,
+    products,
+    suppliers,
+    productSuppliers,
+    invoiceCounts,
+    invoices,
+  ] = await Promise.all([
+    getOrders(),
+    getClients(),
+    getProducts(),
+    getSuppliers(),
+    getProductSuppliers(),
+    getInvoiceKindCountsByOrderId(),
+    getAllInvoicesWithContext(),
+  ]);
 
   const clientName = new Map(clients.map((c) => [c.id, c.name]));
 
@@ -110,6 +134,18 @@ export async function buildAiDataSnapshot(): Promise<AiDataSnapshot> {
         name: productById.get(id)?.name ?? id,
       })),
     }));
+
+  const suppliersByProduct = new Map<string, AiSnapshotProductSupplier[]>();
+  for (const row of productSuppliers) {
+    const list = suppliersByProduct.get(row.productId) ?? [];
+    list.push({
+      supplierId: row.supplierId,
+      supplierName: row.supplierName,
+      purchasePrice: row.purchasePrice,
+      sellingPrice: row.sellingPrice,
+    });
+    suppliersByProduct.set(row.productId, list);
+  }
 
   const recent = orders.slice(0, RECENT_ORDERS).map((order) => {
     const matched = order.lines.filter((l) => l.matched).length;
@@ -170,12 +206,16 @@ export async function buildAiDataSnapshot(): Promise<AiDataSnapshot> {
       holdedId: s.holdedId,
     })),
     suppliersTruncated: suppliers.length > NAME_CAP,
-    products: products.slice(0, NAME_CAP).map((p) => ({
-      id: p.id,
-      name: p.name,
-      holdedId: p.holdedId,
-    })),
-    productsTruncated: products.length > NAME_CAP,
+    products: products.map(
+      (p): AiSnapshotProduct => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        holdedId: p.holdedId,
+        suppliers: suppliersByProduct.get(p.id) ?? [],
+      }),
+    ),
+    productsTruncated: false,
     unpaidClientInvoices: unpaid.slice(0, UNPAID_CAP).map(mapInvoice),
     unpaidTruncated: unpaid.length > UNPAID_CAP,
     recentInvoices: invoices.slice(0, RECENT_INVOICES).map(mapInvoice),
