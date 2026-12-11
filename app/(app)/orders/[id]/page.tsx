@@ -118,13 +118,19 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   ).length;
 
   return (
-    <>
+    <div className={styles.detailPage}>
       <BreadcrumbLeaf label={order.id} />
-      <BackLink href="/orders" label="Back to orders" />
-      <PageHeader
-        title={`${client?.name ?? "Order"} [${order.id}]`}
-        actions={<Badge tone={statusTone(order.status)}>{order.status}</Badge>}
-      />
+      <div className={styles.detailBack}>
+        <BackLink href="/orders" label="Back to orders" />
+      </div>
+      <div className={styles.detailStickyHeader}>
+        <PageHeader
+          title={`${client?.name ?? "Order"} [${order.id}]`}
+          actions={
+            <Badge tone={statusTone(order.status)}>{order.status}</Badge>
+          }
+        />
+      </div>
 
       <div className={styles.detailTopGrid}>
         <div className={styles.detailTopMain}>
@@ -242,7 +248,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         unmatchedEntries={unmatchedEntries}
         catalogSuppliers={catalogSuppliers}
       />
-    </>
+    </div>
   );
 }
 
