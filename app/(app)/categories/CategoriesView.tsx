@@ -556,6 +556,7 @@ function CategoryNode({
           isActiveMatch ? ` ${styles.rowMatchActive}` : ""
         }`}
         data-category-id={node.id}
+        style={{ paddingLeft: `${0.85 + depth * 1.15}rem` }}
       >
         {hasChildren ? (
           <button
@@ -590,7 +591,9 @@ function CategoryNode({
               <div className={styles.rowHoverActions}>
                 <button
                   type="button"
-                  className={styles.rowIconButton}
+                  className={`${styles.rowIconButton} ${styles.providerActionButton}${
+                    providerName ? ` ${styles.rowIconButtonPinned}` : ""
+                  }`}
                   aria-label={
                     providerName
                       ? `Provider ${providerName}. Change provider for ${node.name}`
@@ -602,6 +605,13 @@ function CategoryNode({
                   onClick={openProviderPicker}
                 >
                   <SupplierIcon />
+                  {providerName ? (
+                    <span className={styles.providerActionLabel}>
+                      <span className={styles.providerActionLabelInner}>
+                        {providerName}
+                      </span>
+                    </span>
+                  ) : null}
                 </button>
                 <div className={styles.rowMenu} ref={menuRef}>
                   <button
@@ -717,7 +727,10 @@ function CategoryNode({
             : null}
           {isAddingChild ? (
             <li className={styles.node}>
-              <div className={styles.row}>
+              <div
+                className={styles.row}
+                style={{ paddingLeft: `${0.85 + (depth + 1) * 1.15}rem` }}
+              >
                 <span className={styles.twistSpacer} aria-hidden="true" />
                 <InlineNameForm
                   compact

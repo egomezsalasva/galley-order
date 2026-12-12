@@ -5,10 +5,6 @@
 
 .tree,
 .treeNested {
-  /* Line sits under the parent twist; gutter keeps it clear of child twists */
-  --tree-gutter: 1.25rem;
-  --tree-line: color-mix(in srgb, var(--border) 88%, var(--text-muted));
-  --tree-row-mid: 1.175rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -16,75 +12,54 @@
 
 .tree {
   display: grid;
-  gap: 0.1rem;
+  gap: 0.85rem;
   border: none;
   background: transparent;
   overflow: visible;
 }
 
 .tree > .node {
-  border: none;
-  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  /* visible so the row ⋯ menu is not clipped */
   overflow: visible;
 }
 
 .node {
-  position: relative;
   margin: 0;
   padding: 0;
 }
 
-.treeNested {
-  margin-left: 0.7rem;
-  padding-left: var(--tree-gutter);
-}
-
-.treeNested > .node::before,
-.treeNested > .node::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--tree-gutter) * -1);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.treeNested > .node::before {
-  top: 0;
-  bottom: 0;
-  border-left: 1px solid var(--tree-line);
-}
-
-.treeNested > .node:last-child::before {
-  bottom: auto;
-  height: var(--tree-row-mid);
-}
-
-.treeNested > .node::after {
-  top: var(--tree-row-mid);
-  width: calc(var(--tree-gutter) - 0.2rem);
-  border-top: 1px solid var(--tree-line);
-}
-
-.treeNested > .node:has(> .row > .twistSpacer)::after {
-  width: calc(var(--tree-gutter) + 0.55rem);
-}
-
 .tree > .node > .row {
+  background: color-mix(in srgb, var(--bg) 45%, var(--surface));
   font-weight: 650;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.tree > .node:not(:has(> .treeNested)) > .row {
+  border-radius: var(--radius);
+}
+
+.treeNested > .node > .row {
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.treeNested > .node:last-child:not(:has(> .treeNested)) > .row {
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 
 .row {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 2.35rem;
-  padding: 0.2rem 0.35rem 0.2rem 0;
-  border-radius: 6px;
+  min-height: 2.65rem;
+  padding: 0.35rem 0.65rem 0.35rem 0;
   transition: background 0.12s ease;
 }
 
 .row:hover {
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
 }
 
 .rowMatch {
@@ -105,8 +80,6 @@
 
 .twist,
 .twistSpacer {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -153,13 +126,25 @@
   align-items: center;
   gap: 0.1rem;
   flex-shrink: 0;
+}
+
+.rowHoverActions .rowIconButton,
+.rowHoverActions .rowMenu {
   opacity: 0;
   transition: opacity 0.12s ease;
 }
 
-.row:hover .rowHoverActions,
-.rowHoverActions:has([aria-expanded="true"]),
-.rowHoverActions:has(:focus-visible) {
+.rowHoverActions .rowIconButtonPinned {
+  opacity: 1;
+  color: var(--text);
+}
+
+.row:hover .rowHoverActions .rowIconButton,
+.row:hover .rowHoverActions .rowMenu,
+.rowHoverActions:has([aria-expanded="true"]) .rowIconButton,
+.rowHoverActions:has([aria-expanded="true"]) .rowMenu,
+.rowHoverActions:has(:focus-visible) .rowIconButton,
+.rowHoverActions:has(:focus-visible) .rowMenu {
   opacity: 1;
 }
 
@@ -189,6 +174,50 @@
   border-color: var(--border);
   background: var(--surface);
   color: var(--text);
+}
+
+.providerActionButton {
+  width: auto;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding-inline: 0.2rem;
+  gap: 0;
+  overflow: hidden;
+  transition:
+    background 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.providerActionLabel {
+  display: grid;
+  grid-template-columns: 0fr;
+  margin-left: 0;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-left 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.providerActionLabelInner {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.providerActionButton:hover .providerActionLabel,
+.providerActionButton:focus-visible .providerActionLabel {
+  grid-template-columns: 1fr;
+  margin-left: 0.35rem;
+  opacity: 1;
+  transition:
+    grid-template-columns 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-left 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.12s;
 }
 
 .rowMenuIcon {
