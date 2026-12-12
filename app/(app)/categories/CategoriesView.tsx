@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { Button, PageHeader } from "@/components/ui";
 import { flattenCategoryTree } from "@/lib/categories-store";
 import type { ProductCategory, ProductCategoryTreeNode } from "@/lib/types";
+import { SupplierAutocomplete } from "../orders/SupplierAutocomplete";
 import {
   createCategory,
   moveCategory,
@@ -74,9 +75,6 @@ export function CategoriesView({
   const [draft, setDraft] = useState<DraftMode>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const [providerPendingId, setProviderPendingId] = useState<string | null>(
-    null,
-  );
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string;
     name: string;
@@ -86,6 +84,11 @@ export function CategoriesView({
     id: string;
     name: string;
     parentId: string | null;
+  } | null>(null);
+  const [providerTarget, setProviderTarget] = useState<{
+    id: string;
+    name: string;
+    defaultSupplierId: string | null;
   } | null>(null);
   const [findQuery, setFindQuery] = useState("");
   const [activeMatchIndex, setActiveMatchIndex] = useState(-1);
@@ -99,6 +102,7 @@ export function CategoriesView({
   const [searchCollapsedIds, setSearchCollapsedIds] = useState<Set<string>>(
     () => new Set(),
   );
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const findInputRef = useRef<HTMLInputElement>(null);
 
   const flatRows = useMemo(() => flattenCategoryTree(tree), [tree]);
@@ -207,25 +211,6 @@ export function CategoriesView({
 
   function refresh() {
     router.refresh();
-  }
-
-  function setProvider(categoryId: string, supplierId: string | null) {
-    setError(null);
-    setProviderPendingId(categoryId);
-    startTransition(async () => {
-      try {
-        const result = await setCategoryDefaultSupplier(categoryId, supplierId);
-        if (!result.ok) {
-          setError(result.error);
-          return;
-        }
-        refresh();
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to set provider");
-      } finally {
-        setProviderPendingId(null);
-      }
-    });
   }
 
   function submitDraft(name: string) {
@@ -375,7 +360,6 @@ export function CategoriesView({
                 pending={pending}
                 error={error}
                 providers={providers}
-                providerPendingId={providerPendingId}
                 findQuery={findQuery}
                 matchIds={matchIds}
                 activeMatchId={activeMatchId}
@@ -384,26 +368,38 @@ export function CategoriesView({
                 searchCollapsedIds={searchCollapsedIds}
                 searchOpenIds={searchOpenIds}
                 searching={searching}
+                menuOpenId={menuOpenId}
+                onMenuOpenChange={setMenuOpenId}
                 onToggleCollapsed={toggleCollapsed}
-                onSetProvider={setProvider}
                 onStartCreate={(parentId) => {
                   setError(null);
+                  setMenuOpenId(null);
                   setDraft({ kind: "create", parentId });
                 }}
                 onStartRename={(id, name) => {
                   setError(null);
+                  setMenuOpenId(null);
                   setDraft({ kind: "rename", id, name });
                 }}
                 onStartMove={(target) => {
                   setError(null);
+                  setMenuOpenId(null);
                   setMoveTarget(target);
+                }}
+                onStartPickProvider={(target) => {
+                  setError(null);
+                  setMenuOpenId(null);
+                  setProviderTarget(target);
                 }}
                 onCancelDraft={() => {
                   setDraft(null);
                   setError(null);
                 }}
                 onSubmitDraft={submitDraft}
-                onDelete={(target) => setDeleteTarget(target)}
+                onDelete={(target) => {
+                  setMenuOpenId(null);
+                  setDeleteTarget(target);
+                }}
               />
             ))}
           </ul>
@@ -417,6 +413,18 @@ export function CategoriesView({
           onClose={() => setMoveTarget(null)}
           onMoved={() => {
             setMoveTarget(null);
+            refresh();
+          }}
+        />
+      ) : null}
+
+      {providerTarget ? (
+        <PickCategoryProviderModal
+          target={providerTarget}
+          providers={providers}
+          onClose={() => setProviderTarget(null)}
+          onAssigned={() => {
+            setProviderTarget(null);
             refresh();
           }}
         />
@@ -443,7 +451,6 @@ function CategoryNode({
   pending,
   error,
   providers,
-  providerPendingId,
   findQuery,
   matchIds,
   activeMatchId,
@@ -452,11 +459,13 @@ function CategoryNode({
   searchCollapsedIds,
   searchOpenIds,
   searching,
+  menuOpenId,
+  onMenuOpenChange,
   onToggleCollapsed,
-  onSetProvider,
   onStartCreate,
   onStartRename,
   onStartMove,
+  onStartPickProvider,
   onCancelDraft,
   onSubmitDraft,
   onDelete,
@@ -467,7 +476,6 @@ function CategoryNode({
   pending: boolean;
   error: string | null;
   providers: ProviderOption[];
-  providerPendingId: string | null;
   findQuery: string;
   matchIds: string[];
   activeMatchId: string | null;
@@ -476,14 +484,20 @@ function CategoryNode({
   searchCollapsedIds: Set<string>;
   searchOpenIds: Set<string>;
   searching: boolean;
+  menuOpenId: string | null;
+  onMenuOpenChange: (id: string | null) => void;
   onToggleCollapsed: (id: string) => void;
-  onSetProvider: (categoryId: string, supplierId: string | null) => void;
   onStartCreate: (parentId: string) => void;
   onStartRename: (id: string, name: string) => void;
   onStartMove: (target: {
     id: string;
     name: string;
     parentId: string | null;
+  }) => void;
+  onStartPickProvider: (target: {
+    id: string;
+    name: string;
+    defaultSupplierId: string | null;
   }) => void;
   onCancelDraft: () => void;
   onSubmitDraft: (name: string) => void;
@@ -500,9 +514,40 @@ function CategoryNode({
     : !collapsedIds.has(node.id);
   const isRenaming = draft?.kind === "rename" && draft.id === node.id;
   const isAddingChild = draft?.kind === "create" && draft.parentId === node.id;
-  const providerBusy = providerPendingId === node.id;
   const isMatch = matchIds.includes(node.id);
   const isActiveMatch = activeMatchId === node.id;
+  const menuOpen = menuOpenId === node.id;
+  const menuId = useId();
+  const menuRef = useRef<HTMLDivElement>(null);
+  const providerName =
+    providers.find((provider) => provider.id === node.defaultSupplierId)
+      ?.name ?? null;
+
+  function openProviderPicker() {
+    onStartPickProvider({
+      id: node.id,
+      name: node.name,
+      defaultSupplierId: node.defaultSupplierId,
+    });
+  }
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) {
+        onMenuOpenChange(null);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onMenuOpenChange(null);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen, onMenuOpenChange]);
 
   return (
     <li className={styles.node}>
@@ -511,7 +556,6 @@ function CategoryNode({
           isActiveMatch ? ` ${styles.rowMatchActive}` : ""
         }`}
         data-category-id={node.id}
-        style={{ paddingLeft: `${0.85 + depth * 1.15}rem` }}
       >
         {hasChildren ? (
           <button
@@ -539,84 +583,100 @@ function CategoryNode({
           />
         ) : (
           <>
-            <span className={styles.treeName}>
-              {highlightName(node.name, findQuery)}
-            </span>
-            <label className={styles.providerField}>
-              <span className={styles.providerLabel}>Provider</span>
-              <select
-                className={styles.providerSelect}
-                aria-label={`Default provider for ${node.name}`}
-                value={node.defaultSupplierId ?? ""}
-                disabled={providerBusy || providers.length === 0}
-                onChange={(event) => {
-                  const next = event.target.value.trim();
-                  onSetProvider(node.id, next.length > 0 ? next : null);
-                }}
-              >
-                <option value="">
-                  {providers.length === 0 ? "No providers" : "None"}
-                </option>
-                {providers.map((provider) => (
-                  <option key={provider.id} value={provider.id}>
-                    {provider.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className={styles.rowActions}>
-              <button
-                type="button"
-                className={styles.iconAction}
-                title="Add subcategory"
-                aria-label={`Add subcategory under ${node.name}`}
-                onClick={() => {
-                  if (!open) onToggleCollapsed(node.id);
-                  onStartCreate(node.id);
-                }}
-              >
-                <PlusIcon />
-              </button>
-              <button
-                type="button"
-                className={styles.iconAction}
-                title="Rename"
-                aria-label={`Rename ${node.name}`}
-                onClick={() => onStartRename(node.id, node.name)}
-              >
-                <PencilIcon />
-              </button>
-              <button
-                type="button"
-                className={styles.iconAction}
-                title="Move"
-                aria-label={`Move ${node.name}`}
-                onClick={() =>
-                  onStartMove({
-                    id: node.id,
-                    name: node.name,
-                    parentId: node.parentId,
-                  })
-                }
-              >
-                <MoveIcon />
-              </button>
-              <button
-                type="button"
-                className={`${styles.iconAction} ${styles.iconActionDanger}`}
-                title={hasChildren ? "Remove subcategories first" : "Delete"}
-                aria-label={`Delete ${node.name}`}
-                disabled={hasChildren}
-                onClick={() =>
-                  onDelete({
-                    id: node.id,
-                    name: node.name,
-                    hasChildren,
-                  })
-                }
-              >
-                <TrashIcon />
-              </button>
+            <div className={styles.treeLabel}>
+              <span className={styles.treeName}>
+                {highlightName(node.name, findQuery)}
+              </span>
+              <div className={styles.rowHoverActions}>
+                <button
+                  type="button"
+                  className={styles.rowIconButton}
+                  aria-label={
+                    providerName
+                      ? `Provider ${providerName}. Change provider for ${node.name}`
+                      : `Set provider for ${node.name}`
+                  }
+                  title={
+                    providerName ? `Provider: ${providerName}` : "Set provider"
+                  }
+                  onClick={openProviderPicker}
+                >
+                  <SupplierIcon />
+                </button>
+                <div className={styles.rowMenu} ref={menuRef}>
+                  <button
+                    type="button"
+                    className={styles.rowIconButton}
+                    aria-label={`Actions for ${node.name}`}
+                    title="Actions"
+                    aria-expanded={menuOpen}
+                    aria-controls={menuId}
+                    onClick={() => onMenuOpenChange(menuOpen ? null : node.id)}
+                  >
+                    <MoreIcon />
+                  </button>
+                  {menuOpen ? (
+                    <div
+                      id={menuId}
+                      className={styles.rowMenuPanel}
+                      role="menu"
+                      aria-label={`Actions for ${node.name}`}
+                    >
+                      <button
+                        type="button"
+                        className={styles.rowMenuItem}
+                        role="menuitem"
+                        onClick={() => {
+                          if (!open) onToggleCollapsed(node.id);
+                          onStartCreate(node.id);
+                        }}
+                      >
+                        Add subcategory
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.rowMenuItem}
+                        role="menuitem"
+                        onClick={() => onStartRename(node.id, node.name)}
+                      >
+                        Rename
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.rowMenuItem}
+                        role="menuitem"
+                        onClick={() =>
+                          onStartMove({
+                            id: node.id,
+                            name: node.name,
+                            parentId: node.parentId,
+                          })
+                        }
+                      >
+                        Move
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.rowMenuItem} ${styles.rowMenuItemDanger}`}
+                        role="menuitem"
+                        disabled={hasChildren}
+                        title={
+                          hasChildren ? "Remove subcategories first" : undefined
+                        }
+                        onClick={() =>
+                          onDelete({
+                            id: node.id,
+                            name: node.name,
+                            hasChildren,
+                          })
+                        }
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             </div>
           </>
         )}
@@ -634,7 +694,6 @@ function CategoryNode({
                   pending={pending}
                   error={error}
                   providers={providers}
-                  providerPendingId={providerPendingId}
                   findQuery={findQuery}
                   matchIds={matchIds}
                   activeMatchId={activeMatchId}
@@ -643,11 +702,13 @@ function CategoryNode({
                   searchCollapsedIds={searchCollapsedIds}
                   searchOpenIds={searchOpenIds}
                   searching={searching}
+                  menuOpenId={menuOpenId}
+                  onMenuOpenChange={onMenuOpenChange}
                   onToggleCollapsed={onToggleCollapsed}
-                  onSetProvider={onSetProvider}
                   onStartCreate={onStartCreate}
                   onStartRename={onStartRename}
                   onStartMove={onStartMove}
+                  onStartPickProvider={onStartPickProvider}
                   onCancelDraft={onCancelDraft}
                   onSubmitDraft={onSubmitDraft}
                   onDelete={onDelete}
@@ -656,10 +717,7 @@ function CategoryNode({
             : null}
           {isAddingChild ? (
             <li className={styles.node}>
-              <div
-                className={styles.row}
-                style={{ paddingLeft: `${0.85 + (depth + 1) * 1.15}rem` }}
-              >
+              <div className={styles.row}>
                 <span className={styles.twistSpacer} aria-hidden="true" />
                 <InlineNameForm
                   compact
@@ -733,6 +791,130 @@ function InlineNameForm({
       </div>
       {error ? <p className={styles.inlineError}>{error}</p> : null}
     </form>
+  );
+}
+
+function PickCategoryProviderModal({
+  target,
+  providers,
+  onClose,
+  onAssigned,
+}: {
+  target: { id: string; name: string; defaultSupplierId: string | null };
+  providers: ProviderOption[];
+  onClose: () => void;
+  onAssigned: () => void;
+}) {
+  const [supplierId, setSupplierId] = useState(target.defaultSupplierId ?? "");
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const titleId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const unchanged = (supplierId || null) === (target.defaultSupplierId ?? null);
+
+  useEffect(() => {
+    setSupplierId(target.defaultSupplierId ?? "");
+    setError(null);
+  }, [target.defaultSupplierId, target.id]);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !pending) onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onClose, pending]);
+
+  function assign(nextId: string | null) {
+    setError(null);
+    startTransition(async () => {
+      try {
+        const result = await setCategoryDefaultSupplier(target.id, nextId);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        onAssigned();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to set provider");
+      }
+    });
+  }
+
+  return (
+    <div className={styles.modalBackdrop} onClick={onClose} role="presentation">
+      <div
+        className={`${styles.modal} ${styles.modalAutocomplete}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className={styles.modalHeader}>
+          <h2 id={titleId} className={styles.modalTitle}>
+            Pick provider
+          </h2>
+          <button
+            ref={closeRef}
+            type="button"
+            className={styles.modalClose}
+            aria-label="Close"
+            disabled={pending}
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+        <div className={styles.modalBody}>
+          <p className={styles.modalHint}>
+            Default provider for <strong>{target.name}</strong>.
+          </p>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>Provider</span>
+            <SupplierAutocomplete
+              suppliers={providers}
+              value={supplierId}
+              onChange={(id) => {
+                setSupplierId(id);
+                setError(null);
+              }}
+              disabled={pending}
+              emptyLabel="Type to search providers"
+              embedList
+              inputClassName={styles.select}
+            />
+          </label>
+          {error ? <p className={styles.error}>{error}</p> : null}
+          <div className={styles.modalActions}>
+            {target.defaultSupplierId ? (
+              <Button
+                type="button"
+                disabled={pending}
+                onClick={() => assign(null)}
+              >
+                {pending ? "Saving…" : "Clear"}
+              </Button>
+            ) : null}
+            <Button type="button" disabled={pending} onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={pending || !supplierId || unchanged}
+              onClick={() => assign(supplierId)}
+            >
+              {pending ? "Saving…" : "Assign"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -998,30 +1180,28 @@ function PlusIcon() {
   );
 }
 
-function PencilIcon() {
+function MoreIcon() {
   return (
     <svg
-      width="14"
-      height="14"
+      className={styles.rowMenuIcon}
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fill="currentColor"
       aria-hidden="true"
     >
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      <circle cx="5" cy="12" r="1.75" />
+      <circle cx="12" cy="12" r="1.75" />
+      <circle cx="19" cy="12" r="1.75" />
     </svg>
   );
 }
 
-function MoveIcon() {
+function SupplierIcon() {
   return (
     <svg
-      width="14"
-      height="14"
+      width="15"
+      height="15"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -1030,34 +1210,11 @@ function MoveIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M5 9l-3 3 3 3" />
-      <path d="M9 5l3-3 3 3" />
-      <path d="M15 19l-3 3-3-3" />
-      <path d="M19 9l3 3-3 3" />
-      <path d="M2 12h20" />
-      <path d="M12 2v20" />
-    </svg>
-  );
-}
-
-function TrashIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M3 6h18" />
-      <path d="M8 6V4h8v2" />
-      <path d="M19 6l-1 14H6L5 6" />
-      <path d="M10 11v6" />
-      <path d="M14 11v6" />
+      <path d="M3 21h18" />
+      <path d="M5 21V7l7-4 7 4v14" />
+      <path d="M9 21v-6h6v6" />
+      <path d="M9 10h.01" />
+      <path d="M15 10h.01" />
     </svg>
   );
 }
