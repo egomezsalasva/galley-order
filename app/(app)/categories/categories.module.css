@@ -65,6 +65,10 @@
   border-top: 1px solid var(--tree-line);
 }
 
+.treeNested > .node:has(> .row > .twistSpacer)::after {
+  width: calc(var(--tree-gutter) + 0.55rem);
+}
+
 .tree > .node > .row {
   font-weight: 650;
 }
@@ -154,8 +158,8 @@
 }
 
 .row:hover .rowHoverActions,
-.row:focus-within .rowHoverActions,
-.rowHoverActions:has([aria-expanded="true"]) {
+.rowHoverActions:has([aria-expanded="true"]),
+.rowHoverActions:has(:focus-visible) {
   opacity: 1;
 }
 
