@@ -32,6 +32,13 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
+/**
+ * App shell wraps pages in Client Components (AppShell / ShellWorkspace), so
+ * Next can't reach this segment during instant-navigation validation.
+ * Request-time work still streams via Suspense + connection().
+ */
+export const instant = false;
+
 function formatWhen(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
