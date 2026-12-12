@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireSessionApi } from "@/lib/auth/session";
 import { clientById } from "@/lib/clients-store";
-import { applyDefaultSuppliers } from "@/lib/order-line-suppliers";
+import { resolveOrderLineDefaults } from "@/lib/order-line-defaults";
 import { getOrderById } from "@/lib/orders-store";
 import { getProductSuppliers } from "@/lib/product-suppliers-store";
 import {
@@ -26,7 +26,11 @@ export async function GET(_request: Request, context: RouteContext) {
       clientById(order.clientId),
       getProductSuppliers(),
     ]);
-    const lines = applyDefaultSuppliers(order.lines, productSuppliers);
+    const lines = await resolveOrderLineDefaults(
+      order.lines,
+      productSuppliers,
+      { useLlm: false },
+    );
     const clientName = client?.name?.trim() || "Unknown client";
     const bytes = await buildShoppingListPdf({
       order: { ...order, lines },

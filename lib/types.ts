@@ -91,6 +91,7 @@ export type ProductCategory = {
   id: string;
   name: string;
   parentId: string | null;
+  defaultSupplierId: string | null;
   sortOrder: number;
 };
 
@@ -134,6 +135,9 @@ export type IncomingOrderLine = {
   productId: string | null;
   productName: string | null;
   matched: boolean;
+  /** Best-matching catalog category (from LLM / fuzzy). */
+  categoryId: string | null;
+  categoryName: string | null;
   /** Selected purchase supplier (null until chosen when multiple). */
   supplierId: string | null;
   supplierName: string | null;

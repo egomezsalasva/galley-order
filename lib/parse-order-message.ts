@@ -152,6 +152,7 @@ export function buildFreshOrderLine(
   parsed: ParsedOrderLine,
   match: ProductMatch | null,
   quantity: number | null = parsed.quantity,
+  category: { id: string; name: string } | null = null,
 ): IncomingOrderLine {
   return {
     raw: parsed.raw,
@@ -160,6 +161,8 @@ export function buildFreshOrderLine(
     productId: match?.productId ?? null,
     productName: match?.productName ?? null,
     matched: Boolean(match),
+    categoryId: category?.id ?? null,
+    categoryName: category?.name ?? null,
     supplierId: null,
     supplierName: null,
     purchasePrice: null,

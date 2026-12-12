@@ -1,6 +1,6 @@
 import {
-  combineQuantity,
   matchOrderQueriesWithLlm,
+  resolveLocalQuantity,
 } from "./openai-order-match";
 import {
   buildFreshOrderLine,
@@ -8,7 +8,7 @@ import {
   parseOrderLines,
   type ParsedOrderLine,
 } from "./parse-order-message";
-import type { IncomingOrderLine, Product } from "./types";
+import type { IncomingOrderLine, Product, ProductCategory } from "./types";
 
 function previousLineQueues(
   previousLines: IncomingOrderLine[],
@@ -24,21 +24,25 @@ function previousLineQueues(
 }
 
 /**
- * Re-parse a client message and rematch products.
+ * Re-parse a client message and rematch products + categories.
  * Unchanged message lines (same normalized raw) keep their full previous
  * IncomingOrderLine — including supplier and recorded purchase data — but
  * refresh quantity/query from the latest local parse.
- * New or changed lines are LLM-matched (fuzzy fallback); quantity is the
- * combined LLM + local parse result.
+ * New or changed lines are LLM-matched (fuzzy fallback).
  */
 export async function rematchOrderLines(input: {
   rawMessage: string;
   previousLines?: IncomingOrderLine[];
   products: Product[];
+  categories?: ProductCategory[];
   model?: unknown;
 }): Promise<IncomingOrderLine[]> {
   const parsed = parseOrderLines(input.rawMessage);
   const previous = input.previousLines ?? [];
+  const categories = input.categories ?? [];
+  const categoriesById = new Map(
+    categories.map((category) => [category.id, category]),
+  );
   const queues = previousLineQueues(previous);
 
   const kept: Array<{ index: number; line: IncomingOrderLine } | null> =
@@ -50,7 +54,6 @@ export async function rematchOrderLines(input: {
     const queue = queues.get(key);
     const prior = queue?.shift() ?? null;
     if (prior) {
-      // Preserve sourcing/pricing; refresh qty/query from the latest parse.
       kept[index] = {
         index,
         line: {
@@ -58,6 +61,8 @@ export async function rematchOrderLines(input: {
           raw: row.raw,
           quantity: row.quantity,
           query: row.query,
+          categoryId: prior.categoryId ?? null,
+          categoryName: prior.categoryName ?? null,
         },
       };
       return;
@@ -68,19 +73,23 @@ export async function rematchOrderLines(input: {
   const matches = await matchOrderQueriesWithLlm(
     needMatch.map((row) => row.parsed),
     input.products,
-    input.model,
+    { categories, model: input.model },
   );
 
   const freshByIndex = new Map<number, IncomingOrderLine>();
   needMatch.forEach((entry, matchIndex) => {
     const result = matches[matchIndex];
-    const quantity = combineQuantity(
-      entry.parsed.quantity,
-      result?.quantity ?? null,
-    );
+    const quantity = resolveLocalQuantity(entry.parsed.quantity);
+    const categoryId = result?.categoryId ?? null;
+    const category = categoryId ? categoriesById.get(categoryId) : null;
     freshByIndex.set(
       entry.index,
-      buildFreshOrderLine(entry.parsed, result?.match ?? null, quantity),
+      buildFreshOrderLine(
+        entry.parsed,
+        result?.match ?? null,
+        quantity,
+        category ? { id: category.id, name: category.name } : null,
+      ),
     );
   });
 

@@ -5,10 +5,9 @@ import { BackLink } from "@/components/BackLink";
 import { BreadcrumbLeaf } from "@/components/breadcrumb-context";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
-import {
-  applyDefaultSuppliers,
-  sortSuppliersByPrice,
-} from "@/lib/order-line-suppliers";
+import { getCategories } from "@/lib/categories-store";
+import { resolveOrderLineDefaults } from "@/lib/order-line-defaults";
+import { sortSuppliersByPrice } from "@/lib/order-line-suppliers";
 import { statusFromLines, statusTone } from "@/lib/order-status";
 import { getInvoicesForOrder } from "@/lib/order-invoices-store";
 import { buildClarifyHints } from "@/lib/order-clarify-hints";
@@ -52,6 +51,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
     invoices,
     deliveryLocations,
     products,
+    categories,
   ] = await Promise.all([
     getOrderById(id),
     getProductSuppliers(),
@@ -59,11 +59,15 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
     getInvoicesForOrder(id),
     getDeliveryLocationSuggestions(),
     getProducts(),
+    getCategories(),
   ]);
   if (!loaded) notFound();
 
-  // Fill missing supplier picks with cheapest (or the only) option.
-  const normalizedLines = applyDefaultSuppliers(loaded.lines, allSuppliers);
+  // Fill missing category + supplier picks (LLM for uncategorized lines).
+  const normalizedLines = await resolveOrderLineDefaults(
+    loaded.lines,
+    allSuppliers,
+  );
   const nextStatus = statusFromLines(normalizedLines);
   const needsPersist =
     nextStatus !== loaded.status ||
@@ -71,7 +75,9 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
       const prev = loaded.lines[index]!;
       return (
         line.supplierId !== prev.supplierId ||
-        line.purchasePrice !== prev.purchasePrice
+        line.purchasePrice !== prev.purchasePrice ||
+        line.categoryId !== (prev.categoryId ?? null) ||
+        line.categoryName !== (prev.categoryName ?? null)
       );
     });
   const order = needsPersist
@@ -233,6 +239,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
               unmatchedEntries={unmatchedEntries}
               catalogSuppliers={catalogSuppliers}
               products={products}
+              categories={categories}
               mode="sourcing"
             />
           </>
@@ -334,6 +341,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
               unmatchedEntries={unmatchedEntries}
               catalogSuppliers={catalogSuppliers}
               products={products}
+              categories={categories}
               mode="billing"
             />
           </>

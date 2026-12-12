@@ -4,12 +4,15 @@ import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
 import {
   addCategory,
+  collectDescendantIds,
+  getCategories,
   getCategoryById,
   newLocalCategoryId,
   nextSortOrder,
   removeCategoryById,
   updateCategory,
 } from "@/lib/categories-store";
+import { supplierById } from "@/lib/suppliers-store";
 
 function formText(formData: FormData, key: string): string | null {
   const raw = formData.get(key);
@@ -39,7 +42,13 @@ export async function createCategory(
 
   const id = newLocalCategoryId();
   const sortOrder = await nextSortOrder(parentId);
-  await addCategory({ id, name, parentId, sortOrder });
+  await addCategory({
+    id,
+    name,
+    parentId,
+    defaultSupplierId: null,
+    sortOrder,
+  });
 
   revalidatePath("/categories");
   return { ok: true, id };
@@ -60,6 +69,71 @@ export async function renameCategory(
   await updateCategory({
     ...existing,
     name,
+  });
+
+  revalidatePath("/categories");
+  return { ok: true };
+}
+
+export async function setCategoryDefaultSupplier(
+  id: string,
+  supplierId: string | null,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireSession();
+
+  const existing = await getCategoryById(id);
+  if (!existing) return { ok: false, error: "Category not found" };
+
+  if (supplierId) {
+    const supplier = await supplierById(supplierId);
+    if (!supplier) return { ok: false, error: "Provider not found" };
+  }
+
+  await updateCategory({
+    ...existing,
+    defaultSupplierId: supplierId,
+  });
+
+  revalidatePath("/categories");
+  return { ok: true };
+}
+
+export async function moveCategory(
+  id: string,
+  parentId: string | null,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireSession();
+
+  const existing = await getCategoryById(id);
+  if (!existing) return { ok: false, error: "Category not found" };
+
+  const nextParentId = parentId?.trim() ? parentId.trim() : null;
+  if (nextParentId === id) {
+    return { ok: false, error: "A category cannot be its own parent" };
+  }
+
+  if (nextParentId === (existing.parentId ?? null)) {
+    return { ok: true };
+  }
+
+  if (nextParentId) {
+    const parent = await getCategoryById(nextParentId);
+    if (!parent) return { ok: false, error: "Parent category not found" };
+    const all = await getCategories();
+    const descendants = collectDescendantIds(all, id);
+    if (descendants.has(nextParentId)) {
+      return {
+        ok: false,
+        error: "Cannot move a category under one of its subcategories",
+      };
+    }
+  }
+
+  const sortOrder = await nextSortOrder(nextParentId);
+  await updateCategory({
+    ...existing,
+    parentId: nextParentId,
+    sortOrder,
   });
 
   revalidatePath("/categories");

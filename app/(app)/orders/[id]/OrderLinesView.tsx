@@ -2,9 +2,11 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
+import { categoryPathLabel, resolveRootCategory } from "@/lib/category-match";
 import type {
   IncomingOrderLine,
   Product,
+  ProductCategory,
   ProductSupplier,
   Supplier,
 } from "@/lib/types";
@@ -22,9 +24,11 @@ type MatchedEntry = LineEntry & {
   suppliers: ProductSupplier[];
 };
 
-type ViewMode = "list" | "supplier";
+type SourcingViewMode = "category" | "supplier";
+type BillingViewMode = "list" | "supplier";
 
 const NO_PROVIDER_KEY = "__none__";
+const NO_CATEGORY_KEY = "__none__";
 
 function groupBySupplier(entries: LineEntry[]) {
   const groups = new Map<
@@ -49,6 +53,36 @@ function groupBySupplier(entries: LineEntry[]) {
   return [...groups.values()].sort((a, b) => {
     if (a.key === NO_PROVIDER_KEY) return 1;
     if (b.key === NO_PROVIDER_KEY) return -1;
+    return a.label.localeCompare(b.label, "es");
+  });
+}
+
+function groupByRootCategory(
+  entries: LineEntry[],
+  categories: ProductCategory[],
+) {
+  const groups = new Map<
+    string,
+    { key: string; label: string; entries: LineEntry[] }
+  >();
+
+  for (const entry of entries) {
+    const categoryId = entry.line.categoryId;
+    const root =
+      categoryId != null ? resolveRootCategory(categoryId, categories) : null;
+    const key = root?.id ?? NO_CATEGORY_KEY;
+    const label = root?.name ?? "Uncategorized";
+    const existing = groups.get(key);
+    if (existing) {
+      existing.entries.push(entry);
+    } else {
+      groups.set(key, { key, label, entries: [entry] });
+    }
+  }
+
+  return [...groups.values()].sort((a, b) => {
+    if (a.key === NO_CATEGORY_KEY) return 1;
+    if (b.key === NO_CATEGORY_KEY) return -1;
     return a.label.localeCompare(b.label, "es");
   });
 }
@@ -96,6 +130,7 @@ export function OrderLinesView({
   unmatchedEntries,
   catalogSuppliers,
   products,
+  categories = [],
   mode = "sourcing",
 }: {
   orderId: string;
@@ -104,9 +139,12 @@ export function OrderLinesView({
   unmatchedEntries: LineEntry[];
   catalogSuppliers: Supplier[];
   products: Product[];
+  categories?: ProductCategory[];
   mode?: "sourcing" | "billing";
 }) {
-  const [view, setView] = useState<ViewMode>("list");
+  const [sourcingView, setSourcingView] =
+    useState<SourcingViewMode>("category");
+  const [billingView, setBillingView] = useState<BillingViewMode>("list");
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -116,6 +154,19 @@ export function OrderLinesView({
     );
   }, [matchedEntries, unmatchedEntries]);
 
+  const categoryPathById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const category of categories) {
+      const path = categoryPathLabel(category.id, categories);
+      if (path) map.set(category.id, path);
+    }
+    return map;
+  }, [categories]);
+
+  const sourcingCategoryGroups = useMemo(
+    () => groupByRootCategory(allEntries, categories),
+    [allEntries, categories],
+  );
   const sourcingSupplierGroups = useMemo(
     () => groupBySupplier(allEntries),
     [allEntries],
@@ -201,20 +252,24 @@ export function OrderLinesView({
               <button
                 type="button"
                 className={`${styles.viewToggleButton}${
-                  view === "list" ? ` ${styles.viewToggleButtonActive}` : ""
+                  sourcingView === "category"
+                    ? ` ${styles.viewToggleButtonActive}`
+                    : ""
                 }`}
-                aria-pressed={view === "list"}
-                onClick={() => setView("list")}
+                aria-pressed={sourcingView === "category"}
+                onClick={() => setSourcingView("category")}
               >
-                By line
+                By category
               </button>
               <button
                 type="button"
                 className={`${styles.viewToggleButton}${
-                  view === "supplier" ? ` ${styles.viewToggleButtonActive}` : ""
+                  sourcingView === "supplier"
+                    ? ` ${styles.viewToggleButtonActive}`
+                    : ""
                 }`}
-                aria-pressed={view === "supplier"}
-                onClick={() => setView("supplier")}
+                aria-pressed={sourcingView === "supplier"}
+                onClick={() => setSourcingView("supplier")}
               >
                 By supplier
               </button>
@@ -224,25 +279,10 @@ export function OrderLinesView({
 
         {allEntries.length === 0 ? (
           <EmptyState>No lines in this order message.</EmptyState>
-        ) : view === "list" ? (
-          <ul className={styles.lineList}>
-            {allEntries.map(({ line, lineIndex }) => (
-              <SourcingLineRow
-                key={`${line.raw}-${lineIndex}`}
-                orderId={orderId}
-                lineIndex={lineIndex}
-                line={line}
-                catalogSuppliers={catalogSuppliers}
-              />
-            ))}
-          </ul>
-        ) : (
-          sourcingSupplierGroups.map((group) => (
+        ) : sourcingView === "category" ? (
+          sourcingCategoryGroups.map((group) => (
             <div key={group.key} className={styles.groupBlock}>
-              <h3 className={styles.groupTitle}>
-                {group.label}{" "}
-                <Badge tone="neutral">{group.entries.length}</Badge>
-              </h3>
+              <h3 className={styles.groupTitle}>{group.label}</h3>
               <ul className={styles.lineList}>
                 {group.entries.map(({ line, lineIndex }) => (
                   <SourcingLineRow
@@ -251,6 +291,35 @@ export function OrderLinesView({
                     lineIndex={lineIndex}
                     line={line}
                     catalogSuppliers={catalogSuppliers}
+                    categoryPath={
+                      line.categoryId
+                        ? (categoryPathById.get(line.categoryId) ??
+                          line.categoryName)
+                        : null
+                    }
+                  />
+                ))}
+              </ul>
+            </div>
+          ))
+        ) : (
+          sourcingSupplierGroups.map((group) => (
+            <div key={group.key} className={styles.groupBlock}>
+              <h3 className={styles.groupTitle}>{group.label}</h3>
+              <ul className={styles.lineList}>
+                {group.entries.map(({ line, lineIndex }) => (
+                  <SourcingLineRow
+                    key={`${line.raw}-${lineIndex}`}
+                    orderId={orderId}
+                    lineIndex={lineIndex}
+                    line={line}
+                    catalogSuppliers={catalogSuppliers}
+                    categoryPath={
+                      line.categoryId
+                        ? (categoryPathById.get(line.categoryId) ??
+                          line.categoryName)
+                        : null
+                    }
                   />
                 ))}
               </ul>
@@ -274,20 +343,24 @@ export function OrderLinesView({
             <button
               type="button"
               className={`${styles.viewToggleButton}${
-                view === "list" ? ` ${styles.viewToggleButtonActive}` : ""
+                billingView === "list"
+                  ? ` ${styles.viewToggleButtonActive}`
+                  : ""
               }`}
-              aria-pressed={view === "list"}
-              onClick={() => setView("list")}
+              aria-pressed={billingView === "list"}
+              onClick={() => setBillingView("list")}
             >
               By match
             </button>
             <button
               type="button"
               className={`${styles.viewToggleButton}${
-                view === "supplier" ? ` ${styles.viewToggleButtonActive}` : ""
+                billingView === "supplier"
+                  ? ` ${styles.viewToggleButtonActive}`
+                  : ""
               }`}
-              aria-pressed={view === "supplier"}
-              onClick={() => setView("supplier")}
+              aria-pressed={billingView === "supplier"}
+              onClick={() => setBillingView("supplier")}
             >
               By supplier
             </button>
@@ -295,7 +368,7 @@ export function OrderLinesView({
         </div>
       </div>
 
-      {view === "list" ? (
+      {billingView === "list" ? (
         <>
           <div className={styles.groupBlock}>
             <h3 className={styles.groupTitle}>

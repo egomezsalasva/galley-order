@@ -1,16 +1,17 @@
 import OpenAI from "openai";
 import { resolveAiModel } from "./ai-models";
+import { buildCategoryTree, flattenCategoryTree } from "./categories-store";
+import { matchCategoryByKeywords, matchCategoryFuzzy } from "./category-match";
 import {
   matchProductFuzzy,
   type ParsedOrderLine,
   type ProductMatch,
 } from "./parse-order-message";
-import type { Product } from "./types";
+import type { Product, ProductCategory } from "./types";
 
 export type LineMatchResult = {
   match: ProductMatch | null;
-  /** Quantity suggested by the LLM; null if omitted / invalid. */
-  quantity: number | null;
+  categoryId: string | null;
 };
 
 function getClient(): OpenAI | null {
@@ -27,33 +28,54 @@ function catalogPayload(products: Product[]) {
   }));
 }
 
-function fuzzyMatchAll(
-  lines: ParsedOrderLine[],
-  products: Product[],
-): LineMatchResult[] {
-  return lines.map((line) => ({
-    match: matchProductFuzzy(line.query, products),
-    quantity: null,
+function categoriesPayload(categories: ProductCategory[]) {
+  const flat = flattenCategoryTree(buildCategoryTree(categories));
+  return flat.map((row) => ({
+    id: row.id,
+    name: row.name,
+    path: row.pathLabel,
   }));
 }
 
-function parseQuantity(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
-    return value;
-  }
-  if (typeof value === "string" && value.trim()) {
-    const num = Number(value.trim().replace(",", "."));
-    if (Number.isFinite(num) && num > 0) return num;
-  }
-  return null;
+function localCategoryId(
+  text: string,
+  categories: ProductCategory[],
+): string | null {
+  return (
+    matchCategoryFuzzy(text, categories)?.id ??
+    matchCategoryByKeywords(text, categories)?.id ??
+    null
+  );
+}
+
+function fuzzyMatchAll(
+  lines: ParsedOrderLine[],
+  products: Product[],
+  categories: ProductCategory[],
+): LineMatchResult[] {
+  return lines.map((line) => {
+    const match = matchProductFuzzy(line.query, products);
+    const text = match?.productName ?? line.query;
+    return {
+      match,
+      categoryId: localCategoryId(text, categories),
+    };
+  });
 }
 
 function parseMatchResponse(
   content: string,
   queryCount: number,
   productsById: Map<string, Product>,
+  categoriesById: Map<string, ProductCategory>,
 ): {
-  byIndex: Map<number, { match: ProductMatch | null; quantity: number | null }>;
+  byIndex: Map<
+    number,
+    {
+      match: ProductMatch | null;
+      categoryId: string | null;
+    }
+  >;
 } | null {
   let parsed: unknown;
   try {
@@ -67,7 +89,10 @@ function parseMatchResponse(
 
   const byIndex = new Map<
     number,
-    { match: ProductMatch | null; quantity: number | null }
+    {
+      match: ProductMatch | null;
+      categoryId: string | null;
+    }
   >();
   for (const row of matches) {
     if (!row || typeof row !== "object") continue;
@@ -79,36 +104,30 @@ function parseMatchResponse(
     ) {
       continue;
     }
-    const quantity = parseQuantity((row as { quantity?: unknown }).quantity);
     const productIdRaw = (row as { productId?: unknown }).productId;
-    if (productIdRaw == null || productIdRaw === "") {
-      byIndex.set(queryIndex, { match: null, quantity });
-      continue;
+    const categoryIdRaw = (row as { categoryId?: unknown }).categoryId;
+
+    let match: ProductMatch | null = null;
+    if (typeof productIdRaw === "string" && productIdRaw) {
+      const product = productsById.get(productIdRaw);
+      if (product) {
+        match = { productId: product.id, productName: product.name };
+      }
     }
-    if (typeof productIdRaw !== "string") {
-      byIndex.set(queryIndex, { match: null, quantity });
-      continue;
+
+    let categoryId: string | null = null;
+    if (typeof categoryIdRaw === "string" && categoryIdRaw) {
+      if (categoriesById.has(categoryIdRaw)) categoryId = categoryIdRaw;
     }
-    const product = productsById.get(productIdRaw);
-    byIndex.set(queryIndex, {
-      match: product
-        ? { productId: product.id, productName: product.name }
-        : null,
-      quantity,
-    });
+
+    byIndex.set(queryIndex, { match, categoryId });
   }
 
   return { byIndex };
 }
 
-/** Prefer a valid LLM quantity; otherwise keep the local parser value. */
-export function combineQuantity(
-  localQuantity: number | null,
-  llmQuantity: number | null,
-): number {
-  if (llmQuantity != null && Number.isFinite(llmQuantity) && llmQuantity > 0) {
-    return llmQuantity;
-  }
+/** Local parser quantity, defaulting to 1. */
+export function resolveLocalQuantity(localQuantity: number | null): number {
   if (
     localQuantity != null &&
     Number.isFinite(localQuantity) &&
@@ -120,52 +139,60 @@ export function combineQuantity(
 }
 
 /**
- * Map order lines to catalog products via LLM, and extract quantities.
- * Local quantity hints are sent as context; LLM quantity wins when valid.
- * Falls back to fuzzy product matching (no LLM qty) if the API is unavailable.
+ * Map order lines to catalog products + categories via LLM.
+ * Falls back to fuzzy matching if the API is unavailable.
+ * Quantity stays with the local parser (not the LLM).
  */
 export async function matchOrderQueriesWithLlm(
   lines: ParsedOrderLine[],
   products: Product[],
-  model?: unknown,
+  options: {
+    categories?: ProductCategory[];
+    model?: unknown;
+  } = {},
 ): Promise<LineMatchResult[]> {
   if (lines.length === 0) return [];
 
+  const categories = options.categories ?? [];
   const client = getClient();
   if (!client || products.length === 0) {
-    return fuzzyMatchAll(lines, products);
+    return fuzzyMatchAll(lines, products, categories);
   }
 
   const productsById = new Map(
     products.map((product) => [product.id, product]),
   );
+  const categoriesById = new Map(
+    categories.map((category) => [category.id, category]),
+  );
   const catalog = catalogPayload(products);
+  const categoryCatalog = categoriesPayload(categories);
   const queryList = lines.map((line, queryIndex) => ({
     queryIndex,
     raw: line.raw,
     query: line.query,
-    quantityHint: line.quantity,
   }));
 
   try {
     const completion = await client.chat.completions.create({
-      model: resolveAiModel(model),
+      model: resolveAiModel(options.model),
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content: `You match yacht galley order line items to a product catalog and read quantities.
+          content: `You match yacht galley order line items to a product catalog and a nested category tree.
 
 Rules:
 - For each line, pick the single best catalog product id, or null if none fits.
 - Only use product ids from the provided catalog. Never invent ids.
 - Prefer exact or close name matches; use description when helpful.
-- Also extract quantity from the raw line (Spanish/English). Examples: "x 2 ud", "2x", "3 uds", "(4)", "x2".
-- quantityHint is from a local parser — use it when the raw line is ambiguous, but correct it when the raw line clearly shows another amount.
-- If no quantity is stated, use 1.
+- Also pick the single best category id from categories (most specific leaf that fits), or null if unsure.
+- Only use category ids from the provided categories list. Prefer specific leaves (e.g. Mango over Fruit) when clear.
+- Examples: lubina/dorada/salmon → Fish; mango/aguacate/kiwi → Tropical Fruit or Fruit; arándano/frambuesa → Berries; perejil/cebollino → Herbs if present; tomate/lechuga → Vegetables if present, else Fruit.
+- Do not extract quantities.
 - Lines may be Spanish or English, informal, abbreviated, or misspelled.
-- Return JSON only: {"matches":[{"queryIndex":0,"productId":"id-or-null","quantity":2}, ...]}
+- Return JSON only: {"matches":[{"queryIndex":0,"productId":"id-or-null","categoryId":"id-or-null"}, ...]}
 - Include every queryIndex exactly once.`,
         },
         {
@@ -173,31 +200,39 @@ Rules:
           content: JSON.stringify({
             lines: queryList,
             catalog,
+            categories: categoryCatalog,
           }),
         },
       ],
     });
 
     const text = completion.choices[0]?.message?.content?.trim() ?? "";
-    const parsed = parseMatchResponse(text, lines.length, productsById);
+    const parsed = parseMatchResponse(
+      text,
+      lines.length,
+      productsById,
+      categoriesById,
+    );
     if (!parsed) {
-      return fuzzyMatchAll(lines, products);
+      return fuzzyMatchAll(lines, products, categories);
     }
 
     return lines.map((line, index) => {
       if (!parsed.byIndex.has(index)) {
-        return {
-          match: matchProductFuzzy(line.query, products),
-          quantity: null,
-        };
+        return fuzzyMatchAll([line], products, categories)[0]!;
       }
       const row = parsed.byIndex.get(index)!;
+      let categoryId = row.categoryId;
+      if (!categoryId) {
+        const matchText = row.match?.productName ?? line.query;
+        categoryId = localCategoryId(matchText, categories);
+      }
       return {
         match: row.match,
-        quantity: row.quantity,
+        categoryId,
       };
     });
   } catch {
-    return fuzzyMatchAll(lines, products);
+    return fuzzyMatchAll(lines, products, categories);
   }
 }

@@ -11,14 +11,18 @@ export function SourcingLineRow({
   lineIndex,
   line,
   catalogSuppliers,
+  categoryPath = null,
 }: {
   orderId: string;
   lineIndex: number;
   line: IncomingOrderLine;
   catalogSuppliers: Supplier[];
+  categoryPath?: string | null;
 }) {
   const [pickingProvider, setPickingProvider] = useState(false);
   const providerLabel = line.supplierName?.trim() || line.supplierId;
+  const categoryLabel =
+    categoryPath?.trim() || line.categoryName?.trim() || null;
 
   return (
     <li className={styles.lineItem}>
@@ -26,6 +30,9 @@ export function SourcingLineRow({
         <div className={styles.lineName}>
           <ClientMessageLine text={line.raw} prominent />
         </div>
+        {categoryLabel ? (
+          <p className={styles.lineCategory}>{categoryLabel}</p>
+        ) : null}
       </div>
 
       <div className={styles.unmatchedActions}>

@@ -69,6 +69,7 @@ export function flattenCategoryTree(
         id: node.id,
         name: node.name,
         parentId: node.parentId,
+        defaultSupplierId: node.defaultSupplierId,
         sortOrder: node.sortOrder,
         depth: ancestors.length,
         pathLabel,
@@ -123,6 +124,7 @@ export async function updateCategory(
     .set({
       name: category.name,
       parentId: category.parentId,
+      defaultSupplierId: category.defaultSupplierId,
       sortOrder: category.sortOrder,
     })
     .where(eq(productCategories.id, category.id));

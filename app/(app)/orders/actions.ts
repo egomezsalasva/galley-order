@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { clientById } from "@/lib/clients-store";
-import { applyDefaultSuppliers } from "@/lib/order-line-suppliers";
+import { getCategories } from "@/lib/categories-store";
+import { resolveOrderLineDefaults } from "@/lib/order-line-defaults";
 import { statusFromLines } from "@/lib/order-status";
 import {
   addOrder,
@@ -89,17 +90,17 @@ export async function createOrderFromMessage(
   const client = await clientById(clientId);
   if (!client) throw new Error("Client not found");
 
-  const [products, suppliers] = await Promise.all([
+  const [products, categories] = await Promise.all([
     getProducts(),
-    getProductSuppliers(),
+    getCategories(),
   ]);
-  const lines = applyDefaultSuppliers(
+  const lines = await resolveOrderLineDefaults(
     await rematchOrderLines({
       rawMessage,
       previousLines: [],
       products,
+      categories,
     }),
-    suppliers,
   );
 
   const createdAt = new Date();
@@ -231,6 +232,8 @@ export async function linkOrderLineToProduct(
           productId: product.id,
           productName: product.name,
           matched: true,
+          categoryId: null,
+          categoryName: null,
           // Keep a previously picked shopping-list supplier if possible;
           // defaults are applied below.
           sellingPrice: null,
@@ -239,7 +242,7 @@ export async function linkOrderLineToProduct(
       : row,
   );
 
-  const lines = applyDefaultSuppliers(linked, productSuppliers);
+  const lines = await resolveOrderLineDefaults(linked, productSuppliers);
 
   await updateOrder({
     ...order,
@@ -262,18 +265,32 @@ export async function updateOrderMessage(formData: FormData): Promise<void> {
   const order = await getOrderById(orderId);
   if (!order) throw new Error("Order not found");
 
-  const [products, suppliers] = await Promise.all([
+  const [products, categories] = await Promise.all([
     getProducts(),
-    getProductSuppliers(),
+    getCategories(),
   ]);
-  const lines = applyDefaultSuppliers(
-    await rematchOrderLines({
-      rawMessage,
-      previousLines: order.lines,
-      products,
-    }),
-    suppliers,
+  const rematched = await rematchOrderLines({
+    rawMessage,
+    previousLines: order.lines,
+    products,
+    categories,
+  });
+  // Re-derive category + provider on message edit.
+  // Keep lines that already recorded an actual purchase.
+  const forDefaults = rematched.map((line) =>
+    line.purchaseRecordedAt
+      ? line
+      : {
+          ...line,
+          categoryId: null,
+          categoryName: null,
+          supplierId: null,
+          supplierName: null,
+          purchasePrice: null,
+          sellingPrice: null,
+        },
   );
+  const lines = await resolveOrderLineDefaults(forDefaults);
 
   await updateOrder({
     ...order,

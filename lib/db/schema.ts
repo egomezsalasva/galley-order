@@ -108,6 +108,13 @@ export const productCategories = pgTable("product_categories", {
       onDelete: "restrict",
     },
   ),
+  /** Default provider for products in this category (optional). */
+  defaultSupplierId: text("default_supplier_id").references(
+    () => suppliers.id,
+    {
+      onDelete: "set null",
+    },
+  ),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 

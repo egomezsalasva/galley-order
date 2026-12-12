@@ -26,6 +26,14 @@
 }
 
 .tree {
+  display: grid;
+  gap: 0.85rem;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.tree > .node {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -37,8 +45,9 @@
   padding: 0;
 }
 
-.tree > .node + .node > .row {
-  border-top: 1px solid var(--border);
+.tree > .node > .row {
+  background: color-mix(in srgb, var(--bg) 45%, var(--surface));
+  font-weight: 650;
 }
 
 .treeNested > .node > .row {
@@ -98,13 +107,70 @@
   white-space: nowrap;
 }
 
+.providerField {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  max-width: 14rem;
+}
+
+.providerLabel {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.providerSelect {
+  min-width: 8.5rem;
+  max-width: 12rem;
+  padding: 0.28rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg) 40%, var(--surface));
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.providerSelect:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .rowActions {
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
-  margin-left: auto;
+  margin-left: 0.15rem;
   opacity: 0.35;
   transition: opacity 0.12s ease;
+}
+
+@media (max-width: 720px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .providerField {
+    order: 3;
+    max-width: none;
+    width: calc(100% - 2rem);
+    margin-left: 1.9rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .providerSelect {
+    flex: 1;
+    max-width: none;
+  }
+
+  .rowActions {
+    margin-left: auto;
+  }
 }
 
 .iconAction {
@@ -195,6 +261,33 @@
   border-radius: var(--radius);
   color: var(--text-muted);
   text-align: center;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.fieldLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.select:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 1px;
 }
 
 .error {
