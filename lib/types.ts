@@ -86,6 +86,18 @@ export type Product = {
   holdedId: string | null;
 };
 
+/** Nested product category (one product → one category, later). */
+export type ProductCategory = {
+  id: string;
+  name: string;
+  parentId: string | null;
+  sortOrder: number;
+};
+
+export type ProductCategoryTreeNode = ProductCategory & {
+  children: ProductCategoryTreeNode[];
+};
+
 /** Product↔supplier link (prices live in history). */
 export type ProductSupplierLink = {
   productId: string;

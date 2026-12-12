@@ -11,7 +11,7 @@ import {
   newOrderId,
   updateOrder,
 } from "@/lib/orders-store";
-import { parseOrderMessage } from "@/lib/parse-order-message";
+import { rematchOrderLines } from "@/lib/order-line-rematch";
 import { formatStoredAmount, parseAmount } from "@/lib/price-calc";
 import { newHistoryId } from "@/lib/product-pricing";
 import { appendProductSupplierPriceHistory } from "@/lib/product-suppliers-price-history-store";
@@ -94,7 +94,11 @@ export async function createOrderFromMessage(
     getProductSuppliers(),
   ]);
   const lines = applyDefaultSuppliers(
-    parseOrderMessage(rawMessage, products),
+    await rematchOrderLines({
+      rawMessage,
+      previousLines: [],
+      products,
+    }),
     suppliers,
   );
 
@@ -138,23 +142,45 @@ export async function setOrderLineSupplier(formData: FormData): Promise<void> {
   if (!order) throw new Error("Order not found");
 
   const line = order.lines[lineIndex];
-  if (!line?.matched || !line.productId) {
-    throw new Error("Line is not a matched product");
-  }
+  if (!line) throw new Error("Line not found");
 
-  const suppliers = await getProductSuppliers();
-  const option = suppliers.find(
-    (row) => row.productId === line.productId && row.supplierId === supplierId,
-  );
-  if (!option) throw new Error("Supplier not found for this product");
+  const catalog = await getSuppliers();
+  const supplier = catalog.find((row) => row.id === supplierId);
+  if (!supplier) throw new Error("Supplier not found");
+
+  let purchasePrice: string | null = null;
+  if (line.matched && line.productId) {
+    const productSuppliers = await getProductSuppliers();
+    let option = productSuppliers.find(
+      (row) =>
+        row.productId === line.productId && row.supplierId === supplierId,
+    );
+
+    if (!option) {
+      await addProductSupplierLink({
+        productId: line.productId,
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+      });
+      option = {
+        productId: line.productId,
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        purchasePrice: "0",
+        sellingPrice: null,
+        lastUpdatedAt: new Date().toISOString(),
+      };
+    }
+    purchasePrice = option.purchasePrice;
+  }
 
   const nextLines = order.lines.map((row, index) =>
     index === lineIndex
       ? {
           ...row,
-          supplierId: option.supplierId,
-          supplierName: option.supplierName,
-          purchasePrice: option.purchasePrice,
+          supplierId: supplier.id,
+          supplierName: supplier.name,
+          purchasePrice,
           sellingPrice: null,
           purchaseRecordedAt: null,
         }
@@ -165,6 +191,60 @@ export async function setOrderLineSupplier(formData: FormData): Promise<void> {
     ...order,
     lines: nextLines,
     status: statusFromLines(nextLines),
+  });
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
+  revalidatePath("/");
+}
+
+export async function linkOrderLineToProduct(
+  formData: FormData,
+): Promise<void> {
+  await requireSession();
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const lineIndex = Number(formData.get("lineIndex"));
+  const productId = String(formData.get("productId") ?? "").trim();
+
+  if (!orderId) throw new Error("Order is required");
+  if (!Number.isInteger(lineIndex) || lineIndex < 0) {
+    throw new Error("Invalid line");
+  }
+  if (!productId) throw new Error("Product is required");
+
+  const order = await getOrderById(orderId);
+  if (!order) throw new Error("Order not found");
+
+  const line = order.lines[lineIndex];
+  if (!line) throw new Error("Line not found");
+
+  const [products, productSuppliers] = await Promise.all([
+    getProducts(),
+    getProductSuppliers(),
+  ]);
+  const product = products.find((row) => row.id === productId);
+  if (!product) throw new Error("Product not found");
+
+  const linked = order.lines.map((row, index) =>
+    index === lineIndex
+      ? {
+          ...row,
+          productId: product.id,
+          productName: product.name,
+          matched: true,
+          // Keep a previously picked shopping-list supplier if possible;
+          // defaults are applied below.
+          sellingPrice: null,
+          purchaseRecordedAt: null,
+        }
+      : row,
+  );
+
+  const lines = applyDefaultSuppliers(linked, productSuppliers);
+
+  await updateOrder({
+    ...order,
+    lines,
+    status: statusFromLines(lines),
   });
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");
@@ -182,9 +262,24 @@ export async function updateOrderMessage(formData: FormData): Promise<void> {
   const order = await getOrderById(orderId);
   if (!order) throw new Error("Order not found");
 
+  const [products, suppliers] = await Promise.all([
+    getProducts(),
+    getProductSuppliers(),
+  ]);
+  const lines = applyDefaultSuppliers(
+    await rematchOrderLines({
+      rawMessage,
+      previousLines: order.lines,
+      products,
+    }),
+    suppliers,
+  );
+
   await updateOrder({
     ...order,
     rawMessage,
+    lines,
+    status: statusFromLines(lines),
   });
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");

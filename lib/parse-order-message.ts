@@ -1,6 +1,17 @@
 import type { IncomingOrderLine, Product } from "./types";
 
-function normalize(text: string): string {
+export type ParsedOrderLine = {
+  raw: string;
+  quantity: number | null;
+  query: string;
+};
+
+export type ProductMatch = {
+  productId: string;
+  productName: string;
+};
+
+export function normalizeOrderLineRaw(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFD")
@@ -10,15 +21,44 @@ function normalize(text: string): string {
     .trim();
 }
 
+/** Count / pack units often written after qty (e.g. "x 2 ud"). */
+const QTY_UNIT = "(?:ud|uds|u|unidad|unidades|pc|pcs|piece|pieces|caja|cajas)";
+
+function cleanQuery(text: string): string {
+  return text
+    .replace(new RegExp(`^(?:${QTY_UNIT})\\s+`, "i"), "")
+    .replace(new RegExp(`\\s+(?:${QTY_UNIT})$`, "i"), "")
+    .replace(/\s*[x×]\s*$/i, "")
+    .replace(/^\s*[x×]\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function parseLine(raw: string): { quantity: number | null; query: string } {
   const trimmed = raw.trim();
   if (!trimmed) return { quantity: null, query: "" };
 
   const patterns: RegExp[] = [
-    /^(\d+(?:[.,]\d+)?)\s*[x×]\s*(.+)$/i,
-    /^(.+?)\s*[x×]\s*(\d+(?:[.,]\d+)?)$/i,
+    // 2x item / 2 x item
+    new RegExp(`^(\\d+(?:[.,]\\d+)?)\\s*[x×]\\s*(.+)$`, "i"),
+    // x 2 ud item / x2 item
+    new RegExp(
+      `^[x×]\\s*(\\d+(?:[.,]\\d+)?)(?:\\s*${QTY_UNIT})?\\s+(.+)$`,
+      "i",
+    ),
+    // item x 2 / item x 2 ud / item x2 ud
+    new RegExp(
+      `^(.+?)\\s*[x×]\\s*(\\d+(?:[.,]\\d+)?)(?:\\s*${QTY_UNIT})?$`,
+      "i",
+    ),
+    // (2) item / item (2)
     /^\(\s*(\d+(?:[.,]\d+)?)\s*\)\s*(.+)$/i,
     /^(.+?)\s*\(\s*(\d+(?:[.,]\d+)?)\s*\)$/i,
+    // 2 ud item / 2uds item
+    new RegExp(`^(\\d+(?:[.,]\\d+)?)\\s*${QTY_UNIT}\\s+(.+)$`, "i"),
+    // item 2 ud
+    new RegExp(`^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s*${QTY_UNIT}$`, "i"),
+    // 2 item (qty first, no unit)
     /^(\d+(?:[.,]\d+)?)\s+(.+)$/i,
   ];
 
@@ -30,10 +70,14 @@ function parseLine(raw: string): { quantity: number | null; query: string } {
     const aNum = Number(String(a).replace(",", "."));
     const bNum = Number(String(b).replace(",", "."));
     if (Number.isFinite(aNum) && !Number.isFinite(bNum)) {
-      return { quantity: aNum, query: b.trim() };
+      const query = cleanQuery(b);
+      if (!query) continue;
+      return { quantity: aNum, query };
     }
     if (Number.isFinite(bNum) && !Number.isFinite(aNum)) {
-      return { quantity: bNum, query: a.trim() };
+      const query = cleanQuery(a);
+      if (!query) continue;
+      return { quantity: bNum, query };
     }
   }
 
@@ -59,18 +103,22 @@ function scoreMatch(queryNorm: string, productNorm: string): number {
   return Math.round(100 * ratio) + productNorm.length;
 }
 
-function matchProduct(
+/** Deterministic fuzzy matcher — used as LLM fallback. */
+export function matchProductFuzzy(
   query: string,
   products: Product[],
-): { productId: string; productName: string } | null {
-  const queryNorm = normalize(query);
+): ProductMatch | null {
+  const queryNorm = normalizeOrderLineRaw(query);
   if (!queryNorm) return null;
 
   let best: { product: Product; score: number } | null = null;
   for (const product of products) {
-    const nameScore = scoreMatch(queryNorm, normalize(product.name));
+    const nameScore = scoreMatch(
+      queryNorm,
+      normalizeOrderLineRaw(product.name),
+    );
     const descScore = product.description
-      ? scoreMatch(queryNorm, normalize(product.description)) * 0.5
+      ? scoreMatch(queryNorm, normalizeOrderLineRaw(product.description)) * 0.5
       : 0;
     const score = Math.max(nameScore, descScore);
     if (score <= 0) continue;
@@ -81,12 +129,9 @@ function matchProduct(
   return { productId: best.product.id, productName: best.product.name };
 }
 
-export function parseOrderMessage(
-  message: string,
-  products: Product[],
-): IncomingOrderLine[] {
+export function parseOrderLines(message: string): ParsedOrderLine[] {
   const lines = message.split(/\r?\n/);
-  const result: IncomingOrderLine[] = [];
+  const result: ParsedOrderLine[] = [];
 
   for (const rawLine of lines) {
     const raw = rawLine.trim();
@@ -97,21 +142,38 @@ export function parseOrderMessage(
     const { quantity, query } = parseLine(raw);
     if (!query) continue;
 
-    const matched = matchProduct(query, products);
-    result.push({
-      raw,
-      quantity,
-      query,
-      productId: matched?.productId ?? null,
-      productName: matched?.productName ?? null,
-      matched: Boolean(matched),
-      supplierId: null,
-      supplierName: null,
-      purchasePrice: null,
-      sellingPrice: null,
-      purchaseRecordedAt: null,
-    });
+    result.push({ raw, quantity, query });
   }
 
   return result;
+}
+
+export function buildFreshOrderLine(
+  parsed: ParsedOrderLine,
+  match: ProductMatch | null,
+  quantity: number | null = parsed.quantity,
+): IncomingOrderLine {
+  return {
+    raw: parsed.raw,
+    quantity,
+    query: parsed.query,
+    productId: match?.productId ?? null,
+    productName: match?.productName ?? null,
+    matched: Boolean(match),
+    supplierId: null,
+    supplierName: null,
+    purchasePrice: null,
+    sellingPrice: null,
+    purchaseRecordedAt: null,
+  };
+}
+
+/** Sync parse + fuzzy match (legacy / fallback path). */
+export function parseOrderMessage(
+  message: string,
+  products: Product[],
+): IncomingOrderLine[] {
+  return parseOrderLines(message).map((parsed) =>
+    buildFreshOrderLine(parsed, matchProductFuzzy(parsed.query, products)),
+  );
 }

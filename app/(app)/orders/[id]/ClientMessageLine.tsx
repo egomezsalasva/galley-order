@@ -1,12 +1,23 @@
 import styles from "../orders.module.css";
 
-export function ClientMessageLine({ text }: { text: string }) {
+export function ClientMessageLine({
+  text,
+  prominent = false,
+}: {
+  text: string;
+  /** Match product-name size (used on unmatched rows). */
+  prominent?: boolean;
+}) {
   return (
-    <div className={styles.lineRaw}>
+    <div
+      className={`${styles.lineRaw}${
+        prominent ? ` ${styles.lineRawProminent}` : ""
+      }`}
+    >
       <svg
         className={styles.lineRawIcon}
-        width="14"
-        height="14"
+        width={prominent ? 14 : 11}
+        height={prominent ? 14 : 11}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

@@ -41,6 +41,7 @@ export function BreadcrumbLeaf({ label }: { label: string }) {
 const SECTION_LABELS: Record<string, string> = {
   orders: "Orders",
   products: "Products",
+  categories: "Categories",
   clients: "Clients",
   suppliers: "Suppliers",
   invoices: "Invoices",

@@ -1,0 +1,23 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { EmptyState } from "@/components/ui";
+import { buildCategoryTree, getCategories } from "@/lib/categories-store";
+import { CategoriesView } from "./CategoriesView";
+
+async function CategoriesContent() {
+  await connection();
+  const categories = await getCategories();
+  const tree = buildCategoryTree(categories);
+  const countLabel =
+    categories.length === 1 ? "1 category" : `${categories.length} categories`;
+
+  return <CategoriesView tree={tree} countLabel={countLabel} />;
+}
+
+export default function CategoriesPage() {
+  return (
+    <Suspense fallback={<EmptyState>Loading categories…</EmptyState>}>
+      <CategoriesContent />
+    </Suspense>
+  );
+}

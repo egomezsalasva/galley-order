@@ -232,6 +232,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
               matchedEntries={lineEntries}
               unmatchedEntries={unmatchedEntries}
               catalogSuppliers={catalogSuppliers}
+              products={products}
               mode="sourcing"
             />
           </>
@@ -332,6 +333,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
               matchedEntries={lineEntries}
               unmatchedEntries={unmatchedEntries}
               catalogSuppliers={catalogSuppliers}
+              products={products}
               mode="billing"
             />
           </>

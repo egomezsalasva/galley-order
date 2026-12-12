@@ -61,6 +61,18 @@ const NAV: { href: string; label: string; icon: ReactNode }[] = [
     ),
   },
   {
+    href: "/categories",
+    label: "Categories",
+    icon: (
+      <NavIcon>
+        <path d="M4 6h16" />
+        <path d="M4 12h10" />
+        <path d="M4 18h7" />
+        <path d="M16 12l2 2 4-4" />
+      </NavIcon>
+    ),
+  },
+  {
     href: "/clients",
     label: "Clients",
     icon: (

@@ -1,4 +1,5 @@
 import {
+  type AnyPgColumn,
   boolean,
   date,
   integer,
@@ -95,6 +96,19 @@ export const products = pgTable("products", {
   name: text("name").notNull(),
   description: text("description"),
   holdedId: text("holded_id"),
+});
+
+/** Nested product taxonomy (Fruit → Tropical → Mangos). */
+export const productCategories = pgTable("product_categories", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  parentId: text("parent_id").references(
+    (): AnyPgColumn => productCategories.id,
+    {
+      onDelete: "restrict",
+    },
+  ),
+  sortOrder: integer("sort_order").notNull().default(0),
 });
 
 export const productSuppliers = pgTable(

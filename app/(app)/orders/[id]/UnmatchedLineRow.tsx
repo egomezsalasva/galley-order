@@ -2,23 +2,28 @@
 
 import { useState } from "react";
 import { Mono } from "@/components/ui";
-import type { IncomingOrderLine, Supplier } from "@/lib/types";
+import type { IncomingOrderLine, Product, Supplier } from "@/lib/types";
 import styles from "../orders.module.css";
-import { AddProductFromOrderModal } from "./AddProductFromOrderModal";
 import { ClientMessageLine } from "./ClientMessageLine";
+import { PickProviderModal } from "./PickProviderModal";
+import { SearchProductModal } from "./SearchProductModal";
 
 export function UnmatchedLineRow({
   orderId,
   lineIndex,
   line,
   catalogSuppliers,
+  products,
 }: {
   orderId: string;
   lineIndex: number;
   line: IncomingOrderLine;
   catalogSuppliers: Supplier[];
+  products: Product[];
 }) {
-  const [open, setOpen] = useState(false);
+  const [pickingProvider, setPickingProvider] = useState(false);
+  const [searchingProduct, setSearchingProduct] = useState(false);
+  const providerLabel = line.supplierName?.trim() || line.supplierId;
 
   return (
     <li className={styles.lineItem}>
@@ -26,32 +31,69 @@ export function UnmatchedLineRow({
         <Mono>×{line.quantity ?? 1}</Mono>
       </span>
       <div className={styles.lineBody}>
-        <div className={styles.lineName}>{line.query}</div>
-        <ClientMessageLine text={line.raw} />
+        <div className={styles.lineName}>
+          <ClientMessageLine text={line.raw} prominent />
+        </div>
       </div>
 
-      <div className={styles.recordPriceCell} aria-hidden="true" />
-
-      <div
-        className={`${styles.supplierPicks} ${styles.supplierPicksCentered}`}
-      >
+      <div className={styles.unmatchedActions}>
+        {providerLabel ? (
+          <button
+            type="button"
+            className={`${styles.supplierPick} ${styles.supplierPickSelected} ${styles.supplierPickInline}`}
+            onClick={() => setPickingProvider(true)}
+            title="Change provider"
+          >
+            <span className={styles.supplierPickName}>{providerLabel}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={styles.pickProviderButton}
+            onClick={() => setPickingProvider(true)}
+          >
+            Pick provider
+          </button>
+        )}
         <button
           type="button"
-          className={styles.addProductButton}
-          title="Add this line as a catalog product"
-          onClick={() => setOpen(true)}
+          className={styles.searchProductButton}
+          aria-label="Search product"
+          title="Search product"
+          onClick={() => setSearchingProduct(true)}
         >
-          Add product
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3-3" />
+          </svg>
         </button>
       </div>
 
-      <AddProductFromOrderModal
-        open={open}
-        onClose={() => setOpen(false)}
+      <PickProviderModal
+        open={pickingProvider}
+        onClose={() => setPickingProvider(false)}
         orderId={orderId}
         lineIndex={lineIndex}
-        line={line}
+        lineLabel={line.raw}
         catalogSuppliers={catalogSuppliers}
+      />
+      <SearchProductModal
+        open={searchingProduct}
+        onClose={() => setSearchingProduct(false)}
+        orderId={orderId}
+        lineIndex={lineIndex}
+        lineLabel={line.raw}
+        products={products}
       />
     </li>
   );

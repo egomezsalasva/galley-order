@@ -19,6 +19,7 @@ export function SupplierAutocomplete({
   disabled,
   inputClassName,
   emptyLabel = "Type to search suppliers",
+  embedList = false,
 }: {
   suppliers: SupplierOption[];
   value: string;
@@ -26,6 +27,8 @@ export function SupplierAutocomplete({
   disabled?: boolean;
   inputClassName?: string;
   emptyLabel?: string;
+  /** Render results in-flow (for modals that would clip overlays). */
+  embedList?: boolean;
 }) {
   const listId = useId();
   const inputId = useId();
@@ -109,7 +112,12 @@ export function SupplierAutocomplete({
     suppliers.length === 0 ? "No suppliers available" : emptyLabel;
 
   return (
-    <div className={styles.autocomplete} ref={rootRef}>
+    <div
+      className={`${styles.autocomplete}${
+        embedList ? ` ${styles.autocompleteEmbed}` : ""
+      }`}
+      ref={rootRef}
+    >
       <input
         ref={inputRef}
         id={inputId}
