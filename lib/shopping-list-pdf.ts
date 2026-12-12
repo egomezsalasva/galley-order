@@ -2,9 +2,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import fontkitModule from "@pdf-lib/fontkit";
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
-import type { IncomingOrder, IncomingOrderLine } from "./types";
+import {
+  capitalizeSupplierLabel,
+  groupLinesBySupplier,
+  shoppingListLineLabel,
+} from "./shopping-list-groups";
+import type { IncomingOrder } from "./types";
 
-const NO_PROVIDER_KEY = "__none__";
 const PAGE_WIDTH = 595.28; // A4
 const PAGE_HEIGHT = 841.89;
 const MARGIN = 48;
@@ -28,12 +32,6 @@ const LOGO_GAP = 16;
 const SUISSE_REGULAR = "public/fonts/SuisseIntl-Regular.ttf";
 const SUISSE_BOLD = "public/fonts/SuisseIntl-Bold.otf";
 
-type SupplierGroup = {
-  key: string;
-  label: string;
-  lines: IncomingOrderLine[];
-};
-
 export type ShoppingListPdfInput = {
   order: IncomingOrder;
   clientName: string;
@@ -55,45 +53,6 @@ export function shoppingListFilename(
 function formatDue(date: string | null, time: string | null): string | null {
   if (!date) return null;
   return time ? `${date} ${time}` : date;
-}
-
-/** Prefer the client message entry over any catalog product match. */
-function lineLabel(line: IncomingOrderLine): string {
-  return line.raw?.trim() || line.query?.trim() || "Untitled item";
-}
-
-/** Title-case supplier labels (e.g. "lácteos del sur" → "Lácteos Del Sur"). */
-function capitalizeLabel(label: string): string {
-  return label
-    .trim()
-    .toLocaleLowerCase("es")
-    .replace(/(^|[\s/-])(\S)/g, (_, sep: string, ch: string) => {
-      return `${sep}${ch.toLocaleUpperCase("es")}`;
-    });
-}
-
-function groupLinesBySupplier(lines: IncomingOrderLine[]): SupplierGroup[] {
-  const groups = new Map<string, SupplierGroup>();
-
-  for (const line of lines) {
-    const key = line.supplierId ?? NO_PROVIDER_KEY;
-    const label =
-      key === NO_PROVIDER_KEY
-        ? "No supplier selected"
-        : line.supplierName?.trim() || line.supplierId || key;
-    const existing = groups.get(key);
-    if (existing) {
-      existing.lines.push(line);
-    } else {
-      groups.set(key, { key, label, lines: [line] });
-    }
-  }
-
-  return [...groups.values()].sort((a, b) => {
-    if (a.key === NO_PROVIDER_KEY) return 1;
-    if (b.key === NO_PROVIDER_KEY) return -1;
-    return a.label.localeCompare(b.label, "es");
-  });
 }
 
 function wrapText(
@@ -328,13 +287,13 @@ export async function buildShoppingListPdf(
   } else {
     for (const group of groups) {
       drawGap(10);
-      drawText(capitalizeLabel(group.label), {
+      drawText(capitalizeSupplierLabel(group.label), {
         size: PROVIDER_SIZE,
         bold: true,
         marginBottom: PROVIDER_MARGIN_BOTTOM,
       });
       for (const line of group.lines) {
-        drawItemLine(lineLabel(line));
+        drawItemLine(shoppingListLineLabel(line));
       }
     }
   }

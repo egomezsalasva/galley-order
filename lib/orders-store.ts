@@ -61,20 +61,28 @@ function parseOrderSeq(id: string, year: number): number | null {
   return Number.isFinite(seq) ? seq : null;
 }
 
+function withProviderSends<
+  T extends { providerSends?: IncomingOrder["providerSends"] | null },
+>(row: T): T & { providerSends: IncomingOrder["providerSends"] } {
+  return { ...row, providerSends: row.providerSends ?? {} };
+}
+
 export async function getOrders(): Promise<IncomingOrder[]> {
   const db = getDb();
-  return db.select().from(orders).orderBy(desc(orders.createdAt));
+  const rows = await db.select().from(orders).orderBy(desc(orders.createdAt));
+  return rows.map(withProviderSends);
 }
 
 export async function getOrdersByClientId(
   clientId: string,
 ): Promise<IncomingOrder[]> {
   const db = getDb();
-  return db
+  const rows = await db
     .select()
     .from(orders)
     .where(eq(orders.clientId, clientId))
     .orderBy(desc(orders.createdAt));
+  return rows.map(withProviderSends);
 }
 
 export async function getOrderById(
@@ -82,7 +90,8 @@ export async function getOrderById(
 ): Promise<IncomingOrder | undefined> {
   const db = getDb();
   const rows = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
-  return rows[0];
+  const row = rows[0];
+  return row ? withProviderSends(row) : undefined;
 }
 
 export async function saveOrders(rows: IncomingOrder[]): Promise<void> {
@@ -117,6 +126,7 @@ export async function updateOrder(
       department: order.department,
       crewOrGuests: order.crewOrGuests,
       reference: order.reference,
+      providerSends: order.providerSends ?? {},
     })
     .where(eq(orders.id, order.id))
     .returning();

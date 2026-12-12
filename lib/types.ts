@@ -151,6 +151,13 @@ export type IncomingOrderLine = {
   purchaseRecordedAt: string | null;
 };
 
+/** Per-supplier send wizard outcome on an order. */
+export type ProviderSendRecord = {
+  status: "sent" | "skipped";
+  /** ISO timestamp when last marked. */
+  at: string;
+};
+
 export type IncomingOrder = {
   id: string;
   clientId: string;
@@ -170,6 +177,8 @@ export type IncomingOrder = {
   crewOrGuests: "crew" | "guests" | null;
   /** Client / internal reference. */
   reference: string | null;
+  /** Provider email wizard: supplierId → last send/skip. */
+  providerSends: Record<string, ProviderSendRecord>;
 };
 
 export type OrderInvoiceKind = "supplier" | "client" | "other";

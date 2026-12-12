@@ -6,15 +6,18 @@ import { AssistantIcon } from "@/components/AiChatPanel";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
 import { categoryPathLabel, resolveRootCategory } from "@/lib/category-match";
 import type { ShoppingListAiContext } from "@/lib/shopping-list-ai";
+import { groupAssignedProviderLines } from "@/lib/shopping-list-groups";
 import type {
   IncomingOrderLine,
   Product,
   ProductCategory,
   ProductSupplier,
+  ProviderSendRecord,
   Supplier,
 } from "@/lib/types";
 import styles from "../orders.module.css";
 import { MatchedLineRow } from "./MatchedLineRow";
+import { ProviderSendIcon, ProviderSendModal } from "./ProviderSendModal";
 import { SourcingLineRow } from "./SourcingLineRow";
 import { UnmatchedLineRow } from "./UnmatchedLineRow";
 
@@ -135,6 +138,9 @@ export function OrderLinesView({
   products,
   categories = [],
   mode = "sourcing",
+  deliveryDueDate = null,
+  deliveryDueTime = null,
+  providerSends = {},
 }: {
   orderId: string;
   clientName: string;
@@ -144,11 +150,15 @@ export function OrderLinesView({
   products: Product[];
   categories?: ProductCategory[];
   mode?: "sourcing" | "billing";
+  deliveryDueDate?: string | null;
+  deliveryDueTime?: string | null;
+  providerSends?: Record<string, ProviderSendRecord>;
 }) {
   const [sourcingView, setSourcingView] =
     useState<SourcingViewMode>("category");
   const [billingView, setBillingView] = useState<BillingViewMode>("list");
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [sendOpen, setSendOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const aiChatFocus = useOptionalAiChatFocus();
 
@@ -206,6 +216,10 @@ export function OrderLinesView({
   );
   const pdfName = `${shoppingListSlug(clientName, orderId)}.pdf`;
 
+  const providerSendSteps = useMemo(() => {
+    return groupAssignedProviderLines(allEntries.map((entry) => entry.line));
+  }, [allEntries]);
+
   function downloadShoppingList() {
     setDownloadError(null);
     startTransition(async () => {
@@ -260,6 +274,18 @@ export function OrderLinesView({
             ) : null}
           </div>
           <div className={styles.linesHeaderActions}>
+            <button
+              type="button"
+              className={styles.shoppingListLink}
+              disabled={pending}
+              onClick={() => setSendOpen(true)}
+            >
+              <ProviderSendIcon
+                className={styles.shoppingListSendIcon}
+                size={14}
+              />
+              Send
+            </button>
             <button
               type="button"
               className={styles.shoppingListLink}
@@ -321,6 +347,16 @@ export function OrderLinesView({
           </div>
         </div>
 
+        <ProviderSendModal
+          open={sendOpen}
+          onClose={() => setSendOpen(false)}
+          orderId={orderId}
+          deliveryDueDate={deliveryDueDate}
+          deliveryDueTime={deliveryDueTime}
+          steps={providerSendSteps}
+          initialProviderSends={providerSends}
+        />
+
         {allEntries.length === 0 ? (
           <EmptyState>No lines in this order message.</EmptyState>
         ) : sourcingView === "category" ? (
@@ -347,28 +383,44 @@ export function OrderLinesView({
             </div>
           ))
         ) : (
-          sourcingSupplierGroups.map((group) => (
-            <div key={group.key} className={styles.groupBlock}>
-              <h3 className={styles.groupTitle}>{group.label}</h3>
-              <ul className={styles.lineList}>
-                {group.entries.map(({ line, lineIndex }) => (
-                  <SourcingLineRow
-                    key={`${line.raw}-${lineIndex}`}
-                    orderId={orderId}
-                    lineIndex={lineIndex}
-                    line={line}
-                    catalogSuppliers={catalogSuppliers}
-                    categoryPath={
-                      line.categoryId
-                        ? (categoryPathById.get(line.categoryId) ??
-                          line.categoryName)
-                        : null
-                    }
-                  />
-                ))}
-              </ul>
-            </div>
-          ))
+          sourcingSupplierGroups.map((group) => {
+            const sendStatus = providerSends[group.key]?.status;
+            return (
+              <div key={group.key} className={styles.groupBlock}>
+                <h3 className={styles.groupTitle}>
+                  <span>{group.label}</span>
+                  {sendStatus === "sent" ? (
+                    <Badge tone="warn">
+                      <span className={styles.providerSentBadge}>
+                        <ProviderSendIcon
+                          className={styles.providerSentBadgeIcon}
+                          size={11}
+                        />
+                        Sent: awaiting reply
+                      </span>
+                    </Badge>
+                  ) : null}
+                </h3>
+                <ul className={styles.lineList}>
+                  {group.entries.map(({ line, lineIndex }) => (
+                    <SourcingLineRow
+                      key={`${line.raw}-${lineIndex}`}
+                      orderId={orderId}
+                      lineIndex={lineIndex}
+                      line={line}
+                      catalogSuppliers={catalogSuppliers}
+                      categoryPath={
+                        line.categoryId
+                          ? (categoryPathById.get(line.categoryId) ??
+                            line.categoryName)
+                          : null
+                      }
+                    />
+                  ))}
+                </ul>
+              </div>
+            );
+          })
         )}
       </section>
     );

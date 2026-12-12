@@ -9,7 +9,11 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
-import type { IncomingOrderLine, OrderInvoiceKind } from "@/lib/types";
+import type {
+  IncomingOrderLine,
+  OrderInvoiceKind,
+  ProviderSendRecord,
+} from "@/lib/types";
 
 export const clients = pgTable("clients", {
   id: text("id").primaryKey(),
@@ -175,6 +179,11 @@ export const orders = pgTable("orders", {
   crewOrGuests: text("crew_or_guests").$type<"crew" | "guests">(),
   /** Client / internal reference. */
   reference: text("reference"),
+  /** supplierId → last provider-send wizard outcome. */
+  providerSends: jsonb("provider_sends")
+    .$type<Record<string, ProviderSendRecord>>()
+    .notNull()
+    .default({}),
 });
 
 export const orderInvoices = pgTable("order_invoices", {

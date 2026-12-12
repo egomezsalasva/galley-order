@@ -127,6 +127,7 @@ export async function createOrderFromMessage(
     department,
     crewOrGuests,
     reference,
+    providerSends: {},
   };
 
   await addOrder(order);
@@ -448,6 +449,37 @@ export async function updateOrderDetails(formData: FormData): Promise<void> {
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");
   revalidatePath("/");
+}
+
+export async function recordProviderSend(input: {
+  orderId: string;
+  supplierId: string;
+  status: "sent" | "skipped";
+}): Promise<void> {
+  await requireSession();
+  const orderId = input.orderId.trim();
+  const supplierId = input.supplierId.trim();
+  if (!orderId) throw new Error("Order is required");
+  if (!supplierId) throw new Error("Supplier is required");
+  if (input.status !== "sent" && input.status !== "skipped") {
+    throw new Error("Invalid status");
+  }
+
+  const order = await getOrderById(orderId);
+  if (!order) throw new Error("Order not found");
+
+  await updateOrder({
+    ...order,
+    providerSends: {
+      ...(order.providerSends ?? {}),
+      [supplierId]: {
+        status: input.status,
+        at: new Date().toISOString(),
+      },
+    },
+  });
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
 }
 
 export async function addProductFromOrderLine(

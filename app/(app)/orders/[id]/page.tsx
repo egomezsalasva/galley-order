@@ -142,6 +142,10 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   ).length;
   // Sourcing shopping list: any line without a provider, matched or not.
   const providersNeeded = order.lines.filter((line) => !line.supplierId).length;
+  // Sent provider emails with no reply tracked yet.
+  const awaitingReply = Object.values(order.providerSends ?? {}).filter(
+    (row) => row.status === "sent",
+  ).length;
   const clarifyHints = buildClarifyHints(order.lines, products);
   const lineEntries = matchedEntries.map(({ line, lineIndex }) => ({
     line,
@@ -191,6 +195,14 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
                           : "Providers set"}
                     </Badge>
                   </dd>
+                  <dt className={styles.metaDt}>Provider emails</dt>
+                  <dd className={styles.metaDd}>
+                    <Badge tone={awaitingReply > 0 ? "warn" : "neutral"}>
+                      {awaitingReply > 0
+                        ? `${awaitingReply} awaiting reply`
+                        : "No emails sent"}
+                    </Badge>
+                  </dd>
                 </dl>
               </section>
 
@@ -236,6 +248,9 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
               products={products}
               categories={categories}
               mode="sourcing"
+              deliveryDueDate={order.deliveryDueDate}
+              deliveryDueTime={order.deliveryDueTime}
+              providerSends={order.providerSends ?? {}}
             />
           </>
         }
