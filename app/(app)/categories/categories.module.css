@@ -1,6 +1,19 @@
+.bodyScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 2.5rem 1.5rem;
+}
+
 .treePanel {
   display: grid;
   gap: 0.75rem;
+}
+
+@media (max-width: 800px) {
+  .bodyScroll {
+    padding: 0 1.25rem 1.25rem;
+  }
 }
 
 .tree,
@@ -363,14 +376,52 @@
   font-weight: 600;
 }
 
+.categoriesBoss {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.categoriesBoss:hover {
+  background: #eef3f6;
+  color: var(--text);
+}
+
+.categoriesBoss:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
 .findBar {
   display: inline-flex;
   align-items: center;
+  justify-self: center;
   gap: 0.25rem;
   padding: 0.15rem 0.2rem 0.15rem 0.45rem;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
+}
+
+@media (max-width: 800px) {
+  .findBar {
+    justify-self: stretch;
+  }
+
+  .findInput {
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 .findInput {

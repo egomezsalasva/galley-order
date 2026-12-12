@@ -9,7 +9,11 @@ import {
   useTransition,
 } from "react";
 import { useRouter } from "next/navigation";
-import { Button, PageHeader } from "@/components/ui";
+import { useOptionalAiChatFocus } from "@/components/ai-chat-focus-context";
+import { AssistantIcon } from "@/components/AiChatPanel";
+import { Button } from "@/components/ui";
+import sticky from "@/components/sticky-list.module.css";
+import type { CategoriesAiContext } from "@/lib/categories-ai";
 import { flattenCategoryTree } from "@/lib/categories-store";
 import type { ProductCategory, ProductCategoryTreeNode } from "@/lib/types";
 import { SupplierAutocomplete } from "../orders/SupplierAutocomplete";
@@ -24,6 +28,11 @@ import styles from "./categories.module.css";
 
 type ProviderOption = { id: string; name: string };
 type ParentOption = ProductCategory & { depth: number; pathLabel: string };
+type ProductOption = {
+  id: string;
+  name: string;
+  description: string | null;
+};
 
 type DraftMode =
   | { kind: "create"; parentId: string | null }
@@ -66,12 +75,15 @@ export function CategoriesView({
   tree,
   providers,
   parentOptions,
+  products,
 }: {
   tree: ProductCategoryTreeNode[];
   providers: ProviderOption[];
   parentOptions: ParentOption[];
+  products: ProductOption[];
 }) {
   const router = useRouter();
+  const aiChatFocus = useOptionalAiChatFocus();
   const [draft, setDraft] = useState<DraftMode>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -111,6 +123,37 @@ export function CategoriesView({
     for (const row of flatRows) map.set(row.id, row.parentId);
     return map;
   }, [flatRows]);
+
+  const providerNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const provider of providers) map.set(provider.id, provider.name);
+    return map;
+  }, [providers]);
+
+  const categoriesAiContext = useMemo((): CategoriesAiContext => {
+    return {
+      categories: flatRows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        path: row.pathLabel,
+        defaultSupplierName: row.defaultSupplierId
+          ? (providerNameById.get(row.defaultSupplierId) ?? null)
+          : null,
+      })),
+      products,
+    };
+  }, [flatRows, providerNameById, products]);
+
+  const categoriesFocusActive = aiChatFocus?.categoriesContext != null;
+  const updateCategoriesContextRef = useRef(
+    aiChatFocus?.updateCategoriesContext,
+  );
+  updateCategoriesContextRef.current = aiChatFocus?.updateCategoriesContext;
+
+  useEffect(() => {
+    if (!categoriesFocusActive) return;
+    updateCategoriesContextRef.current?.(categoriesAiContext);
+  }, [categoriesAiContext, categoriesFocusActive]);
 
   const matchIds = useMemo(() => {
     const q = findQuery.trim().toLocaleLowerCase("es");
@@ -248,71 +291,89 @@ export function CategoriesView({
   }
 
   return (
-    <>
-      <PageHeader
-        title="Categories"
-        actions={
-          <>
-            <div className={styles.findBar} role="search">
-              <input
-                ref={findInputRef}
-                type="search"
-                className={styles.findInput}
-                placeholder="Find category…"
-                value={findQuery}
-                aria-label="Find category"
-                onChange={(event) => setFindQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.preventDefault();
-                    setFindQuery("");
-                    setActiveMatchIndex(-1);
-                    return;
-                  }
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    goToMatch(event.shiftKey ? -1 : 1);
-                    return;
-                  }
-                  if (event.key === "ArrowDown") {
-                    event.preventDefault();
-                    goToMatch(1);
-                    return;
-                  }
-                  if (event.key === "ArrowUp") {
-                    event.preventDefault();
-                    goToMatch(-1);
-                  }
-                }}
-              />
-              <span className={styles.findCount} aria-live="polite">
-                {findQuery.trim()
-                  ? matchIds.length === 0
-                    ? "0"
-                    : `${activeMatchIndex + 1}/${matchIds.length}`
-                  : ""}
-              </span>
+    <div className={sticky.page}>
+      <div className={sticky.stickyHeader}>
+        <div className={sticky.stickyRow}>
+          <div className={sticky.titleGroup}>
+            <h1 className={sticky.title}>Categories</h1>
+            {aiChatFocus ? (
               <button
                 type="button"
-                className={styles.findNavButton}
-                aria-label="Previous match"
-                title="Previous match"
-                disabled={matchIds.length === 0}
-                onClick={() => goToMatch(-1)}
+                className={styles.categoriesBoss}
+                aria-label="Ask Hello Boss about categories"
+                title="Ask Hello Boss"
+                onClick={() =>
+                  aiChatFocus.openCategoriesBoss(categoriesAiContext)
+                }
               >
-                <FindChevron direction="up" />
+                <AssistantIcon />
               </button>
-              <button
-                type="button"
-                className={styles.findNavButton}
-                aria-label="Next match"
-                title="Next match"
-                disabled={matchIds.length === 0}
-                onClick={() => goToMatch(1)}
-              >
-                <FindChevron direction="down" />
-              </button>
-            </div>
+            ) : null}
+          </div>
+          <div
+            className={`${styles.findBar} ${sticky.centerSearch}`}
+            role="search"
+          >
+            <input
+              ref={findInputRef}
+              type="search"
+              className={styles.findInput}
+              placeholder="Find category…"
+              value={findQuery}
+              aria-label="Find category"
+              onChange={(event) => setFindQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setFindQuery("");
+                  setActiveMatchIndex(-1);
+                  return;
+                }
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  goToMatch(event.shiftKey ? -1 : 1);
+                  return;
+                }
+                if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  goToMatch(1);
+                  return;
+                }
+                if (event.key === "ArrowUp") {
+                  event.preventDefault();
+                  goToMatch(-1);
+                }
+              }}
+            />
+            <span className={styles.findCount} aria-live="polite">
+              {findQuery.trim()
+                ? matchIds.length === 0
+                  ? "0"
+                  : `${activeMatchIndex + 1}/${matchIds.length}`
+                : ""}
+            </span>
+            <button
+              type="button"
+              className={styles.findNavButton}
+              aria-label="Previous match"
+              title="Previous match"
+              disabled={matchIds.length === 0}
+              onClick={() => goToMatch(-1)}
+            >
+              <FindChevron direction="up" />
+            </button>
+            <button
+              type="button"
+              className={styles.findNavButton}
+              aria-label="Next match"
+              title="Next match"
+              disabled={matchIds.length === 0}
+              onClick={() => goToMatch(1)}
+            >
+              <FindChevron direction="down" />
+            </button>
+          </div>
+          <div className={sticky.headerEnd}>
             <button
               type="button"
               className={styles.addButton}
@@ -324,86 +385,88 @@ export function CategoriesView({
               <PlusIcon />
               Add category
             </button>
-          </>
-        }
-      />
+          </div>
+        </div>
+      </div>
 
-      {error && !draft ? <p className={styles.error}>{error}</p> : null}
+      <div className={styles.bodyScroll}>
+        {error && !draft ? <p className={styles.error}>{error}</p> : null}
 
-      <div className={styles.treePanel}>
-        {draft?.kind === "create" && draft.parentId === null ? (
-          <InlineNameForm
-            label="New top-level category"
-            pending={pending}
-            error={error}
-            onCancel={() => {
-              setDraft(null);
-              setError(null);
-            }}
-            onSubmit={submitDraft}
-          />
-        ) : null}
+        <div className={styles.treePanel}>
+          {draft?.kind === "create" && draft.parentId === null ? (
+            <InlineNameForm
+              label="New top-level category"
+              pending={pending}
+              error={error}
+              onCancel={() => {
+                setDraft(null);
+                setError(null);
+              }}
+              onSubmit={submitDraft}
+            />
+          ) : null}
 
-        {tree.length === 0 &&
-        !(draft?.kind === "create" && draft.parentId === null) ? (
-          <p className={styles.empty}>
-            No categories yet. Add a top-level one.
-          </p>
-        ) : tree.length > 0 ? (
-          <ul className={styles.tree}>
-            {tree.map((node) => (
-              <CategoryNode
-                key={node.id}
-                node={node}
-                depth={0}
-                draft={draft}
-                pending={pending}
-                error={error}
-                providers={providers}
-                findQuery={findQuery}
-                matchIds={matchIds}
-                activeMatchId={activeMatchId}
-                collapsedIds={collapsedIds}
-                searchExpandedIds={searchExpandedIds}
-                searchCollapsedIds={searchCollapsedIds}
-                searchOpenIds={searchOpenIds}
-                searching={searching}
-                menuOpenId={menuOpenId}
-                onMenuOpenChange={setMenuOpenId}
-                onToggleCollapsed={toggleCollapsed}
-                onStartCreate={(parentId) => {
-                  setError(null);
-                  setMenuOpenId(null);
-                  setDraft({ kind: "create", parentId });
-                }}
-                onStartRename={(id, name) => {
-                  setError(null);
-                  setMenuOpenId(null);
-                  setDraft({ kind: "rename", id, name });
-                }}
-                onStartMove={(target) => {
-                  setError(null);
-                  setMenuOpenId(null);
-                  setMoveTarget(target);
-                }}
-                onStartPickProvider={(target) => {
-                  setError(null);
-                  setMenuOpenId(null);
-                  setProviderTarget(target);
-                }}
-                onCancelDraft={() => {
-                  setDraft(null);
-                  setError(null);
-                }}
-                onSubmitDraft={submitDraft}
-                onDelete={(target) => {
-                  setMenuOpenId(null);
-                  setDeleteTarget(target);
-                }}
-              />
-            ))}
-          </ul>
-        ) : null}
+          {tree.length === 0 &&
+          !(draft?.kind === "create" && draft.parentId === null) ? (
+            <p className={styles.empty}>
+              No categories yet. Add a top-level one.
+            </p>
+          ) : tree.length > 0 ? (
+            <ul className={styles.tree}>
+              {tree.map((node) => (
+                <CategoryNode
+                  key={node.id}
+                  node={node}
+                  depth={0}
+                  draft={draft}
+                  pending={pending}
+                  error={error}
+                  providers={providers}
+                  findQuery={findQuery}
+                  matchIds={matchIds}
+                  activeMatchId={activeMatchId}
+                  collapsedIds={collapsedIds}
+                  searchExpandedIds={searchExpandedIds}
+                  searchCollapsedIds={searchCollapsedIds}
+                  searchOpenIds={searchOpenIds}
+                  searching={searching}
+                  menuOpenId={menuOpenId}
+                  onMenuOpenChange={setMenuOpenId}
+                  onToggleCollapsed={toggleCollapsed}
+                  onStartCreate={(parentId) => {
+                    setError(null);
+                    setMenuOpenId(null);
+                    setDraft({ kind: "create", parentId });
+                  }}
+                  onStartRename={(id, name) => {
+                    setError(null);
+                    setMenuOpenId(null);
+                    setDraft({ kind: "rename", id, name });
+                  }}
+                  onStartMove={(target) => {
+                    setError(null);
+                    setMenuOpenId(null);
+                    setMoveTarget(target);
+                  }}
+                  onStartPickProvider={(target) => {
+                    setError(null);
+                    setMenuOpenId(null);
+                    setProviderTarget(target);
+                  }}
+                  onCancelDraft={() => {
+                    setDraft(null);
+                    setError(null);
+                  }}
+                  onSubmitDraft={submitDraft}
+                  onDelete={(target) => {
+                    setMenuOpenId(null);
+                    setDeleteTarget(target);
+                  }}
+                />
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </div>
 
       {moveTarget ? (
@@ -440,7 +503,7 @@ export function CategoriesView({
           }}
         />
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -1232,7 +1295,19 @@ function SupplierIcon() {
   );
 }
 
-function FindChevron({ direction }: { direction: "up" | "down" }) {
+function FindChevron({
+  direction,
+}: {
+  direction: "up" | "down" | "left" | "right";
+}) {
+  const rotation =
+    direction === "up"
+      ? "rotate(-90deg)"
+      : direction === "down"
+        ? "rotate(90deg)"
+        : direction === "left"
+          ? "rotate(180deg)"
+          : "rotate(0deg)";
   return (
     <svg
       width="14"
@@ -1244,9 +1319,7 @@ function FindChevron({ direction }: { direction: "up" | "down" }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      style={{
-        transform: direction === "up" ? "rotate(-90deg)" : "rotate(90deg)",
-      }}
+      style={{ transform: rotation }}
     >
       <path d="M9 18l6-6-6-6" />
     </svg>

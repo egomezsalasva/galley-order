@@ -52,6 +52,9 @@ export type AiModelId = (typeof AI_MODELS)[number]["id"];
 
 export const DEFAULT_AI_MODEL: AiModelId = "gpt-4o-mini";
 
+/** Categories taxonomy advice — sharper mini, still low cost. */
+export const CATEGORIES_AI_MODEL: AiModelId = "gpt-4.1-mini";
+
 const ALLOWED = new Set<string>(AI_MODELS.map((m) => m.id));
 
 export function resolveAiModel(input: unknown): AiModelId {

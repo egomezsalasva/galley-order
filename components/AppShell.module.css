@@ -667,6 +667,106 @@
   color: #f9fafb;
 }
 
+.aiProductQueue {
+  margin: 0 1rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.aiProductQueueHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.aiProductQueueTitle {
+  color: var(--sidebar-muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.aiProductQueueCount {
+  color: var(--sidebar-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.aiProductQueueBody {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.aiProductQueueMain {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.aiProductQueueName {
+  margin: 0;
+  color: var(--sidebar-text);
+  font-size: 0.92rem;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aiProductQueueDescription {
+  margin: 0.2rem 0 0;
+  color: var(--sidebar-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.aiProductQueueNav,
+.aiProductQueueAsk {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--sidebar-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.aiProductQueueNav:hover:not(:disabled),
+.aiProductQueueAsk:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--sidebar-text);
+}
+
+.aiProductQueueNav:disabled,
+.aiProductQueueAsk:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.aiProductQueueAsk {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .aiComposer {
   padding: 0.75rem 1rem 1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);

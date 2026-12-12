@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { CategoriesAiContext } from "@/lib/categories-ai";
 import type { ShoppingListAiContext } from "@/lib/shopping-list-ai";
 
 export type ShoppingListLinePatch = {
@@ -19,6 +20,12 @@ export type AiChatFocusContextValue = {
     patch: ShoppingListLinePatch,
   ) => void;
   clearShoppingListFocus: () => void;
+  categoriesContext: CategoriesAiContext | null;
+  categoriesFocusKey: number;
+  openCategoriesBoss: (context: CategoriesAiContext) => void;
+  /** Refresh tree/products without re-seeding the chat thread. */
+  updateCategoriesContext: (context: CategoriesAiContext) => void;
+  clearCategoriesFocus: () => void;
 };
 
 export const AiChatFocusContext = createContext<AiChatFocusContextValue | null>(

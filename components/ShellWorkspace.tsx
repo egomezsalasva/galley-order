@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { CategoriesAiContext } from "@/lib/categories-ai";
 import type { ShoppingListAiContext } from "@/lib/shopping-list-ai";
 import {
   AiChatFocusContext,
@@ -52,14 +53,22 @@ export function ShellWorkspace({
   const [shoppingListContext, setShoppingListContext] =
     useState<ShoppingListAiContext | null>(null);
   const [shoppingListFocusKey, setShoppingListFocusKey] = useState(0);
+  const [categoriesContext, setCategoriesContext] =
+    useState<CategoriesAiContext | null>(null);
+  const [categoriesFocusKey, setCategoriesFocusKey] = useState(0);
 
   const clearShoppingListFocus = useCallback(() => {
     setShoppingListContext(null);
   }, []);
 
+  const clearCategoriesFocus = useCallback(() => {
+    setCategoriesContext(null);
+  }, []);
+
   const closeChat = useCallback(() => {
     setChatOpen(false);
     setShoppingListContext(null);
+    setCategoriesContext(null);
     onChatClose?.();
   }, [onChatClose]);
 
@@ -70,11 +79,43 @@ export function ShellWorkspace({
 
   const openShoppingListBoss = useCallback(
     (context: ShoppingListAiContext) => {
+      setCategoriesContext(null);
       setShoppingListContext(context);
       setShoppingListFocusKey((key) => key + 1);
       openChat();
     },
     [openChat],
+  );
+
+  const openCategoriesBoss = useCallback(
+    (context: CategoriesAiContext) => {
+      setShoppingListContext(null);
+      setCategoriesContext(context);
+      setCategoriesFocusKey((key) => key + 1);
+      openChat();
+    },
+    [openChat],
+  );
+
+  const updateCategoriesContext = useCallback(
+    (context: CategoriesAiContext) => {
+      setCategoriesContext((prev) => {
+        if (!prev) return prev;
+        const focusId = prev.focusProduct?.id ?? null;
+        const focusProduct =
+          focusId == null
+            ? (context.focusProduct ?? null)
+            : (context.products?.find((row) => row.id === focusId) ??
+              context.focusProduct ??
+              prev.focusProduct ??
+              null);
+        return {
+          ...context,
+          focusProduct,
+        };
+      });
+    },
+    [],
   );
 
   const patchShoppingListLine = useCallback(
@@ -98,6 +139,7 @@ export function ShellWorkspace({
       return;
     }
     setShoppingListContext(null);
+    setCategoriesContext(null);
     openChat();
   }, [chatOpen, closeChat, openChat]);
 
@@ -108,6 +150,11 @@ export function ShellWorkspace({
       openShoppingListBoss,
       patchShoppingListLine,
       clearShoppingListFocus,
+      categoriesContext,
+      categoriesFocusKey,
+      openCategoriesBoss,
+      updateCategoriesContext,
+      clearCategoriesFocus,
     }),
     [
       shoppingListContext,
@@ -115,6 +162,11 @@ export function ShellWorkspace({
       openShoppingListBoss,
       patchShoppingListLine,
       clearShoppingListFocus,
+      categoriesContext,
+      categoriesFocusKey,
+      openCategoriesBoss,
+      updateCategoriesContext,
+      clearCategoriesFocus,
     ],
   );
 
@@ -138,6 +190,8 @@ export function ShellWorkspace({
             onClose={closeChat}
             shoppingListContext={shoppingListContext}
             shoppingListFocusKey={shoppingListFocusKey}
+            categoriesContext={categoriesContext}
+            categoriesFocusKey={categoriesFocusKey}
           />
         </div>
       </div>

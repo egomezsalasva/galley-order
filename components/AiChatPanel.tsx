@@ -9,10 +9,15 @@ import type { PendingAction } from "@/lib/ai-action-tools";
 import type { AiEntityLink } from "@/lib/ai-entity-links";
 import {
   AI_MODELS,
+  CATEGORIES_AI_MODEL,
   DEFAULT_AI_MODEL,
   getAiModel,
   type AiModelId,
 } from "@/lib/ai-models";
+import {
+  buildCategoriesSeedMessage,
+  type CategoriesAiContext,
+} from "@/lib/categories-ai";
 import {
   buildShoppingListSeedMessage,
   type ShoppingListAiContext,
@@ -85,11 +90,15 @@ export function AiChatPanel({
   onClose,
   shoppingListContext = null,
   shoppingListFocusKey = 0,
+  categoriesContext = null,
+  categoriesFocusKey = 0,
 }: {
   open: boolean;
   onClose: () => void;
   shoppingListContext?: ShoppingListAiContext | null;
   shoppingListFocusKey?: number;
+  categoriesContext?: CategoriesAiContext | null;
+  categoriesFocusKey?: number;
 }) {
   const router = useRouter();
   const aiChatFocus = useOptionalAiChatFocus();
@@ -101,6 +110,7 @@ export function AiChatPanel({
   const ttsEnabledRef = useRef(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const shoppingListContextRef = useRef(shoppingListContext);
+  const categoriesContextRef = useRef(categoriesContext);
   const [draft, setDraft] = useState("");
   const [model, setModel] = useState<AiModelId>(DEFAULT_AI_MODEL);
   const [modelModalOpen, setModelModalOpen] = useState(false);
@@ -112,8 +122,22 @@ export function AiChatPanel({
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
+  const [categoryProductIndex, setCategoryProductIndex] = useState(0);
 
   shoppingListContextRef.current = shoppingListContext;
+  categoriesContextRef.current = categoriesContext;
+
+  const categoryProducts = categoriesContext?.products ?? [];
+  const safeCategoryProductIndex =
+    categoryProducts.length === 0
+      ? 0
+      : ((categoryProductIndex % categoryProducts.length) +
+          categoryProducts.length) %
+        categoryProducts.length;
+  const activeCategoryProduct =
+    categoryProducts.length > 0
+      ? categoryProducts[safeCategoryProductIndex]!
+      : null;
 
   useEffect(() => {
     setPortalReady(true);
@@ -155,6 +179,35 @@ export function AiChatPanel({
     // Re-seed only when lips opens a focused thread (focus key bump).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
   }, [shoppingListFocusKey]);
+
+  useEffect(() => {
+    if (categoriesFocusKey <= 0) return;
+    const context = categoriesContextRef.current;
+    if (!context) return;
+    setMessages([
+      {
+        id: `categories-seed-${categoriesFocusKey}`,
+        role: "assistant",
+        text: buildCategoriesSeedMessage(context),
+      },
+    ]);
+    setModel(CATEGORIES_AI_MODEL);
+    setDraft("");
+    setVoiceError(null);
+    setCategoryProductIndex(0);
+    // Re-seed only when lips opens a focused thread (focus key bump).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+  }, [categoriesFocusKey]);
+
+  useEffect(() => {
+    if (categoryProducts.length === 0) {
+      setCategoryProductIndex(0);
+      return;
+    }
+    setCategoryProductIndex((prev) =>
+      prev >= categoryProducts.length ? categoryProducts.length - 1 : prev,
+    );
+  }, [categoryProducts.length]);
 
   useEffect(() => {
     return () => {
@@ -289,8 +342,16 @@ export function AiChatPanel({
     });
   }, [messages, open]);
 
-  async function send() {
-    const text = draft.trim();
+  function stepCategoryProduct(delta: number) {
+    if (categoryProducts.length === 0) return;
+    setCategoryProductIndex(
+      (prev) =>
+        (prev + delta + categoryProducts.length) % categoryProducts.length,
+    );
+  }
+
+  async function send(rawText?: string) {
+    const text = (rawText ?? draft).trim();
     if (!text || busy) return;
 
     const userMessage: ChatMessage = {
@@ -319,6 +380,7 @@ export function AiChatPanel({
           messages: history,
           model,
           shoppingListContext: shoppingListContextRef.current ?? undefined,
+          categoriesContext: categoriesContextRef.current ?? undefined,
         }),
       });
       const payload = (await response.json()) as {
@@ -644,6 +706,90 @@ export function AiChatPanel({
           );
         })}
       </div>
+
+      {activeCategoryProduct ? (
+        <div
+          className={styles.aiProductQueue}
+          aria-label="Products needing a category"
+        >
+          <div className={styles.aiProductQueueHeader}>
+            <span className={styles.aiProductQueueTitle}>Needs a category</span>
+            <span className={styles.aiProductQueueCount}>
+              {safeCategoryProductIndex + 1}/{categoryProducts.length}
+            </span>
+          </div>
+          <div className={styles.aiProductQueueBody}>
+            <button
+              type="button"
+              className={styles.aiProductQueueNav}
+              aria-label="Previous product"
+              title="Previous"
+              disabled={busy}
+              onClick={() => stepCategoryProduct(-1)}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <div className={styles.aiProductQueueMain}>
+              <p className={styles.aiProductQueueName}>
+                {activeCategoryProduct.name}
+              </p>
+              {activeCategoryProduct.description ? (
+                <p className={styles.aiProductQueueDescription}>
+                  {activeCategoryProduct.description}
+                </p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              className={styles.aiProductQueueNav}
+              aria-label="Next product"
+              title="Next"
+              disabled={busy}
+              onClick={() => stepCategoryProduct(1)}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className={styles.aiProductQueueAsk}
+              aria-label={`Ask where ${activeCategoryProduct.name} should sit`}
+              title="Ask where it should sit"
+              disabled={busy}
+              onClick={() => {
+                void send(
+                  `Where should ${activeCategoryProduct.name} sit in the category tree?`,
+                );
+              }}
+            >
+              ?
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <form
         className={styles.aiComposer}

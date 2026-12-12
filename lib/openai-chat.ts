@@ -8,6 +8,10 @@ import { buildAiDataSnapshot, type AiDataSnapshot } from "./ai-data-context";
 import { extractEntityLinks, type AiEntityLink } from "./ai-entity-links";
 import { resolveAiModel, type AiModelId } from "./ai-models";
 import {
+  formatCategoriesContextBlock,
+  type CategoriesAiContext,
+} from "./categories-ai";
+import {
   formatShoppingListContextBlock,
   type ShoppingListAiContext,
 } from "./shopping-list-ai";
@@ -67,6 +71,18 @@ Rules:
 - In replies to staff, list categories and providers by **name/path only**. Do NOT show categoryId, supplierId, or other internal ids unless the user explicitly asks for ids.
 - Prefer concise, practical answers.`;
 
+const CATEGORIES_SYSTEM_RULES = `You are the Galley Order assistant ("Hello Boss") in categories focus mode.
+
+Rules:
+- Answer using ONLY the CATEGORIES TREE CONTEXT below (plus the conversation).
+- Help staff place products into the existing taxonomy, or advise whether a new category/subcategory is needed and under which parent.
+- Prefer an existing path when a close match exists; suggest a new leaf only when nothing fits.
+- Mention default providers when that helps placement (from defaultSupplierName on rows).
+- In replies, use category names/paths only. Do NOT show category ids unless asked.
+- Do not invent categories not in the context.
+- This mode is advice only — do not claim you created, renamed, moved, or deleted anything.
+- Prefer concise, practical answers.`;
+
 /** Tools needed for shopping-list edits (no catalog/delete_client). */
 const SHOPPING_LIST_TOOLS = AI_MUTATION_TOOLS.filter((tool) => {
   if (tool.type !== "function") return false;
@@ -76,16 +92,14 @@ const SHOPPING_LIST_TOOLS = AI_MUTATION_TOOLS.filter((tool) => {
   );
 });
 
-function emptySnapshotForLinks(
-  shoppingListContext: ShoppingListAiContext,
-): AiDataSnapshot {
+function emptyBaseSnapshot(): AiDataSnapshot {
   return {
     generatedAt: new Date().toISOString(),
     counts: {
       clients: 0,
-      suppliers: shoppingListContext.suppliers.length,
+      suppliers: 0,
       products: 0,
-      orders: 1,
+      orders: 0,
       ordersWithUnmatchedLines: 0,
       ordersMissingInvoiceSet: 0,
       unpaidClientInvoices: 0,
@@ -93,6 +107,31 @@ function emptySnapshotForLinks(
     },
     productDuplicateGroups: [],
     productDuplicateGroupsTruncated: false,
+    recentOrders: [],
+    clients: [],
+    clientsTruncated: false,
+    suppliers: [],
+    suppliersTruncated: false,
+    products: [],
+    productsTruncated: false,
+    unpaidClientInvoices: [],
+    unpaidTruncated: false,
+    recentInvoices: [],
+    recentInvoicesTruncated: false,
+  };
+}
+
+function emptySnapshotForLinks(
+  shoppingListContext: ShoppingListAiContext,
+): AiDataSnapshot {
+  const base = emptyBaseSnapshot();
+  return {
+    ...base,
+    counts: {
+      ...base.counts,
+      suppliers: shoppingListContext.suppliers.length,
+      orders: 1,
+    },
     recentOrders: [
       {
         id: shoppingListContext.orderId,
@@ -105,20 +144,11 @@ function emptySnapshotForLinks(
         invoices: { supplier: 0, client: 0, other: 0 },
       },
     ],
-    clients: [],
-    clientsTruncated: false,
     suppliers: shoppingListContext.suppliers.map((row) => ({
       id: row.id,
       name: row.name,
       holdedId: null,
     })),
-    suppliersTruncated: false,
-    products: [],
-    productsTruncated: false,
-    unpaidClientInvoices: [],
-    unpaidTruncated: false,
-    recentInvoices: [],
-    recentInvoicesTruncated: false,
   };
 }
 
@@ -126,17 +156,22 @@ export async function runAiChat(options: {
   messages: ChatTurn[];
   model?: unknown;
   shoppingListContext?: ShoppingListAiContext | null;
+  categoriesContext?: CategoriesAiContext | null;
 }): Promise<AiChatResult> {
   const model = resolveAiModel(options.model);
   const client = getClient();
   const shoppingListContext = options.shoppingListContext ?? null;
-  const shoppingListFocus = shoppingListContext != null;
+  const categoriesContext = options.categoriesContext ?? null;
+  // Categories focus wins when both somehow arrive together.
+  const categoriesFocus = categoriesContext != null;
+  const shoppingListFocus = !categoriesFocus && shoppingListContext != null;
 
-  // Shopping-list edits only need the focused order snapshot — skip the fat
-  // catalog DATA SNAPSHOT that can exceed the model context window.
+  // Focused modes skip the fat catalog DATA SNAPSHOT.
   const snapshot = shoppingListFocus
     ? emptySnapshotForLinks(shoppingListContext)
-    : await buildAiDataSnapshot();
+    : categoriesFocus
+      ? emptyBaseSnapshot()
+      : await buildAiDataSnapshot();
 
   const history = options.messages
     .filter((m) => m.content.trim())
@@ -146,17 +181,23 @@ export async function runAiChat(options: {
       content: m.content,
     }));
 
-  const systemParts = shoppingListFocus
-    ? [
-        SHOPPING_LIST_SYSTEM_RULES,
-        formatShoppingListContextBlock(shoppingListContext),
-      ]
-    : [SYSTEM_RULES, `DATA SNAPSHOT:\n${JSON.stringify(snapshot)}`];
+  const systemParts = categoriesFocus
+    ? [CATEGORIES_SYSTEM_RULES, formatCategoriesContextBlock(categoriesContext)]
+    : shoppingListFocus
+      ? [
+          SHOPPING_LIST_SYSTEM_RULES,
+          formatShoppingListContextBlock(shoppingListContext),
+        ]
+      : [SYSTEM_RULES, `DATA SNAPSHOT:\n${JSON.stringify(snapshot)}`];
 
   const completion = await client.chat.completions.create({
     model,
     temperature: 0.3,
-    tools: shoppingListFocus ? SHOPPING_LIST_TOOLS : AI_MUTATION_TOOLS,
+    ...(categoriesFocus
+      ? {}
+      : {
+          tools: shoppingListFocus ? SHOPPING_LIST_TOOLS : AI_MUTATION_TOOLS,
+        }),
     messages: [
       {
         role: "system",
