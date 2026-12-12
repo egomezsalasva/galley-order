@@ -110,6 +110,70 @@
   margin: 0;
 }
 
+.phaseTabs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.phaseHeaderActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.phaseTabBar {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  gap: 0.2rem;
+}
+
+.phaseTab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  padding: 0.45rem 0.95rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.phaseTab:hover {
+  color: var(--text);
+}
+
+.phaseTabActive {
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  color: var(--text);
+}
+
+.phasePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.phasePanel[hidden] {
+  display: none;
+}
+
+.plannedSupplier {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
 .detailMetaGrid,
 .detailClarifyGrid {
   display: grid;

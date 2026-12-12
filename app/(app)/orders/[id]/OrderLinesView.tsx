@@ -62,12 +62,14 @@ export function OrderLinesView({
   matchedEntries,
   unmatchedEntries,
   catalogSuppliers,
+  mode = "sourcing",
 }: {
   orderId: string;
   clientName: string;
   matchedEntries: MatchedEntry[];
   unmatchedEntries: LineEntry[];
   catalogSuppliers: Supplier[];
+  mode?: "sourcing" | "billing";
 }) {
   const [view, setView] = useState<ViewMode>("match");
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -77,6 +79,8 @@ export function OrderLinesView({
     [matchedEntries],
   );
   const pdfName = `${shoppingListSlug(clientName, orderId)}.pdf`;
+  const showShoppingList = mode === "sourcing";
+  const showUnmatched = mode === "sourcing" || unmatchedEntries.length > 0;
 
   function downloadShoppingList() {
     setDownloadError(null);
@@ -116,33 +120,37 @@ export function OrderLinesView({
       <div className={styles.linesHeader}>
         <SectionTitle>Products</SectionTitle>
         <div className={styles.linesHeaderActions}>
-          <button
-            type="button"
-            className={styles.shoppingListLink}
-            disabled={pending}
-            onClick={downloadShoppingList}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            {pending ? "Preparing…" : "Shopping list"}
-          </button>
-          {downloadError ? (
-            <span className={styles.shoppingListError} role="alert">
-              {downloadError}
-            </span>
+          {showShoppingList ? (
+            <>
+              <button
+                type="button"
+                className={styles.shoppingListLink}
+                disabled={pending}
+                onClick={downloadShoppingList}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                {pending ? "Preparing…" : "Shopping list"}
+              </button>
+              {downloadError ? (
+                <span className={styles.shoppingListError} role="alert">
+                  {downloadError}
+                </span>
+              ) : null}
+            </>
           ) : null}
           <div
             className={styles.viewToggle}
@@ -194,35 +202,38 @@ export function OrderLinesView({
                     line={line}
                     suppliers={suppliers}
                     catalogSuppliers={catalogSuppliers}
+                    mode={mode}
                   />
                 ))}
               </ul>
             )}
           </div>
 
-          <div className={styles.groupBlock}>
-            <h3 className={styles.groupTitle}>
-              Not found{" "}
-              <Badge tone={unmatchedEntries.length > 0 ? "warn" : "neutral"}>
-                {unmatchedEntries.length}
-              </Badge>
-            </h3>
-            {unmatchedEntries.length === 0 ? (
-              <EmptyState>Every line matched a product.</EmptyState>
-            ) : (
-              <ul className={styles.lineList}>
-                {unmatchedEntries.map(({ line, lineIndex }) => (
-                  <UnmatchedLineRow
-                    key={`${line.raw}-${lineIndex}`}
-                    orderId={orderId}
-                    lineIndex={lineIndex}
-                    line={line}
-                    catalogSuppliers={catalogSuppliers}
-                  />
-                ))}
-              </ul>
-            )}
-          </div>
+          {showUnmatched ? (
+            <div className={styles.groupBlock}>
+              <h3 className={styles.groupTitle}>
+                Not found{" "}
+                <Badge tone={unmatchedEntries.length > 0 ? "warn" : "neutral"}>
+                  {unmatchedEntries.length}
+                </Badge>
+              </h3>
+              {unmatchedEntries.length === 0 ? (
+                <EmptyState>Every line matched a product.</EmptyState>
+              ) : (
+                <ul className={styles.lineList}>
+                  {unmatchedEntries.map(({ line, lineIndex }) => (
+                    <UnmatchedLineRow
+                      key={`${line.raw}-${lineIndex}`}
+                      orderId={orderId}
+                      lineIndex={lineIndex}
+                      line={line}
+                      catalogSuppliers={catalogSuppliers}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : null}
         </>
       ) : (
         <>
@@ -244,6 +255,7 @@ export function OrderLinesView({
                       line={line}
                       suppliers={suppliers}
                       catalogSuppliers={catalogSuppliers}
+                      mode={mode}
                     />
                   ))}
                 </ul>
@@ -251,7 +263,7 @@ export function OrderLinesView({
             ))
           )}
 
-          {unmatchedEntries.length > 0 ? (
+          {mode === "sourcing" && unmatchedEntries.length > 0 ? (
             <div className={styles.groupBlock}>
               <h3 className={styles.groupTitle}>
                 Not found <Badge tone="warn">{unmatchedEntries.length}</Badge>

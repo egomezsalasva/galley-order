@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { BackLink } from "@/components/BackLink";
 import { BreadcrumbLeaf } from "@/components/breadcrumb-context";
-import { Badge, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
+import { Badge, EmptyState, SectionTitle } from "@/components/ui";
 import { clientById } from "@/lib/clients-store";
 import {
   applyDefaultSuppliers,
@@ -27,6 +27,7 @@ import { ClientMessageSection } from "./ClientMessageSection";
 import { OrderDetailsSection } from "./OrderDetailsSection";
 import { OrderInvoicesSection } from "./OrderInvoicesSection";
 import { OrderLinesView } from "./OrderLinesView";
+import { OrderPhaseTabs } from "./OrderPhaseTabs";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -126,7 +127,18 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const pricesNeeded = matchedEntries.filter(
     ({ line }) => !line.purchaseRecordedAt,
   ).length;
+  const providersNeeded = matchedEntries.filter(
+    ({ line }) => !line.supplierId,
+  ).length;
   const clarifyHints = buildClarifyHints(order.lines, products);
+  const lineEntries = matchedEntries.map(({ line, lineIndex }) => ({
+    line,
+    lineIndex,
+    suppliers: line.productId
+      ? (suppliersByProduct.get(line.productId) ?? [])
+      : [],
+  }));
+  const clientLabel = client?.name?.trim() || "Unknown client";
 
   return (
     <div className={styles.detailPage}>
@@ -134,134 +146,196 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className={styles.detailBack}>
         <BackLink href="/orders" label="Back to orders" />
       </div>
-      <div className={styles.detailStickyHeader}>
-        <PageHeader
-          title={`${client?.name ?? "Order"} [${order.id}]`}
-          actions={
-            <Badge tone={statusTone(order.status)}>{order.status}</Badge>
-          }
-        />
-      </div>
+      <OrderPhaseTabs
+        title={`${client?.name ?? "Order"} [${order.id}]`}
+        status={<Badge tone={statusTone(order.status)}>{order.status}</Badge>}
+        sourcing={
+          <>
+            <div className={styles.detailMetaGrid}>
+              <section className={styles.panel}>
+                <div className={styles.panelTitle}>
+                  <SectionTitle>Overview</SectionTitle>
+                </div>
+                <dl className={styles.meta}>
+                  <dt className={styles.metaDt}>Created</dt>
+                  <dd className={styles.metaDd}>
+                    {formatWhen(order.createdAt)}
+                  </dd>
+                  <dt className={styles.metaDt}>Products</dt>
+                  <dd className={styles.metaDd}>
+                    <Badge tone={matchedEntries.length > 0 ? "ok" : "neutral"}>
+                      {matchedEntries.length} matched
+                    </Badge>{" "}
+                    <Badge
+                      tone={unmatchedEntries.length > 0 ? "warn" : "neutral"}
+                    >
+                      {unmatchedEntries.length} not found
+                    </Badge>
+                  </dd>
+                  <dt className={styles.metaDt}>Shopping list</dt>
+                  <dd className={styles.metaDd}>
+                    <Badge
+                      tone={
+                        matchedEntries.length === 0
+                          ? "neutral"
+                          : providersNeeded > 0
+                            ? "warn"
+                            : "ok"
+                      }
+                    >
+                      {matchedEntries.length === 0
+                        ? "No matched products"
+                        : providersNeeded > 0
+                          ? `${providersNeeded} need provider`
+                          : "Providers set"}
+                    </Badge>
+                  </dd>
+                </dl>
+              </section>
 
-      <div className={styles.detailMetaGrid}>
-        <section className={styles.panel}>
-          <div className={styles.panelTitle}>
-            <SectionTitle>Overview</SectionTitle>
-          </div>
-          <dl className={styles.meta}>
-            <dt className={styles.metaDt}>Created</dt>
-            <dd className={styles.metaDd}>{formatWhen(order.createdAt)}</dd>
-            <dt className={styles.metaDt}>Products</dt>
-            <dd className={styles.metaDd}>
-              <Badge tone={matchedEntries.length > 0 ? "ok" : "neutral"}>
-                {matchedEntries.length} matched
-              </Badge>{" "}
-              <Badge tone={unmatchedEntries.length > 0 ? "warn" : "neutral"}>
-                {unmatchedEntries.length} not found
-              </Badge>
-            </dd>
-            <dt className={styles.metaDt}>Product prices</dt>
-            <dd className={styles.metaDd}>
-              <Badge
-                tone={
-                  matchedEntries.length === 0
-                    ? "neutral"
-                    : pricesNeeded > 0
-                      ? "warn"
-                      : "ok"
-                }
-              >
-                {matchedEntries.length === 0
-                  ? "No matched products"
-                  : pricesNeeded > 0
-                    ? `${pricesNeeded} need record`
-                    : "All recorded"}
-              </Badge>
-            </dd>
-            <dt className={styles.metaDt}>Invoices</dt>
-            <dd className={styles.metaDd}>
-              <Badge
-                tone={
-                  supplierInvoiceCount >= supplierInvoiceNeeded ? "ok" : "warn"
-                }
-              >
-                {supplierInvoiceCount}/{supplierInvoiceNeeded} supplier
-              </Badge>{" "}
-              <Badge
-                tone={clientInvoiceCount >= clientInvoiceNeeded ? "ok" : "warn"}
-              >
-                {clientInvoiceCount}/{clientInvoiceNeeded} client
-              </Badge>
-            </dd>
-            <dt className={styles.metaDt}>Invoice payments</dt>
-            <dd className={styles.metaDd}>
-              <Badge
-                tone={
-                  clientInvoiceCount === 0
-                    ? "neutral"
-                    : clientInvoicesWaiting > 0
-                      ? "warn"
-                      : "ok"
-                }
-              >
-                {clientInvoiceCount === 0
-                  ? "No client invoice"
-                  : `${clientInvoicesWaiting} waiting for payment`}
-              </Badge>{" "}
-              <Badge tone={clientInvoicesPaid > 0 ? "ok" : "neutral"}>
-                {clientInvoicesPaid} paid
-              </Badge>
-            </dd>
-          </dl>
-        </section>
+              <OrderDetailsSection
+                orderId={order.id}
+                clientId={order.clientId}
+                clientName={client?.name ?? null}
+                att={order.att}
+                deliveryLocation={order.deliveryLocation}
+                deliveryDueDate={order.deliveryDueDate}
+                deliveryDueTime={order.deliveryDueTime}
+                department={order.department}
+                crewOrGuests={order.crewOrGuests}
+                reference={order.reference}
+                deliveryLocations={deliveryLocations}
+              />
+            </div>
 
-        <OrderDetailsSection
-          orderId={order.id}
-          clientId={order.clientId}
-          clientName={client?.name ?? null}
-          att={order.att}
-          deliveryLocation={order.deliveryLocation}
-          deliveryDueDate={order.deliveryDueDate}
-          deliveryDueTime={order.deliveryDueTime}
-          department={order.department}
-          crewOrGuests={order.crewOrGuests}
-          reference={order.reference}
-          deliveryLocations={deliveryLocations}
-        />
-      </div>
+            <div className={styles.detailClarifyGrid}>
+              <div className={styles.detailClarifyMessage}>
+                <ClientMessageSection
+                  orderId={order.id}
+                  rawMessage={order.rawMessage}
+                  clientName={client?.name ?? null}
+                />
+              </div>
+              <div className={styles.detailClarifyAsk}>
+                <ClarificationSection
+                  orderId={order.id}
+                  rawMessage={order.rawMessage}
+                  clientName={client?.name ?? null}
+                  hints={clarifyHints}
+                />
+              </div>
+            </div>
 
-      <div className={styles.detailClarifyGrid}>
-        <div className={styles.detailClarifyMessage}>
-          <ClientMessageSection
-            orderId={order.id}
-            rawMessage={order.rawMessage}
-            clientName={client?.name ?? null}
-          />
-        </div>
-        <div className={styles.detailClarifyAsk}>
-          <ClarificationSection
-            orderId={order.id}
-            rawMessage={order.rawMessage}
-            clientName={client?.name ?? null}
-            hints={clarifyHints}
-          />
-        </div>
-      </div>
+            <OrderLinesView
+              orderId={order.id}
+              clientName={clientLabel}
+              matchedEntries={lineEntries}
+              unmatchedEntries={unmatchedEntries}
+              catalogSuppliers={catalogSuppliers}
+              mode="sourcing"
+            />
+          </>
+        }
+        billing={
+          <>
+            <div className={styles.detailMetaGrid}>
+              <section className={styles.panel}>
+                <div className={styles.panelTitle}>
+                  <SectionTitle>Overview</SectionTitle>
+                </div>
+                <dl className={styles.meta}>
+                  <dt className={styles.metaDt}>Created</dt>
+                  <dd className={styles.metaDd}>
+                    {formatWhen(order.createdAt)}
+                  </dd>
+                  <dt className={styles.metaDt}>Product prices</dt>
+                  <dd className={styles.metaDd}>
+                    <Badge
+                      tone={
+                        matchedEntries.length === 0
+                          ? "neutral"
+                          : pricesNeeded > 0
+                            ? "warn"
+                            : "ok"
+                      }
+                    >
+                      {matchedEntries.length === 0
+                        ? "No matched products"
+                        : pricesNeeded > 0
+                          ? `${pricesNeeded} need record`
+                          : "All recorded"}
+                    </Badge>
+                  </dd>
+                  <dt className={styles.metaDt}>Invoices</dt>
+                  <dd className={styles.metaDd}>
+                    <Badge
+                      tone={
+                        supplierInvoiceCount >= supplierInvoiceNeeded
+                          ? "ok"
+                          : "warn"
+                      }
+                    >
+                      {supplierInvoiceCount}/{supplierInvoiceNeeded} supplier
+                    </Badge>{" "}
+                    <Badge
+                      tone={
+                        clientInvoiceCount >= clientInvoiceNeeded
+                          ? "ok"
+                          : "warn"
+                      }
+                    >
+                      {clientInvoiceCount}/{clientInvoiceNeeded} client
+                    </Badge>
+                  </dd>
+                  <dt className={styles.metaDt}>Invoice payments</dt>
+                  <dd className={styles.metaDd}>
+                    <Badge
+                      tone={
+                        clientInvoiceCount === 0
+                          ? "neutral"
+                          : clientInvoicesWaiting > 0
+                            ? "warn"
+                            : "ok"
+                      }
+                    >
+                      {clientInvoiceCount === 0
+                        ? "No client invoice"
+                        : `${clientInvoicesWaiting} waiting for payment`}
+                    </Badge>{" "}
+                    <Badge tone={clientInvoicesPaid > 0 ? "ok" : "neutral"}>
+                      {clientInvoicesPaid} paid
+                    </Badge>
+                  </dd>
+                </dl>
+              </section>
 
-      <OrderInvoicesSection orderId={order.id} invoices={invoices} />
+              <OrderDetailsSection
+                orderId={order.id}
+                clientId={order.clientId}
+                clientName={client?.name ?? null}
+                att={order.att}
+                deliveryLocation={order.deliveryLocation}
+                deliveryDueDate={order.deliveryDueDate}
+                deliveryDueTime={order.deliveryDueTime}
+                department={order.department}
+                crewOrGuests={order.crewOrGuests}
+                reference={order.reference}
+                deliveryLocations={deliveryLocations}
+              />
+            </div>
 
-      <OrderLinesView
-        orderId={order.id}
-        clientName={client?.name?.trim() || "Unknown client"}
-        matchedEntries={matchedEntries.map(({ line, lineIndex }) => ({
-          line,
-          lineIndex,
-          suppliers: line.productId
-            ? (suppliersByProduct.get(line.productId) ?? [])
-            : [],
-        }))}
-        unmatchedEntries={unmatchedEntries}
-        catalogSuppliers={catalogSuppliers}
+            <OrderInvoicesSection orderId={order.id} invoices={invoices} />
+
+            <OrderLinesView
+              orderId={order.id}
+              clientName={clientLabel}
+              matchedEntries={lineEntries}
+              unmatchedEntries={unmatchedEntries}
+              catalogSuppliers={catalogSuppliers}
+              mode="billing"
+            />
+          </>
+        }
       />
     </div>
   );

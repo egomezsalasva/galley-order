@@ -46,12 +46,14 @@ export function MatchedLineRow({
   line,
   suppliers,
   catalogSuppliers,
+  mode = "sourcing",
 }: {
   orderId: string;
   lineIndex: number;
   line: IncomingOrderLine;
   suppliers: ProductSupplier[];
   catalogSuppliers: Supplier[];
+  mode?: "sourcing" | "billing";
 }) {
   const sorted = sortSuppliersByPrice(suppliers);
   const selected = sorted.find((p) => p.supplierId === line.supplierId);
@@ -91,6 +93,10 @@ export function MatchedLineRow({
     line.supplierName?.trim() ||
     selected?.supplierName?.trim() ||
     modalSupplierId;
+  const plannedSupplierLabel =
+    line.supplierName?.trim() ||
+    selected?.supplierName?.trim() ||
+    (line.supplierId ? line.supplierId : null);
 
   return (
     <li className={styles.lineItem}>
@@ -112,9 +118,40 @@ export function MatchedLineRow({
           )}
         </div>
         <ClientMessageLine text={line.raw} />
+        {mode === "billing" && plannedSupplierLabel ? (
+          <p className={styles.plannedSupplier}>
+            Shopping list: {plannedSupplierLabel}
+          </p>
+        ) : null}
       </div>
 
-      {recorded && line.productId ? (
+      {mode === "sourcing" ? (
+        sorted.length > 0 ? (
+          <div className={styles.supplierPicks}>
+            <span className={styles.supplierPicksLabel}>
+              Last buy (shopping list ref)
+            </span>
+            <form
+              action={setOrderLineSupplier}
+              className={styles.supplierPickList}
+            >
+              <input type="hidden" name="orderId" value={orderId} />
+              <input type="hidden" name="lineIndex" value={lineIndex} />
+              {sorted.map((supplier) => (
+                <SupplierPickButton
+                  key={supplier.supplierId}
+                  supplier={supplier}
+                  selected={line.supplierId === supplier.supplierId}
+                />
+              ))}
+            </form>
+          </div>
+        ) : (
+          <p className={`${styles.supplierPicks} ${styles.supplierHint}`}>
+            No suppliers linked yet
+          </p>
+        )
+      ) : recorded && line.productId ? (
         <>
           <div className={styles.recordedPrices}>
             <div className={styles.recordedPricesInner}>
@@ -179,63 +216,39 @@ export function MatchedLineRow({
             />
           </div>
         </>
+      ) : line.productId && (selected || supplierOptions.length > 0) ? (
+        <div className={styles.recordPriceCell}>
+          <button
+            type="button"
+            className={styles.recordPriceButton}
+            onClick={() => setRecordOpen(true)}
+          >
+            Record purchase
+          </button>
+          <UpdatePriceModal
+            open={recordOpen}
+            onClose={() => setRecordOpen(false)}
+            productId={line.productId}
+            supplierId={modalSupplierId || supplierOptions[0]?.id || ""}
+            supplierTitle={
+              modalSupplierTitle || supplierOptions[0]?.name || "Supplier"
+            }
+            purchasePrice={
+              selected?.purchasePrice ??
+              supplierOptions[0]?.purchasePrice ??
+              "0"
+            }
+            sellingPrice={
+              selected?.sellingPrice ?? supplierOptions[0]?.sellingPrice ?? null
+            }
+            title="Record purchase"
+            orderId={orderId}
+            lineIndex={lineIndex}
+            supplierOptions={supplierOptions}
+          />
+        </div>
       ) : (
-        <>
-          {selected && line.productId ? (
-            <div className={styles.recordPriceCell}>
-              <button
-                type="button"
-                className={styles.recordPriceButton}
-                onClick={() => setRecordOpen(true)}
-              >
-                Record purchase
-              </button>
-              <UpdatePriceModal
-                open={recordOpen}
-                onClose={() => setRecordOpen(false)}
-                productId={line.productId}
-                supplierId={selected.supplierId}
-                supplierTitle={
-                  selected.supplierName?.trim() || selected.supplierId
-                }
-                purchasePrice={selected.purchasePrice}
-                sellingPrice={selected.sellingPrice}
-                title="Record purchase"
-                orderId={orderId}
-                lineIndex={lineIndex}
-                supplierOptions={supplierOptions}
-              />
-            </div>
-          ) : (
-            <div className={styles.recordPriceCell} aria-hidden="true" />
-          )}
-
-          {sorted.length > 0 ? (
-            <div className={styles.supplierPicks}>
-              <span className={styles.supplierPicksLabel}>
-                Last buy (shopping list ref)
-              </span>
-              <form
-                action={setOrderLineSupplier}
-                className={styles.supplierPickList}
-              >
-                <input type="hidden" name="orderId" value={orderId} />
-                <input type="hidden" name="lineIndex" value={lineIndex} />
-                {sorted.map((supplier) => (
-                  <SupplierPickButton
-                    key={supplier.supplierId}
-                    supplier={supplier}
-                    selected={line.supplierId === supplier.supplierId}
-                  />
-                ))}
-              </form>
-            </div>
-          ) : (
-            <p className={`${styles.supplierPicks} ${styles.supplierHint}`}>
-              No suppliers linked yet
-            </p>
-          )}
-        </>
+        <div className={styles.recordPriceCell} aria-hidden="true" />
       )}
     </li>
   );
