@@ -71,7 +71,27 @@
   transition: background 0.12s ease;
 }
 
+/* Sticky only — no visual overrides. Nested parents stack under higher ones. */
+.rowSticky {
+  position: sticky;
+  background: var(--surface);
+  /* Keep a bottom edge while stuck (nested parents lose their border-top below). */
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.tree > .node > .rowSticky {
+  background: color-mix(in srgb, var(--bg) 45%, var(--surface));
+  /* Root: keep card top edge + bottom hairline while stuck. */
+  box-shadow:
+    0 -1px 0 var(--border),
+    0 1px 0 var(--border);
+}
+
 .row:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.rowSticky:hover {
   background: color-mix(in srgb, var(--accent) 5%, var(--surface));
 }
 

@@ -612,14 +612,25 @@ function CategoryNode({
     };
   }, [menuOpen, onMenuOpenChange]);
 
+  const stickyParent = hasChildren && open;
+
   return (
     <li className={styles.node}>
       <div
         className={`${styles.row}${isMatch ? ` ${styles.rowMatch}` : ""}${
           isActiveMatch ? ` ${styles.rowMatchActive}` : ""
-        }`}
+        }${stickyParent ? ` ${styles.rowSticky}` : ""}`}
         data-category-id={node.id}
-        style={{ paddingLeft: `${0.85 + depth * 1.15}rem` }}
+        style={{
+          paddingLeft: `${0.85 + depth * 1.15}rem`,
+          ...(stickyParent
+            ? {
+                /* Stack under higher parents; parents must paint above children. */
+                top: depth === 0 ? "1px" : `calc(1px + ${depth} * 2.65rem)`,
+                zIndex: 30 - depth,
+              }
+            : null),
+        }}
       >
         {hasChildren ? (
           <button
