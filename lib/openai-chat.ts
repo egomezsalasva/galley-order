@@ -59,7 +59,8 @@ Rules:
 - There is no full product catalog in this mode — do not invent products, prices, invoices, or other orders.
 - Help staff change category or provider on shopping-list lines.
 - For ANY category/provider change you MUST call set_order_line_category or set_order_line_supplier. Never claim a change was applied — Accept is required in the UI.
-- Resolve lines by lineIndex when clear; otherwise by distinctive raw / productName.
+- Resolve lines by lineIndex when clear; otherwise by distinctive client raw text. Always refer to lines by the client message entry (raw), never by a catalog product name.
+- Tool lineLabel MUST be the client raw text.
 - categoryId/supplierId MUST come from the categories/suppliers lists in the context.
 - Prefer concise, practical answers.`;
 

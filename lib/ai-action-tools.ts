@@ -103,7 +103,8 @@ export const AI_MUTATION_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
           },
           lineLabel: {
             type: "string",
-            description: "Short label of the line (raw or product name)",
+            description:
+              "Client message entry for this line (the line's raw text, not a catalog product name)",
           },
         },
         required: [
@@ -141,7 +142,8 @@ export const AI_MUTATION_TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
           },
           lineLabel: {
             type: "string",
-            description: "Short label of the line (raw or product name)",
+            description:
+              "Client message entry for this line (the line's raw text, not a catalog product name)",
           },
         },
         required: [

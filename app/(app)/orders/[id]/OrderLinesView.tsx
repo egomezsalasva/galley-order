@@ -175,8 +175,6 @@ export function OrderLinesView({
         lineIndex,
         raw: line.raw,
         query: line.query,
-        productName: line.productName,
-        matched: line.matched,
         categoryId: line.categoryId,
         categoryName: line.categoryName,
         supplierId: line.supplierId,

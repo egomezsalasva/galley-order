@@ -1,10 +1,9 @@
-/** Compact shopping-list snapshot passed into Hello Boss. */
+/** Compact shopping-list snapshot passed into Hello Boss edits. */
 export type ShoppingListAiLine = {
   lineIndex: number;
+  /** Exact client message entry — primary identity for edits. */
   raw: string;
   query: string;
-  productName: string | null;
-  matched: boolean;
   categoryId: string | null;
   categoryName: string | null;
   supplierId: string | null;
@@ -36,10 +35,6 @@ function asNullableString(value: unknown): string | null {
   return asString(value);
 }
 
-function asBoolean(value: unknown): boolean | null {
-  return typeof value === "boolean" ? value : null;
-}
-
 function asLineIndex(value: unknown): number | null {
   const n = Number(value);
   if (!Number.isInteger(n) || n < 0) return null;
@@ -67,14 +62,11 @@ export function parseShoppingListContext(
     const lineIndex = asLineIndex(row.lineIndex);
     const raw = asString(row.raw);
     const query = asString(row.query) ?? raw;
-    const matched = asBoolean(row.matched);
-    if (lineIndex == null || !raw || matched == null) continue;
+    if (lineIndex == null || !raw) continue;
     lines.push({
       lineIndex,
       raw,
       query: query ?? raw,
-      productName: asNullableString(row.productName),
-      matched,
       categoryId: asNullableString(row.categoryId),
       categoryName: asNullableString(row.categoryName),
       supplierId: asNullableString(row.supplierId),
@@ -114,7 +106,9 @@ ${JSON.stringify(context)}
 
 Shopping-list rules:
 - Only propose line edits with set_order_line_category or set_order_line_supplier tools.
-- Resolve lines by lineIndex when clear; otherwise by distinctive raw / productName.
+- Each line's identity is the client message entry in \`raw\` (and \`query\`). Refer to lines by that text — never by a catalog product name.
+- Resolve lines by lineIndex when clear; otherwise by distinctive \`raw\`.
+- Tool lineLabel MUST be the client \`raw\` text for that line.
 - categoryId/supplierId MUST come from the categories/suppliers lists above.
 - Never claim a change was applied — the UI requires Accept first.
 - Do not invent lines, categories, or suppliers not in this context.`;
