@@ -109,7 +109,8 @@ Shopping-list rules:
 - Each line's identity is the client message entry in \`raw\` (and \`query\`). Refer to lines by that text — never by a catalog product name.
 - Resolve lines by lineIndex when clear; otherwise by distinctive \`raw\`.
 - Tool lineLabel MUST be the client \`raw\` text for that line.
-- categoryId/supplierId MUST come from the categories/suppliers lists above.
+- categoryId/supplierId MUST come from the categories/suppliers lists above (for tools).
+- When answering staff in chat, use category/provider names and paths only — never print ids unless asked.
 - Never claim a change was applied — the UI requires Accept first.
 - Do not invent lines, categories, or suppliers not in this context.`;
 }

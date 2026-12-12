@@ -133,9 +133,8 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const pricesNeeded = matchedEntries.filter(
     ({ line }) => !line.purchaseRecordedAt,
   ).length;
-  const providersNeeded = matchedEntries.filter(
-    ({ line }) => !line.supplierId,
-  ).length;
+  // Sourcing shopping list: any line without a provider, matched or not.
+  const providersNeeded = order.lines.filter((line) => !line.supplierId).length;
   const clarifyHints = buildClarifyHints(order.lines, products);
   const lineEntries = matchedEntries.map(({ line, lineIndex }) => ({
     line,
@@ -167,30 +166,19 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
                   <dd className={styles.metaDd}>
                     {formatWhen(order.createdAt)}
                   </dd>
-                  <dt className={styles.metaDt}>Products</dt>
-                  <dd className={styles.metaDd}>
-                    <Badge tone={matchedEntries.length > 0 ? "ok" : "neutral"}>
-                      {matchedEntries.length} matched
-                    </Badge>{" "}
-                    <Badge
-                      tone={unmatchedEntries.length > 0 ? "warn" : "neutral"}
-                    >
-                      {unmatchedEntries.length} not found
-                    </Badge>
-                  </dd>
                   <dt className={styles.metaDt}>Shopping list</dt>
                   <dd className={styles.metaDd}>
                     <Badge
                       tone={
-                        matchedEntries.length === 0
+                        order.lines.length === 0
                           ? "neutral"
                           : providersNeeded > 0
                             ? "warn"
                             : "ok"
                       }
                     >
-                      {matchedEntries.length === 0
-                        ? "No matched products"
+                      {order.lines.length === 0
+                        ? "No lines"
                         : providersNeeded > 0
                           ? `${providersNeeded} need provider`
                           : "Providers set"}
