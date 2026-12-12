@@ -23,12 +23,10 @@ type DraftMode =
 
 export function CategoriesView({
   tree,
-  countLabel,
   providers,
   parentOptions,
 }: {
   tree: ProductCategoryTreeNode[];
-  countLabel: string;
   providers: ProviderOption[];
   parentOptions: ParentOption[];
 }) {
@@ -111,7 +109,6 @@ export function CategoriesView({
     <>
       <PageHeader
         title="Categories"
-        description="Nested product groups for the catalog (Fruit → Tropical → Mangos)."
         actions={
           <button
             type="button"
@@ -126,10 +123,6 @@ export function CategoriesView({
           </button>
         }
       />
-
-      <div className={styles.toolbar}>
-        <p className={styles.count}>{countLabel}</p>
-      </div>
 
       {error && !draft ? <p className={styles.error}>{error}</p> : null}
 

@@ -18,8 +18,6 @@ async function CategoriesContent() {
   ]);
   const tree = buildCategoryTree(categories);
   const parentOptions = flattenCategoryTree(tree);
-  const countLabel =
-    categories.length === 1 ? "1 category" : `${categories.length} categories`;
   const providerOptions = suppliers.map((supplier) => ({
     id: supplier.id,
     name: displayClientName(supplier.name),
@@ -28,7 +26,6 @@ async function CategoriesContent() {
   return (
     <CategoriesView
       tree={tree}
-      countLabel={countLabel}
       providers={providerOptions}
       parentOptions={parentOptions}
     />
