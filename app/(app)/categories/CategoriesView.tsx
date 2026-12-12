@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { useRouter } from "next/navigation";
 import { Button, PageHeader } from "@/components/ui";
+import { flattenCategoryTree } from "@/lib/categories-store";
 import type { ProductCategory, ProductCategoryTreeNode } from "@/lib/types";
 import {
   createCategory,
@@ -20,6 +28,38 @@ type DraftMode =
   | { kind: "create"; parentId: string | null }
   | { kind: "rename"; id: string; name: string }
   | null;
+
+function ancestorIdsFor(
+  categoryId: string,
+  parentById: Map<string, string | null>,
+): string[] {
+  const ancestors: string[] = [];
+  let current = parentById.get(categoryId) ?? null;
+  while (current) {
+    ancestors.push(current);
+    current = parentById.get(current) ?? null;
+  }
+  return ancestors;
+}
+
+function highlightName(name: string, query: string) {
+  const trimmed = query.trim();
+  if (!trimmed) return name;
+  const lowerName = name.toLocaleLowerCase("es");
+  const lowerQuery = trimmed.toLocaleLowerCase("es");
+  const index = lowerName.indexOf(lowerQuery);
+  if (index < 0) return name;
+  const before = name.slice(0, index);
+  const match = name.slice(index, index + trimmed.length);
+  const after = name.slice(index + trimmed.length);
+  return (
+    <>
+      {before}
+      <mark className={styles.findMark}>{match}</mark>
+      {after}
+    </>
+  );
+}
 
 export function CategoriesView({
   tree,
@@ -47,6 +87,123 @@ export function CategoriesView({
     name: string;
     parentId: string | null;
   } | null>(null);
+  const [findQuery, setFindQuery] = useState("");
+  const [activeMatchIndex, setActiveMatchIndex] = useState(-1);
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  /** Manual expand/collapse overrides while a find query is active. */
+  const [searchExpandedIds, setSearchExpandedIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [searchCollapsedIds, setSearchCollapsedIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const findInputRef = useRef<HTMLInputElement>(null);
+
+  const flatRows = useMemo(() => flattenCategoryTree(tree), [tree]);
+  const parentById = useMemo(() => {
+    const map = new Map<string, string | null>();
+    for (const row of flatRows) map.set(row.id, row.parentId);
+    return map;
+  }, [flatRows]);
+
+  const matchIds = useMemo(() => {
+    const q = findQuery.trim().toLocaleLowerCase("es");
+    if (!q) return [] as string[];
+    return flatRows
+      .filter((row) => row.name.toLocaleLowerCase("es").includes(q))
+      .map((row) => row.id);
+  }, [flatRows, findQuery]);
+
+  const activeMatchId =
+    activeMatchIndex >= 0 && activeMatchIndex < matchIds.length
+      ? matchIds[activeMatchIndex]!
+      : null;
+
+  const searching = findQuery.trim().length > 0;
+
+  /** While searching, only keep paths to matches expanded. */
+  const searchOpenIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (!searching) return ids;
+    for (const matchId of matchIds) {
+      for (const id of ancestorIdsFor(matchId, parentById)) {
+        ids.add(id);
+      }
+    }
+    return ids;
+  }, [searching, matchIds, parentById]);
+
+  useEffect(() => {
+    if (matchIds.length === 0) {
+      setActiveMatchIndex(-1);
+      return;
+    }
+    setActiveMatchIndex((prev) =>
+      prev >= 0 && prev < matchIds.length ? prev : 0,
+    );
+  }, [matchIds]);
+
+  useEffect(() => {
+    setSearchExpandedIds(new Set());
+    setSearchCollapsedIds(new Set());
+  }, [findQuery]);
+
+  useEffect(() => {
+    if (!activeMatchId) return;
+    const row = document.querySelector<HTMLElement>(
+      `[data-category-id="${CSS.escape(activeMatchId)}"]`,
+    );
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [activeMatchId]);
+
+  function goToMatch(delta: number) {
+    if (matchIds.length === 0) return;
+    setActiveMatchIndex((prev) => {
+      const current = prev < 0 ? 0 : prev;
+      return (current + delta + matchIds.length) % matchIds.length;
+    });
+  }
+
+  function isSearchOpen(id: string) {
+    return (
+      (searchOpenIds.has(id) || searchExpandedIds.has(id)) &&
+      !searchCollapsedIds.has(id)
+    );
+  }
+
+  function toggleCollapsed(id: string) {
+    if (searching) {
+      const currentlyOpen = isSearchOpen(id);
+      if (currentlyOpen) {
+        setSearchExpandedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+        if (searchOpenIds.has(id)) {
+          setSearchCollapsedIds((prev) => new Set(prev).add(id));
+        }
+      } else {
+        setSearchCollapsedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+        if (!searchOpenIds.has(id)) {
+          setSearchExpandedIds((prev) => new Set(prev).add(id));
+        }
+      }
+      return;
+    }
+    setCollapsedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   function refresh() {
     router.refresh();
@@ -110,17 +267,79 @@ export function CategoriesView({
       <PageHeader
         title="Categories"
         actions={
-          <button
-            type="button"
-            className={styles.addButton}
-            onClick={() => {
-              setError(null);
-              setDraft({ kind: "create", parentId: null });
-            }}
-          >
-            <PlusIcon />
-            Add category
-          </button>
+          <>
+            <div className={styles.findBar} role="search">
+              <input
+                ref={findInputRef}
+                type="search"
+                className={styles.findInput}
+                placeholder="Find category…"
+                value={findQuery}
+                aria-label="Find category"
+                onChange={(event) => setFindQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    setFindQuery("");
+                    setActiveMatchIndex(-1);
+                    return;
+                  }
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    goToMatch(event.shiftKey ? -1 : 1);
+                    return;
+                  }
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    goToMatch(1);
+                    return;
+                  }
+                  if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    goToMatch(-1);
+                  }
+                }}
+              />
+              <span className={styles.findCount} aria-live="polite">
+                {findQuery.trim()
+                  ? matchIds.length === 0
+                    ? "0"
+                    : `${activeMatchIndex + 1}/${matchIds.length}`
+                  : ""}
+              </span>
+              <button
+                type="button"
+                className={styles.findNavButton}
+                aria-label="Previous match"
+                title="Previous match"
+                disabled={matchIds.length === 0}
+                onClick={() => goToMatch(-1)}
+              >
+                <FindChevron direction="up" />
+              </button>
+              <button
+                type="button"
+                className={styles.findNavButton}
+                aria-label="Next match"
+                title="Next match"
+                disabled={matchIds.length === 0}
+                onClick={() => goToMatch(1)}
+              >
+                <FindChevron direction="down" />
+              </button>
+            </div>
+            <button
+              type="button"
+              className={styles.addButton}
+              onClick={() => {
+                setError(null);
+                setDraft({ kind: "create", parentId: null });
+              }}
+            >
+              <PlusIcon />
+              Add category
+            </button>
+          </>
         }
       />
 
@@ -157,6 +376,15 @@ export function CategoriesView({
                 error={error}
                 providers={providers}
                 providerPendingId={providerPendingId}
+                findQuery={findQuery}
+                matchIds={matchIds}
+                activeMatchId={activeMatchId}
+                collapsedIds={collapsedIds}
+                searchExpandedIds={searchExpandedIds}
+                searchCollapsedIds={searchCollapsedIds}
+                searchOpenIds={searchOpenIds}
+                searching={searching}
+                onToggleCollapsed={toggleCollapsed}
                 onSetProvider={setProvider}
                 onStartCreate={(parentId) => {
                   setError(null);
@@ -216,6 +444,15 @@ function CategoryNode({
   error,
   providers,
   providerPendingId,
+  findQuery,
+  matchIds,
+  activeMatchId,
+  collapsedIds,
+  searchExpandedIds,
+  searchCollapsedIds,
+  searchOpenIds,
+  searching,
+  onToggleCollapsed,
   onSetProvider,
   onStartCreate,
   onStartRename,
@@ -231,6 +468,15 @@ function CategoryNode({
   error: string | null;
   providers: ProviderOption[];
   providerPendingId: string | null;
+  findQuery: string;
+  matchIds: string[];
+  activeMatchId: string | null;
+  collapsedIds: Set<string>;
+  searchExpandedIds: Set<string>;
+  searchCollapsedIds: Set<string>;
+  searchOpenIds: Set<string>;
+  searching: boolean;
+  onToggleCollapsed: (id: string) => void;
   onSetProvider: (categoryId: string, supplierId: string | null) => void;
   onStartCreate: (parentId: string) => void;
   onStartRename: (id: string, name: string) => void;
@@ -248,15 +494,23 @@ function CategoryNode({
   }) => void;
 }) {
   const hasChildren = node.children.length > 0;
-  const [open, setOpen] = useState(true);
+  const open = searching
+    ? (searchOpenIds.has(node.id) || searchExpandedIds.has(node.id)) &&
+      !searchCollapsedIds.has(node.id)
+    : !collapsedIds.has(node.id);
   const isRenaming = draft?.kind === "rename" && draft.id === node.id;
   const isAddingChild = draft?.kind === "create" && draft.parentId === node.id;
   const providerBusy = providerPendingId === node.id;
+  const isMatch = matchIds.includes(node.id);
+  const isActiveMatch = activeMatchId === node.id;
 
   return (
     <li className={styles.node}>
       <div
-        className={styles.row}
+        className={`${styles.row}${isMatch ? ` ${styles.rowMatch}` : ""}${
+          isActiveMatch ? ` ${styles.rowMatchActive}` : ""
+        }`}
+        data-category-id={node.id}
         style={{ paddingLeft: `${0.85 + depth * 1.15}rem` }}
       >
         {hasChildren ? (
@@ -265,7 +519,7 @@ function CategoryNode({
             className={styles.twist}
             aria-expanded={open}
             aria-label={open ? "Collapse" : "Expand"}
-            onClick={() => setOpen((value) => !value)}
+            onClick={() => onToggleCollapsed(node.id)}
           >
             <Chevron open={open} />
           </button>
@@ -285,7 +539,9 @@ function CategoryNode({
           />
         ) : (
           <>
-            <span className={styles.treeName}>{node.name}</span>
+            <span className={styles.treeName}>
+              {highlightName(node.name, findQuery)}
+            </span>
             <label className={styles.providerField}>
               <span className={styles.providerLabel}>Provider</span>
               <select
@@ -315,7 +571,7 @@ function CategoryNode({
                 title="Add subcategory"
                 aria-label={`Add subcategory under ${node.name}`}
                 onClick={() => {
-                  setOpen(true);
+                  if (!open) onToggleCollapsed(node.id);
                   onStartCreate(node.id);
                 }}
               >
@@ -379,6 +635,15 @@ function CategoryNode({
                   error={error}
                   providers={providers}
                   providerPendingId={providerPendingId}
+                  findQuery={findQuery}
+                  matchIds={matchIds}
+                  activeMatchId={activeMatchId}
+                  collapsedIds={collapsedIds}
+                  searchExpandedIds={searchExpandedIds}
+                  searchCollapsedIds={searchCollapsedIds}
+                  searchOpenIds={searchOpenIds}
+                  searching={searching}
+                  onToggleCollapsed={onToggleCollapsed}
                   onSetProvider={onSetProvider}
                   onStartCreate={onStartCreate}
                   onStartRename={onStartRename}
@@ -793,6 +1058,27 @@ function TrashIcon() {
       <path d="M19 6l-1 14H6L5 6" />
       <path d="M10 11v6" />
       <path d="M14 11v6" />
+    </svg>
+  );
+}
+
+function FindChevron({ direction }: { direction: "up" | "down" }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{
+        transform: direction === "up" ? "rotate(-90deg)" : "rotate(90deg)",
+      }}
+    >
+      <path d="M9 18l6-6-6-6" />
     </svg>
   );
 }
