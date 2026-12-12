@@ -709,6 +709,13 @@
   margin: 0;
 }
 
+.linesHeaderTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
 .linesHeaderActions {
   display: flex;
   flex-wrap: wrap;
@@ -740,6 +747,32 @@
 .shoppingListLink:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.shoppingListBoss {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.shoppingListBoss:hover {
+  background: #eef3f6;
+  color: var(--text);
+}
+
+.shoppingListBoss:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
 }
 
 .shoppingListError {

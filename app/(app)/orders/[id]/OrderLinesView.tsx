@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useOptionalAiChatFocus } from "@/components/ai-chat-focus-context";
+import { AssistantIcon } from "@/components/AiChatPanel";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
 import { categoryPathLabel, resolveRootCategory } from "@/lib/category-match";
+import type { ShoppingListAiContext } from "@/lib/shopping-list-ai";
 import type {
   IncomingOrderLine,
   Product,
@@ -147,6 +150,7 @@ export function OrderLinesView({
   const [billingView, setBillingView] = useState<BillingViewMode>("list");
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const aiChatFocus = useOptionalAiChatFocus();
 
   const allEntries = useMemo(() => {
     return [...matchedEntries, ...unmatchedEntries].sort(
@@ -162,6 +166,33 @@ export function OrderLinesView({
     }
     return map;
   }, [categories]);
+
+  const shoppingListAiContext = useMemo((): ShoppingListAiContext => {
+    return {
+      orderId,
+      clientName,
+      lines: allEntries.map(({ line, lineIndex }) => ({
+        lineIndex,
+        raw: line.raw,
+        query: line.query,
+        productName: line.productName,
+        matched: line.matched,
+        categoryId: line.categoryId,
+        categoryName: line.categoryName,
+        supplierId: line.supplierId,
+        supplierName: line.supplierName,
+      })),
+      categories: categories.map((row) => ({
+        id: row.id,
+        name: row.name,
+        path: categoryPathLabel(row.id, categories) ?? row.name,
+      })),
+      suppliers: catalogSuppliers.map((row) => ({
+        id: row.id,
+        name: row.name,
+      })),
+    };
+  }, [allEntries, catalogSuppliers, categories, clientName, orderId]);
 
   const sourcingCategoryGroups = useMemo(
     () => groupByRootCategory(allEntries, categories),
@@ -214,7 +245,22 @@ export function OrderLinesView({
     return (
       <section className={styles.section}>
         <div className={styles.linesHeader}>
-          <SectionTitle>Shopping list</SectionTitle>
+          <div className={styles.linesHeaderTitle}>
+            <SectionTitle>Shopping list</SectionTitle>
+            {aiChatFocus ? (
+              <button
+                type="button"
+                className={styles.shoppingListBoss}
+                aria-label="Ask Hello Boss about this shopping list"
+                title="Ask Hello Boss"
+                onClick={() =>
+                  aiChatFocus.openShoppingListBoss(shoppingListAiContext)
+                }
+              >
+                <AssistantIcon />
+              </button>
+            ) : null}
+          </div>
           <div className={styles.linesHeaderActions}>
             <button
               type="button"

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
@@ -12,6 +13,11 @@ import {
   getAiModel,
   type AiModelId,
 } from "@/lib/ai-models";
+import {
+  buildShoppingListSeedMessage,
+  type ShoppingListAiContext,
+} from "@/lib/shopping-list-ai";
+import { useOptionalAiChatFocus } from "./ai-chat-focus-context";
 import styles from "./AppShell.module.css";
 
 const TTS_STORAGE_KEY = "galley-orders.ai.tts";
@@ -23,6 +29,27 @@ type ChatMessage = {
   text: string;
   pendingActions?: PendingAction[];
   links?: AiEntityLink[];
+};
+
+const WELCOME_MESSAGE: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  text: "Hello Boss. Tell me your desires.",
+};
+
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult:
+    | ((event: {
+        results: ArrayLike<ArrayLike<{ transcript: string }>>;
+      }) => void)
+    | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
 };
 
 function fallbackOrderLinks(text: string): AiEntityLink[] {
@@ -56,16 +83,24 @@ function entityLinkClass(kind: AiEntityLink["kind"]): string {
 export function AiChatPanel({
   open,
   onClose,
+  shoppingListContext = null,
+  shoppingListFocusKey = 0,
 }: {
   open: boolean;
   onClose: () => void;
+  shoppingListContext?: ShoppingListAiContext | null;
+  shoppingListFocusKey?: number;
 }) {
+  const router = useRouter();
+  const aiChatFocus = useOptionalAiChatFocus();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const speakGenRef = useRef(0);
   const ttsEnabledRef = useRef(false);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const shoppingListContextRef = useRef(shoppingListContext);
   const [draft, setDraft] = useState("");
   const [model, setModel] = useState<AiModelId>(DEFAULT_AI_MODEL);
   const [modelModalOpen, setModelModalOpen] = useState(false);
@@ -74,13 +109,11 @@ export function AiChatPanel({
   const [ttsHydrated, setTtsHydrated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      text: "Hello Boss. Tell me your desires.",
-    },
-  ]);
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
+
+  shoppingListContextRef.current = shoppingListContext;
 
   useEffect(() => {
     setPortalReady(true);
@@ -105,6 +138,30 @@ export function AiChatPanel({
     }
     if (!ttsEnabled) stopSpeech();
   }, [ttsEnabled, ttsHydrated]);
+
+  useEffect(() => {
+    if (shoppingListFocusKey <= 0) return;
+    const context = shoppingListContextRef.current;
+    if (!context) return;
+    setMessages([
+      {
+        id: `shopping-seed-${shoppingListFocusKey}`,
+        role: "assistant",
+        text: buildShoppingListSeedMessage(context),
+      },
+    ]);
+    setDraft("");
+    setVoiceError(null);
+    // Re-seed only when lips opens a focused thread (focus key bump).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+  }, [shoppingListFocusKey]);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop();
+      recognitionRef.current = null;
+    };
+  }, []);
 
   function stopSpeech() {
     speakGenRef.current += 1;
@@ -162,6 +219,50 @@ export function AiChatPanel({
     }
   }
 
+  function toggleVoice() {
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionLike;
+      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+    };
+    const SpeechRecognitionCtor =
+      win.SpeechRecognition || win.webkitSpeechRecognition;
+
+    if (!SpeechRecognitionCtor) {
+      setVoiceError("Voice input is not supported in this browser");
+      return;
+    }
+
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = "es-ES";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results)
+        .map((result) => result[0]?.transcript ?? "")
+        .join(" ")
+        .trim();
+      if (!transcript) return;
+      setDraft((prev) =>
+        prev.trim() ? `${prev.trim()} ${transcript}` : transcript,
+      );
+    };
+    recognition.onerror = () => setListening(false);
+    recognition.onend = () => {
+      setListening(false);
+      recognitionRef.current = null;
+    };
+    recognitionRef.current = recognition;
+    setVoiceError(null);
+    setListening(true);
+    recognition.start();
+  }
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -214,7 +315,11 @@ export function AiChatPanel({
       const response = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history, model }),
+        body: JSON.stringify({
+          messages: history,
+          model,
+          shoppingListContext: shoppingListContextRef.current ?? undefined,
+        }),
       });
       const payload = (await response.json()) as {
         reply?: string;
@@ -262,6 +367,43 @@ export function AiChatPanel({
     }
   }
 
+  function applyAcceptedSideEffects(action: PendingAction) {
+    if (action.tool === "set_order_line_category") {
+      aiChatFocus?.patchShoppingListLine(action.args.lineIndex, {
+        categoryId: action.args.categoryId,
+        categoryName: action.args.categoryName,
+      });
+      return true;
+    }
+    if (action.tool === "set_order_line_supplier") {
+      aiChatFocus?.patchShoppingListLine(action.args.lineIndex, {
+        supplierId: action.args.supplierId,
+        supplierName: action.args.supplierName,
+      });
+      return true;
+    }
+    return false;
+  }
+
+  async function postActionDecision(
+    action: PendingAction,
+    decision: "accept" | "decline",
+  ): Promise<string> {
+    const response = await fetch("/api/ai/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, decision }),
+    });
+    const payload = (await response.json()) as {
+      message?: string;
+      error?: string;
+    };
+    if (!response.ok) {
+      throw new Error(payload.error || `Action failed (${response.status})`);
+    }
+    return payload.message || (decision === "accept" ? "Done." : "Cancelled.");
+  }
+
   async function decideAction(
     messageId: string,
     action: PendingAction,
@@ -270,21 +412,7 @@ export function AiChatPanel({
     if (actionBusyId) return;
     setActionBusyId(action.id);
     try {
-      const response = await fetch("/api/ai/action", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, decision }),
-      });
-      const payload = (await response.json()) as {
-        message?: string;
-        error?: string;
-      };
-      if (!response.ok) {
-        throw new Error(payload.error || `Action failed (${response.status})`);
-      }
-
-      const resultText =
-        payload.message || (decision === "accept" ? "Done." : "Cancelled.");
+      const resultText = await postActionDecision(action, decision);
       setMessages((prev) => {
         const cleared = prev.map((m) =>
           m.id === messageId
@@ -306,6 +434,9 @@ export function AiChatPanel({
         ];
       });
       void speakText(resultText);
+      if (decision === "accept" && applyAcceptedSideEffects(action)) {
+        router.refresh();
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Action failed";
       setMessages((prev) => [
@@ -316,6 +447,61 @@ export function AiChatPanel({
           text: `Error: ${message}`,
         },
       ]);
+    } finally {
+      setActionBusyId(null);
+    }
+  }
+
+  async function acceptAllActions(messageId: string, actions: PendingAction[]) {
+    if (actionBusyId || actions.length < 2) return;
+    setActionBusyId("all");
+    const accepted: PendingAction[] = [];
+    const errors: string[] = [];
+
+    try {
+      for (const action of actions) {
+        try {
+          await postActionDecision(action, "accept");
+          accepted.push(action);
+          applyAcceptedSideEffects(action);
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : "Action failed";
+          errors.push(`${action.summary}: ${message}`);
+          break;
+        }
+      }
+
+      const acceptedIds = new Set(accepted.map((action) => action.id));
+      const resultText =
+        errors.length === 0
+          ? `Accepted ${accepted.length} changes.`
+          : accepted.length > 0
+            ? `Accepted ${accepted.length} changes, then stopped: ${errors[0]}`
+            : `Error: ${errors[0]}`;
+
+      setMessages((prev) => {
+        const cleared = prev.map((m) =>
+          m.id === messageId
+            ? {
+                ...m,
+                pendingActions: m.pendingActions?.filter(
+                  (a) => !acceptedIds.has(a.id),
+                ),
+              }
+            : m,
+        );
+        return [
+          ...cleared,
+          {
+            id: `a-result-${Date.now()}`,
+            role: "assistant",
+            text: resultText,
+          },
+        ];
+      });
+      void speakText(resultText);
+      if (accepted.length > 0) router.refresh();
     } finally {
       setActionBusyId(null);
     }
@@ -367,50 +553,93 @@ export function AiChatPanel({
                   ))}
                 </div>
               ) : null}
-              {message.pendingActions?.map((action) => (
-                <div
-                  key={action.id}
-                  className={`${styles.aiConsent} ${
-                    action.affectsHolded
-                      ? styles.aiConsentHolded
-                      : styles.aiConsentDanger
-                  }`}
-                >
-                  <p className={styles.aiConsentEyebrow}>
-                    {action.affectsHolded
-                      ? "Holded warning — confirmation required"
-                      : "Warning — confirmation required"}
-                  </p>
-                  <p className={styles.aiConsentSummary}>{action.summary}</p>
-                  {action.affectsHolded ? (
-                    <p className={styles.aiConsentHoldedNote}>
-                      This changes Holded permanently (not only Galley Order).
-                      Documents already in Holded may keep the old name for
-                      display, but the contact itself will be removed.
-                    </p>
-                  ) : null}
-                  <div className={styles.aiConsentActions}>
-                    <button
-                      type="button"
-                      className={styles.aiConsentDecline}
-                      disabled={actionBusyId === action.id}
-                      onClick={() =>
-                        decideAction(message.id, action, "decline")
-                      }
-                    >
-                      Decline
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.aiConsentAccept}
-                      disabled={actionBusyId === action.id}
-                      onClick={() => decideAction(message.id, action, "accept")}
-                    >
-                      {actionBusyId === action.id ? "Working…" : "Accept"}
-                    </button>
-                  </div>
-                </div>
-              ))}
+              {message.pendingActions && message.pendingActions.length > 0
+                ? (() => {
+                    const pending = message.pendingActions;
+                    const canAcceptAll =
+                      pending.length > 1 &&
+                      pending.every((action) => action.severity === "edit");
+                    const actionsBusy = actionBusyId != null;
+                    return (
+                      <>
+                        {canAcceptAll ? (
+                          <div className={styles.aiConsentBatch}>
+                            <p className={styles.aiConsentBatchLabel}>
+                              {pending.length} proposed changes
+                            </p>
+                            <button
+                              type="button"
+                              className={styles.aiConsentAcceptAll}
+                              disabled={actionsBusy}
+                              onClick={() =>
+                                acceptAllActions(message.id, pending)
+                              }
+                            >
+                              {actionBusyId === "all"
+                                ? "Working…"
+                                : "Accept all"}
+                            </button>
+                          </div>
+                        ) : null}
+                        {pending.map((action) => (
+                          <div
+                            key={action.id}
+                            className={`${styles.aiConsent} ${
+                              action.affectsHolded
+                                ? styles.aiConsentHolded
+                                : action.severity === "edit"
+                                  ? styles.aiConsentEdit
+                                  : styles.aiConsentDanger
+                            }`}
+                          >
+                            <p className={styles.aiConsentEyebrow}>
+                              {action.affectsHolded
+                                ? "Holded warning — confirmation required"
+                                : action.severity === "edit"
+                                  ? "Proposed change"
+                                  : "Warning — confirmation required"}
+                            </p>
+                            <p className={styles.aiConsentSummary}>
+                              {action.summary}
+                            </p>
+                            {action.affectsHolded ? (
+                              <p className={styles.aiConsentHoldedNote}>
+                                This changes Holded permanently (not only Galley
+                                Order). Documents already in Holded may keep the
+                                old name for display, but the contact itself
+                                will be removed.
+                              </p>
+                            ) : null}
+                            <div className={styles.aiConsentActions}>
+                              <button
+                                type="button"
+                                className={styles.aiConsentDecline}
+                                disabled={actionsBusy}
+                                onClick={() =>
+                                  decideAction(message.id, action, "decline")
+                                }
+                              >
+                                Decline
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.aiConsentAccept}
+                                disabled={actionsBusy}
+                                onClick={() =>
+                                  decideAction(message.id, action, "accept")
+                                }
+                              >
+                                {actionBusyId === action.id
+                                  ? "Working…"
+                                  : "Accept"}
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    );
+                  })()
+                : null}
             </div>
           );
         })}
@@ -423,6 +652,11 @@ export function AiChatPanel({
           void send();
         }}
       >
+        {voiceError ? (
+          <p className={styles.aiVoiceError} role="alert">
+            {voiceError}
+          </p>
+        ) : null}
         <div className={styles.aiComposerBox}>
           <textarea
             ref={inputRef}
@@ -468,10 +702,12 @@ export function AiChatPanel({
               </button>
               <button
                 type="button"
-                className={styles.aiVoice}
-                aria-label="Voice input"
-                title="Voice input"
+                className={`${styles.aiVoice}${listening ? ` ${styles.aiVoiceActive}` : ""}`}
+                aria-label={listening ? "Stop voice input" : "Voice input"}
+                aria-pressed={listening}
+                title={listening ? "Listening…" : "Voice input"}
                 disabled={busy}
+                onClick={toggleVoice}
               >
                 <svg
                   width="18"

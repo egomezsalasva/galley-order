@@ -138,6 +138,8 @@ export type IncomingOrderLine = {
   /** Best-matching catalog category (from LLM / fuzzy). */
   categoryId: string | null;
   categoryName: string | null;
+  /** When true, auto category re-attach must not overwrite categoryId/Name. */
+  categoryLocked?: boolean;
   /** Selected purchase supplier (null until chosen when multiple). */
   supplierId: string | null;
   supplierName: string | null;

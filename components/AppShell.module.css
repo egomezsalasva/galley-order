@@ -431,6 +431,12 @@
   border-color: rgba(248, 113, 113, 0.55);
 }
 
+.aiConsentEdit {
+  border-color: rgba(147, 197, 253, 0.45);
+  background: rgba(30, 58, 95, 0.65);
+  box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.12);
+}
+
 .aiConsentEyebrow {
   margin: 0 0 0.35rem;
   font-size: 0.72rem;
@@ -442,6 +448,10 @@
 
 .aiConsentHolded .aiConsentEyebrow {
   color: #fde68a;
+}
+
+.aiConsentEdit .aiConsentEyebrow {
+  color: #bfdbfe;
 }
 
 .aiConsentSummary {
@@ -457,6 +467,47 @@
   font-size: 0.8rem;
   line-height: 1.4;
   color: #fde68a;
+}
+
+.aiConsentBatch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  background: rgba(30, 58, 95, 0.45);
+}
+
+.aiConsentBatchLabel {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #bfdbfe;
+}
+
+.aiConsentAcceptAll {
+  flex-shrink: 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(191, 219, 254, 0.55);
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.aiConsentAcceptAll:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.aiConsentAcceptAll:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .aiConsentActions {
@@ -495,6 +546,12 @@
 .aiConsentHolded .aiConsentAccept {
   border-color: rgba(253, 230, 138, 0.55);
   background: #b45309;
+}
+
+.aiConsentEdit .aiConsentAccept {
+  border-color: rgba(191, 219, 254, 0.55);
+  background: #2563eb;
+  color: #fff;
 }
 
 .aiConsentAccept:hover:not(:disabled) {
@@ -900,6 +957,24 @@
 .aiTtsActive:hover:not(:disabled) {
   background: rgba(244, 114, 182, 0.3);
   color: #fbcfe8;
+}
+
+.aiVoiceActive {
+  background: rgba(96, 165, 250, 0.22);
+  color: #93c5fd;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+}
+
+.aiVoiceActive:hover:not(:disabled) {
+  background: rgba(96, 165, 250, 0.3);
+  color: #bfdbfe;
+}
+
+.aiVoiceError {
+  margin: 0 0 0.45rem;
+  padding: 0 0.15rem;
+  font-size: 0.78rem;
+  color: #fecaca;
 }
 
 .aiTts:disabled,

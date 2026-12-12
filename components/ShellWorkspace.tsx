@@ -1,6 +1,17 @@
 "use client";
 
-import { Suspense, useCallback, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  useCallback,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import type { ShoppingListAiContext } from "@/lib/shopping-list-ai";
+import {
+  AiChatFocusContext,
+  type ShoppingListLinePatch,
+} from "./ai-chat-focus-context";
 import { AiChatPanel, AssistantIcon } from "./AiChatPanel";
 import { ShellTopBar } from "./ShellBreadcrumbs";
 import styles from "./AppShell.module.css";
@@ -38,33 +49,98 @@ export function ShellWorkspace({
   onChatClose?: () => void;
 }) {
   const [chatOpen, setChatOpen] = useState(false);
+  const [shoppingListContext, setShoppingListContext] =
+    useState<ShoppingListAiContext | null>(null);
+  const [shoppingListFocusKey, setShoppingListFocusKey] = useState(0);
+
+  const clearShoppingListFocus = useCallback(() => {
+    setShoppingListContext(null);
+  }, []);
+
   const closeChat = useCallback(() => {
     setChatOpen(false);
+    setShoppingListContext(null);
     onChatClose?.();
   }, [onChatClose]);
-  const toggleChat = useCallback(() => {
-    if (chatOpen) {
-      onChatClose?.();
-      setChatOpen(false);
-      return;
-    }
+
+  const openChat = useCallback(() => {
     onChatOpen?.();
     setChatOpen(true);
-  }, [chatOpen, onChatOpen, onChatClose]);
+  }, [onChatOpen]);
+
+  const openShoppingListBoss = useCallback(
+    (context: ShoppingListAiContext) => {
+      setShoppingListContext(context);
+      setShoppingListFocusKey((key) => key + 1);
+      openChat();
+    },
+    [openChat],
+  );
+
+  const patchShoppingListLine = useCallback(
+    (lineIndex: number, patch: ShoppingListLinePatch) => {
+      setShoppingListContext((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          lines: prev.lines.map((line) =>
+            line.lineIndex === lineIndex ? { ...line, ...patch } : line,
+          ),
+        };
+      });
+    },
+    [],
+  );
+
+  const toggleChat = useCallback(() => {
+    if (chatOpen) {
+      closeChat();
+      return;
+    }
+    setShoppingListContext(null);
+    openChat();
+  }, [chatOpen, closeChat, openChat]);
+
+  const focusValue = useMemo(
+    () => ({
+      shoppingListContext,
+      shoppingListFocusKey,
+      openShoppingListBoss,
+      patchShoppingListLine,
+      clearShoppingListFocus,
+    }),
+    [
+      shoppingListContext,
+      shoppingListFocusKey,
+      openShoppingListBoss,
+      patchShoppingListLine,
+      clearShoppingListFocus,
+    ],
+  );
 
   return (
-    <div className={styles.workspace}>
-      <Suspense
-        fallback={
-          <ShellTopBarFallback chatOpen={chatOpen} onToggleChat={toggleChat} />
-        }
-      >
-        <ShellTopBar chatOpen={chatOpen} onToggleChat={toggleChat} />
-      </Suspense>
-      <div className={styles.contentRow}>
-        <main className={styles.main}>{children}</main>
-        <AiChatPanel open={chatOpen} onClose={closeChat} />
+    <AiChatFocusContext.Provider value={focusValue}>
+      <div className={styles.workspace}>
+        <Suspense
+          fallback={
+            <ShellTopBarFallback
+              chatOpen={chatOpen}
+              onToggleChat={toggleChat}
+            />
+          }
+        >
+          <ShellTopBar chatOpen={chatOpen} onToggleChat={toggleChat} />
+        </Suspense>
+        <div className={styles.contentRow}>
+          <main className={styles.main}>{children}</main>
+          <AiChatPanel
+            open={chatOpen}
+            onClose={closeChat}
+            shoppingListContext={shoppingListContext}
+            shoppingListFocusKey={shoppingListFocusKey}
+          />
+        </div>
       </div>
-    </div>
+    </AiChatFocusContext.Provider>
   );
 }

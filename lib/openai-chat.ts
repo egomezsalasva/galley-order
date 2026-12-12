@@ -4,9 +4,13 @@ import {
   pendingActionsFromToolCalls,
   type PendingAction,
 } from "./ai-action-tools";
-import { buildAiDataSnapshot } from "./ai-data-context";
+import { buildAiDataSnapshot, type AiDataSnapshot } from "./ai-data-context";
 import { extractEntityLinks, type AiEntityLink } from "./ai-entity-links";
 import { resolveAiModel, type AiModelId } from "./ai-models";
+import {
+  formatShoppingListContextBlock,
+  type ShoppingListAiContext,
+} from "./shopping-list-ai";
 
 export type ChatTurn = {
   role: "user" | "assistant";
@@ -34,8 +38,8 @@ const SYSTEM_RULES = `You are the Galley Order assistant ("Hello Boss").
 You help with yacht galley ops: orders, clients, suppliers, products, and invoices.
 
 Rules:
-- Answer using ONLY the DATA SNAPSHOT JSON below (plus the conversation).
-- If something is not in the snapshot, say you don't have that data.
+- Answer using ONLY the DATA SNAPSHOT JSON below (plus the conversation, and ORDER SHOPPING LIST CONTEXT when present).
+- If something is not in the snapshot (or shopping-list context), say you don't have that data.
 - Never invent order ids, client ids, or invoice ids.
 - Prefer order ids (GO-YYYY-NNNN), exact client names from the snapshot, invoice file names (originalName), and dates when referring to invoices.
 - When you mention a client, use their exact name from the snapshot so the UI can link them.
@@ -48,13 +52,87 @@ Rules:
 - Holded deletes are permanent and also remove the local client — always use the delete_client tool when the user asks to delete a client/contact.
 - Prefer concise, practical answers. Use order ids when helpful.`;
 
+const SHOPPING_LIST_SYSTEM_RULES = `You are the Galley Order assistant ("Hello Boss") in shopping-list focus mode.
+
+Rules:
+- Answer using ONLY the ORDER SHOPPING LIST CONTEXT below (plus the conversation).
+- There is no full product catalog in this mode — do not invent products, prices, invoices, or other orders.
+- Help staff change category or provider on shopping-list lines.
+- For ANY category/provider change you MUST call set_order_line_category or set_order_line_supplier. Never claim a change was applied — Accept is required in the UI.
+- Resolve lines by lineIndex when clear; otherwise by distinctive raw / productName.
+- categoryId/supplierId MUST come from the categories/suppliers lists in the context.
+- Prefer concise, practical answers.`;
+
+/** Tools needed for shopping-list edits (no catalog/delete_client). */
+const SHOPPING_LIST_TOOLS = AI_MUTATION_TOOLS.filter((tool) => {
+  if (tool.type !== "function") return false;
+  return (
+    tool.function.name === "set_order_line_category" ||
+    tool.function.name === "set_order_line_supplier"
+  );
+});
+
+function emptySnapshotForLinks(
+  shoppingListContext: ShoppingListAiContext,
+): AiDataSnapshot {
+  return {
+    generatedAt: new Date().toISOString(),
+    counts: {
+      clients: 0,
+      suppliers: shoppingListContext.suppliers.length,
+      products: 0,
+      orders: 1,
+      ordersWithUnmatchedLines: 0,
+      ordersMissingInvoiceSet: 0,
+      unpaidClientInvoices: 0,
+      productDuplicateGroups: 0,
+    },
+    productDuplicateGroups: [],
+    productDuplicateGroupsTruncated: false,
+    recentOrders: [
+      {
+        id: shoppingListContext.orderId,
+        clientId: "",
+        clientName: shoppingListContext.clientName,
+        status: "review",
+        createdAt: "",
+        deliveryDueDate: null,
+        matchedLines: `${shoppingListContext.lines.length}/${shoppingListContext.lines.length}`,
+        invoices: { supplier: 0, client: 0, other: 0 },
+      },
+    ],
+    clients: [],
+    clientsTruncated: false,
+    suppliers: shoppingListContext.suppliers.map((row) => ({
+      id: row.id,
+      name: row.name,
+      holdedId: null,
+    })),
+    suppliersTruncated: false,
+    products: [],
+    productsTruncated: false,
+    unpaidClientInvoices: [],
+    unpaidTruncated: false,
+    recentInvoices: [],
+    recentInvoicesTruncated: false,
+  };
+}
+
 export async function runAiChat(options: {
   messages: ChatTurn[];
   model?: unknown;
+  shoppingListContext?: ShoppingListAiContext | null;
 }): Promise<AiChatResult> {
   const model = resolveAiModel(options.model);
-  const snapshot = await buildAiDataSnapshot();
   const client = getClient();
+  const shoppingListContext = options.shoppingListContext ?? null;
+  const shoppingListFocus = shoppingListContext != null;
+
+  // Shopping-list edits only need the focused order snapshot — skip the fat
+  // catalog DATA SNAPSHOT that can exceed the model context window.
+  const snapshot = shoppingListFocus
+    ? emptySnapshotForLinks(shoppingListContext)
+    : await buildAiDataSnapshot();
 
   const history = options.messages
     .filter((m) => m.content.trim())
@@ -64,14 +142,21 @@ export async function runAiChat(options: {
       content: m.content,
     }));
 
+  const systemParts = shoppingListFocus
+    ? [
+        SHOPPING_LIST_SYSTEM_RULES,
+        formatShoppingListContextBlock(shoppingListContext),
+      ]
+    : [SYSTEM_RULES, `DATA SNAPSHOT:\n${JSON.stringify(snapshot)}`];
+
   const completion = await client.chat.completions.create({
     model,
     temperature: 0.3,
-    tools: AI_MUTATION_TOOLS,
+    tools: shoppingListFocus ? SHOPPING_LIST_TOOLS : AI_MUTATION_TOOLS,
     messages: [
       {
         role: "system",
-        content: `${SYSTEM_RULES}\n\nDATA SNAPSHOT:\n${JSON.stringify(snapshot)}`,
+        content: systemParts.join("\n\n"),
       },
       ...history,
     ],

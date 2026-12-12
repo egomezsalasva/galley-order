@@ -78,6 +78,14 @@ export async function attachCategoriesToLines(
 
   const byId = new Map(categories.map((row) => [row.id, row]));
   let next = lines.map((line) => {
+    // Staff / Boss manual category picks must survive keyword/LLM re-attach.
+    if (line.categoryLocked && line.categoryId && byId.has(line.categoryId)) {
+      return {
+        ...line,
+        categoryName: byId.get(line.categoryId)!.name,
+      };
+    }
+
     const text = lineMatchText(line);
     const previous =
       line.categoryId && byId.has(line.categoryId)
@@ -105,7 +113,7 @@ export async function attachCategoriesToLines(
 
   const needLlmIndexes = next
     .map((line, index) => ({ line, index }))
-    .filter(({ line }) => !line.categoryId);
+    .filter(({ line }) => !line.categoryId && !line.categoryLocked);
 
   if (useLlm && needLlmIndexes.length > 0) {
     const client = getClient();
@@ -192,6 +200,7 @@ Rules:
 
   // Final keyword pass for anything still empty (covers LLM nulls like kiwi).
   return next.map((line) => {
+    if (line.categoryLocked && line.categoryId) return line;
     if (line.categoryId) return line;
     const category = matchCategoryByKeywords(lineMatchText(line), categories);
     return category ? withCategory(line, category) : line;

@@ -1,5 +1,6 @@
 import { requireSessionApi } from "@/lib/auth/session";
 import { runAiChat, type ChatTurn } from "@/lib/openai-chat";
+import { parseShoppingListContext } from "@/lib/shopping-list-ai";
 
 export async function POST(request: Request) {
   const unauthorized = await requireSessionApi();
@@ -48,10 +49,15 @@ export async function POST(request: Request) {
     );
   }
 
+  const shoppingListContext = parseShoppingListContext(
+    record.shoppingListContext,
+  );
+
   try {
     const result = await runAiChat({
       messages,
       model: record.model,
+      shoppingListContext,
     });
     return Response.json(result);
   } catch (error) {

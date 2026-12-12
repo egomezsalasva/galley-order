@@ -1,4 +1,8 @@
 import { revalidatePath } from "next/cache";
+import {
+  setOrderLineCategory,
+  setOrderLineSupplierByArgs,
+} from "@/app/(app)/orders/actions";
 import { isPendingAction } from "@/lib/ai-action-tools";
 import { requireSessionApi } from "@/lib/auth/session";
 import { clientById, removeClientById } from "@/lib/clients-store";
@@ -76,6 +80,28 @@ export async function POST(request: Request) {
         message: holdedId
           ? `Deleted “${legalName || client.name}” from Galley Order and Holded.`
           : `Deleted “${legalName || client.name}” from Galley Order.`,
+      });
+    }
+
+    if (action.tool === "set_order_line_category") {
+      const { orderId, lineIndex, categoryId, categoryName, lineLabel } =
+        action.args;
+      await setOrderLineCategory({ orderId, lineIndex, categoryId });
+      return Response.json({
+        ok: true,
+        status: "executed",
+        message: `Set category of “${lineLabel}” to “${categoryName}” on ${orderId}.`,
+      });
+    }
+
+    if (action.tool === "set_order_line_supplier") {
+      const { orderId, lineIndex, supplierId, supplierName, lineLabel } =
+        action.args;
+      await setOrderLineSupplierByArgs({ orderId, lineIndex, supplierId });
+      return Response.json({
+        ok: true,
+        status: "executed",
+        message: `Set provider of “${lineLabel}” to “${supplierName}” on ${orderId}.`,
       });
     }
 

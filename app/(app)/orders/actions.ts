@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { clientById } from "@/lib/clients-store";
 import { getCategories } from "@/lib/categories-store";
+import { resolveInheritedDefaultSupplierId } from "@/lib/category-match";
 import { resolveOrderLineDefaults } from "@/lib/order-line-defaults";
 import { statusFromLines } from "@/lib/order-status";
 import {
@@ -15,7 +16,10 @@ import {
 import { rematchOrderLines } from "@/lib/order-line-rematch";
 import { formatStoredAmount, parseAmount } from "@/lib/price-calc";
 import { newHistoryId } from "@/lib/product-pricing";
-import { appendProductSupplierPriceHistory } from "@/lib/product-suppliers-price-history-store";
+import {
+  appendProductSupplierPriceHistory,
+  getPreferredSupplierIdsByPurchaseHistory,
+} from "@/lib/product-suppliers-price-history-store";
 import {
   addProductSupplierLink,
   getProductSuppliers,
@@ -31,7 +35,12 @@ import {
   newLocalSupplierId,
 } from "@/lib/suppliers-store";
 import { requireSession } from "@/lib/auth/session";
-import type { IncomingOrder, Product, Supplier } from "@/lib/types";
+import type {
+  IncomingOrder,
+  IncomingOrderLine,
+  Product,
+  Supplier,
+} from "@/lib/types";
 
 function optionalFormText(formData: FormData, key: string): string | null {
   const value = String(formData.get(key) ?? "").trim();
@@ -127,11 +136,14 @@ export async function createOrderFromMessage(
   redirect(`/orders/${order.id}`);
 }
 
-export async function setOrderLineSupplier(formData: FormData): Promise<void> {
-  await requireSession();
-  const orderId = String(formData.get("orderId") ?? "").trim();
-  const lineIndex = Number(formData.get("lineIndex"));
-  const supplierId = String(formData.get("supplierId") ?? "").trim();
+async function applyOrderLineSupplier(input: {
+  orderId: string;
+  lineIndex: number;
+  supplierId: string;
+}): Promise<void> {
+  const orderId = input.orderId.trim();
+  const lineIndex = input.lineIndex;
+  const supplierId = input.supplierId.trim();
 
   if (!orderId) throw new Error("Order is required");
   if (!Number.isInteger(lineIndex) || lineIndex < 0) {
@@ -186,6 +198,115 @@ export async function setOrderLineSupplier(formData: FormData): Promise<void> {
           purchaseRecordedAt: null,
         }
       : row,
+  );
+
+  await updateOrder({
+    ...order,
+    lines: nextLines,
+    status: statusFromLines(nextLines),
+  });
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
+  revalidatePath("/");
+}
+
+export async function setOrderLineSupplier(formData: FormData): Promise<void> {
+  await requireSession();
+  await applyOrderLineSupplier({
+    orderId: String(formData.get("orderId") ?? ""),
+    lineIndex: Number(formData.get("lineIndex")),
+    supplierId: String(formData.get("supplierId") ?? ""),
+  });
+}
+
+/** JSON-args variant for Hello Boss Accept. */
+export async function setOrderLineSupplierByArgs(input: {
+  orderId: string;
+  lineIndex: number;
+  supplierId: string;
+}): Promise<void> {
+  await requireSession();
+  await applyOrderLineSupplier(input);
+}
+
+export async function setOrderLineCategory(input: {
+  orderId: string;
+  lineIndex: number;
+  categoryId: string;
+}): Promise<void> {
+  await requireSession();
+  const orderId = input.orderId.trim();
+  const lineIndex = input.lineIndex;
+  const categoryId = input.categoryId.trim();
+
+  if (!orderId) throw new Error("Order is required");
+  if (!Number.isInteger(lineIndex) || lineIndex < 0) {
+    throw new Error("Invalid line");
+  }
+  if (!categoryId) throw new Error("Category is required");
+
+  const order = await getOrderById(orderId);
+  if (!order) throw new Error("Order not found");
+
+  const line = order.lines[lineIndex];
+  if (!line) throw new Error("Line not found");
+
+  const categories = await getCategories();
+  const category = categories.find((row) => row.id === categoryId);
+  if (!category) throw new Error("Category not found");
+
+  const oldCategory = line.categoryId
+    ? (categories.find((row) => row.id === line.categoryId) ?? null)
+    : null;
+  const oldDefaultSupplierId = resolveInheritedDefaultSupplierId(
+    oldCategory,
+    categories,
+  );
+
+  let nextLine: IncomingOrderLine = {
+    ...line,
+    categoryId: category.id,
+    categoryName: category.name,
+    categoryLocked: true,
+  };
+
+  if (!line.purchaseRecordedAt) {
+    const preferredByProduct = await getPreferredSupplierIdsByPurchaseHistory();
+    const hasHistoryPreferred = Boolean(
+      line.matched && line.productId && preferredByProduct.get(line.productId),
+    );
+    const supplierWasEmpty = !line.supplierId;
+    const supplierWasCategoryDefault = Boolean(
+      line.supplierId &&
+        oldDefaultSupplierId &&
+        line.supplierId === oldDefaultSupplierId,
+    );
+
+    if (
+      !hasHistoryPreferred &&
+      (supplierWasEmpty || supplierWasCategoryDefault)
+    ) {
+      const cleared: IncomingOrderLine = {
+        ...nextLine,
+        supplierId: null,
+        supplierName: null,
+        purchasePrice: null,
+        sellingPrice: null,
+      };
+      const [resolved] = await resolveOrderLineDefaults([cleared], undefined, {
+        useLlm: false,
+      });
+      nextLine = {
+        ...(resolved ?? cleared),
+        categoryId: category.id,
+        categoryName: category.name,
+        categoryLocked: true,
+      };
+    }
+  }
+
+  const nextLines = order.lines.map((row, index) =>
+    index === lineIndex ? nextLine : row,
   );
 
   await updateOrder({
